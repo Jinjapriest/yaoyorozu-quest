@@ -519,7 +519,7 @@ const RATES=[45,32,16,6,.9,.1];
 const rcol=r=>r===8?((frame>>2)%3===0?'#fcfcfc':(frame>>2)%3===1?'#fc74b4':'#f8d878'):r===7?((frame>>2)&1?'#f8d878':`hsl(${(frame*12)%360},100%,60%)`):r===6?((frame>>3)&1?'#fcfcfc':`hsl(${(frame*9)%360},100%,72%)`):r===5?`hsl(${(frame*6)%360},100%,66%)`:RAR[r].c;
 const WT={'特異点':{a:1.6,m:2.4},'本':{a:.9,m:1.9},'棒':{a:1.1,m:.3},'果物':{a:.9,m:.9},'拳':{a:1.25,m:0},'リュック':{a:1.7,m:1.1},'レンゲ':{a:.8,m:1.8},'手羽先刀':{a:2,m:.4},'味噌銃':{a:1.7,m:.8},'小判':{a:.6,m:.6},'パソコン':{a:2,m:2},'書':{a:.8,m:1.9},'祝詞':{a:.6,m:1.9},'会員カード':{a:1.45,m:1.1},'がま口':{a:1.1,m:1.5},'笏':{a:1.1,m:1.9},'スマホ':{a:1.2,m:1.8},'聖槍':{a:1.6,m:1.6},'神宝':{a:1.35,m:1.35},'仏具':{a:.9,m:1.6},'飲料':{a:1.5,m:1},'マイク':{a:.8,m:1.7},'狙撃銃':{a:1.7,m:.6},'片手剣':{a:1,m:.2},'両手剣':{a:1.35,m:0},'杖':{a:.3,m:1.2},'メイス':{a:.85,m:.6},'大幣':{a:.4,m:1.05},'扇':{a:.7,m:.75},'弓':{a:1.1,m:.3},'刀':{a:1.2,m:.1},'神器':{a:1.2,m:1.2}};
 const WPOW=[6,10,16,26,42,70];
-const HEADS=['helm','hair','witch','hood','eboshi','crown','bard','band','miko','cap','buddha','sun','storm','moon','okuni','gambler','samurai','afro','hostess','momo','maid','umagami','dknight','phi','sukun','kbt_r','kbt_fox'];
+const HEADS=['helm','hair','witch','hood','eboshi','crown','bard','band','miko','cap','buddha','sun','storm','moon','okuni','gambler','samurai','afro','hostess','momo','maid','umagami','dknight','phi','dopa','idaten','novel','sukun','kbt_r','kbt_fox'];
 const BASE_SKILLS={
   hayabusa:{name:'はやぶさ斬り',mp:3,target:'enemy',kind:'phys',power:.75,hits:2,verb:'はなった'},
   kabuto:{name:'かぶと割り',mp:5,target:'enemy',kind:'phys',power:2.1,verb:'はなった'},
@@ -603,6 +603,9 @@ const BASE_SKILLS={
   kagura2:{name:'神楽舞',mp:6,target:'allies',kind:'song',power:.8,amount:.3,turns:3,verb:'舞った'},
   nerai:{name:'狙い撃ち',mp:4,target:'enemy',kind:'phys',power:2.2,verb:'はなった'},
   yasame:{name:'矢の雨',mp:7,target:'enemies',kind:'phys',power:.85,verb:'はなった'},
+  dp_like:{name:'いいね連打',mp:3,target:'enemy',kind:'phys',power:.45,hits:3,verb:'連打した'},dp_doba:{name:'脳汁ドバドバ',mp:6,target:'allies',kind:'buff',stat:'atk',amount:.4,turns:3,verb:'あふれさせた'},
+  idt_shippu:{name:'韋駄天走り',mp:8,target:'enemies',kind:'phys',power:.9,verb:'かけぬけた'},
+  nv_genko:{name:'原稿用紙の嵐',mp:14,target:'enemies',kind:'mag',power:1.8,verb:'まきあげた'},nv_kama:{name:'小田原かまぼこ',mp:12,target:'allies',kind:'heal',power:1.2,verb:'ふるまった'},nv_shime:{name:'締め切り前夜',mp:10,target:'enemies',kind:'debuff',amount:.4,turns:3,verb:'つきつけた'},
   tehen:{name:'丁半博打',mp:5,target:'enemy',kind:'gamble',verb:'しかけた'},
   jihi:{name:'慈悲の光',mp:14,target:'allies',kind:'heal',power:2.8,revive:true,verb:'はなった'},
   satori:{name:'悟りの教え',mp:16,target:'allies',kind:'song',power:1.2,amount:.6,turns:4,verb:'説いた'},
@@ -728,6 +731,9 @@ const BASE_PACK={
     {id:'meiwaku',name:'迷惑系YouTuber',short:'迷惑系',rarity:'N',special:'meiwaku',weapon:['メイス','片手剣'],hp:40,mp:18,atk:10,mag:8,def:6,spd:15,skills:['totsu','enjou'],look:{head:'cap',hat:'#d82800',hair:'#fcfcfc',body:'#3c3c3c',accent:'#d82800',legs:'#24188c',held:'メイス'}},
     {id:'archer',name:'弓使い',short:'弓使い',rarity:'R',weapon:['弓'],hp:50,mp:16,atk:15,mag:5,def:9,spd:13,skills:['nerai','yasame'],look:{head:'cap',hat:'#00a800',hair:'#503000',body:'#005800',accent:'#f8b800',legs:'#503000',held:'弓'}},
     {id:'gambler',name:'賭博師 鉄火場ジョージ',short:'鉄火ジョージ',rarity:'UR',special:'gambler',weapon:'any',hp:95,mp:40,atk:30,mag:18,def:20,spd:24,skills:['tehen','hayabusa'],look:{head:'gambler',hair:'#000000',body:'#fcfcfc',accent:'#d82800',legs:'#3c3c3c',held:'刀'}},
+    {id:'dopakids',name:'ドーパミンキッズ',short:'Dキッズ',rarity:'N',weapon:['スマホ'],hp:40,mp:18,atk:9,mag:8,def:6,spd:15,skills:['dp_like','dp_doba'],look:{head:'dopa',hair:'#3c2c1c',body:'#7ee0fc',accent:'#f878f8',legs:'#24188c',held:'スマホ'}},
+    {id:'idaten',name:'韋駄天神',short:'韋駄天',rarity:'SR',weapon:['片手剣','刀'],hp:66,mp:18,atk:18,mag:8,def:10,spd:26,skills:['idt_shippu','hayabusa'],look:{head:'idaten',hair:'#1c1c1c',body:'#f8b800',accent:'#d82800',legs:'#fcfcfc',held:'片手剣'}},
+    {id:'odanovel',name:'小田原の小説家',short:'小説家',rarity:'UR',weapon:['本','杖'],hp:100,mp:72,atk:14,mag:36,def:18,spd:15,skills:['nv_genko','nv_kama','nv_shime'],look:{head:'novel',hair:'#2c2c2c',body:'#5c6c7c',accent:'#2c2c3c',legs:'#3c3c4c',held:'本'}},
     {id:'buddha',name:'仏陀（ブッダ）',short:'仏陀',rarity:'UR',weapon:'any',hp:140,mp:80,atk:24,mag:38,def:30,spd:16,skills:['jihi','satori'],look:{head:'buddha',hair:'#24188c',body:'#e45c10',accent:'#f8b800',legs:'#e45c10',held:'神器'}},
     {id:'amaterasu',name:'天照大御神',short:'天照',rarity:'UR',weight:2,weapon:'any',hp:125,mp:70,atk:28,mag:40,def:26,spd:20,skills:['hikari','tenkei','nichirin'],look:{head:'sun',hair:'#000000',body:'#fcfcfc',accent:'#f8b800',legs:'#d82800',held:'神器'}},
     {id:'izanagi',name:'伊邪那岐命',short:'伊邪那岐',rarity:'XR',weight:1,weapon:'any',special:'god',hp:165,mp:80,atk:44,mag:38,def:34,spd:24,skills:['hikari','tenkei'],look:{head:'crown',hair:'#000000',body:'#fcfcfc',accent:'#3cbcfc',legs:'#24188c',held:'神宝'}},
@@ -1535,6 +1541,14 @@ function drawChar(id,x,y,f=0,sc=1){
     case 'sukun':P(4,1,8,3,L.hair);P(3,0,2,2,L.hair);P(7,-1,2,2,L.hair);P(11,0,2,2,L.hair);P(4,3,8,1,'#fcfcfc');P(12,3,2,1,'#fcfcfc');P(13,4,1,1,'#fcfcfc');P(4,8,8,4,'#1c2c7c');P(6,8,4,1,'#fcfcfc');break;
     case 'kbt_r':P(4,1,8,3,'#d82800');P(3,3,10,1,'#a81000');P(2,-1,3,1,'#f8b800');P(11,-1,3,1,'#f8b800');P(4,0,1,1,'#f8b800');P(11,0,1,1,'#f8b800');P(7,0,2,1,'#f8b800');P(5,6,6,1,'#1c1c1c');P(5,7,1,1,'#1c1c1c');P(10,7,1,1,'#1c1c1c');P(4,9,8,1,'#f8b800');break;
     case 'kbt_fox':P(4,1,8,3,'#7c4c10');P(3,3,10,1,'#5c3000');P(4,-2,2,3,'#fcfcfc');P(10,-2,2,3,'#fcfcfc');P(5,-1,1,1,'#f878a8');P(10,-1,1,1,'#f878a8');P(7,1,2,2,'#fcfcfc');P(7,2,1,1,'#d82800');P(4,9,8,1,'#f8b800');break;
+    case 'dopa':{const k=(frame>>3)&1;P(4,1,8,2,'#d82800');P(4,3,8,1,'#a81000');P(1,2,3,1,'#d82800');P(4,3,1,2,L.hair);P(11,3,1,2,L.hair);P(6,5,1,1,k?'#f8d800':'#fcfcfc');P(9,5,1,1,k?'#f8d800':'#fcfcfc');P(6,4,1,1,'#f8d800');P(9,4,1,1,'#f8d800');P(7,7,2,1,'#d82800');
+      if(k){P(1,-1,1,3,'#f8d800');P(0,0,3,1,'#f8d800');P(14,3,1,3,'#f878f8');P(13,4,3,1,'#f878f8');}else{P(13,-1,1,3,'#f8d800');P(12,0,3,1,'#f8d800');}break;}
+    case 'idaten':{const k=(frame>>2)%3;P(4,1,8,2,L.hair);P(7,-2,2,3,L.hair);P(6,-3,4,1,'#f8b800');P(4,3,8,1,'#f8b800');P(3,3,1,4,L.hair);P(12,3,1,4,L.hair);
+      for(let i=0;i<5;i++)P(1+i*3,-4+(i%2)*2-((k+i)%3===0?1:0),2,2,['#f87800','#d82800','#f8b800'][(i+k)%3]);P(5,7,6,1,'#7c4c10');
+      for(let i=0;i<3;i++)P(-6-((k+i)%3)*2,8+i*2,4,1,'#fcfcfc');break;}
+    case 'novel':P(4,1,8,2,L.hair);P(3,2,1,4,L.hair);P(11,2,2,2,L.hair);P(6,1,1,1,'#000');
+      P(5,4,2,1,'#3c3c3c');P(5,6,2,1,'#3c3c3c');P(8,4,3,1,'#3c3c3c');P(8,6,3,1,'#3c3c3c');P(4,5,1,1,'#3c3c3c');P(7,5,1,1,'#3c3c3c');P(11,5,1,1,'#3c3c3c');P(6,5,1,1,'#a4e4fc');P(9,5,1,1,'#a4e4fc');
+      P(6,7,4,1,'#2c2c2c');P(4,8,2,5,L.acc);P(10,8,2,5,L.acc);P(7,8,2,1,'#fcfcfc');break;
     case 'phi':{const ph=frame>>2,rg=(ph>>1)&1?'#fcfcfc':'#fce0a8',hot=['#fcfcfc','#fcd800','#f87800','#d82800','#880000'];
       P(5,2,6,7,'#000');P(4,3,8,5,'#000');
       P(5,1,6,1,rg);P(5,9,6,1,rg);P(4,2,1,1,rg);P(11,2,1,1,rg);P(4,8,1,1,rg);P(11,8,1,1,rg);P(3,3,1,5,rg);P(12,3,1,5,rg);
