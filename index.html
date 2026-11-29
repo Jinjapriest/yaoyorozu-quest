@@ -9634,8 +9634,8 @@ const doorLogo=(x,y,sz)=>{const w=sz,h=Math.round(sz*1.5);R(x-w/2,y-h/2,w,h,'#c8
 const mikanLogo=(x,y,r,c)=>{pc(x,y,r,c||'#f89820');if(r>=4){R(x-Math.round(r*.5),y-Math.round(r*.4),1,1,'#fcd8a0');}R(x,y-r-1,1,2,'#5c3410');R(x+1,y-r-2,Math.max(2,Math.round(r*.7)),Math.max(1,Math.round(r*.35)),'#2c9c3c');};
 function pcDesktop(f){const mac=!!AJ_F[f.k].hk,spec=f.k==='pcj'?(ajS().builds||[])[f.b]:PC_FIX[f.k];
   const GM=[].concat(dnClear()?[{n:'電脳世界兄弟',ic:'dn',go:dnTitle}]:[]).concat([{n:'オセロ',ic:'oth',go:othelloScr},{n:'5五将棋',ic:'sho',go:shogiScr},{n:'一人麻雀',ic:'mj',go:mahjongScr}]);
-  const OF=[{n:'モジワード',ic:'wd',go:()=>ofcApp('doc')},{n:'ヒョウセル',ic:'xl',go:()=>ofcApp('xls')},{n:'パワポン',ic:'pp',go:()=>ofcApp('ppt')}],LP=OF.concat(GM);
-  const AP=[].concat(mac?[{n:'アプリ',ic:'lp',go:()=>lpScr()}]:dnClear()?[GM[0]]:[]).concat(mac?[]:OF).concat(fkDone()?[{n:'アマゾソ',ic:'amz',go:()=>netGo(amzScr)}]:[]).concat([{n:'スロ攻略ナビ',ic:'slot',go:()=>netGo(slotSite)},{n:'スピードテスト',ic:'net',go:speedTest}]).concat(mac?[]:GM.slice(dnClear()?1:0)).concat([{n:'ベンチマーク',ic:'bench',go:()=>benchScr(spec)}])
+  msgS();const OF=[{n:'ライソ',ic:'line',go:lineApp,bd:msgLnUnread},{n:'メール',ic:'mail',go:mailApp,bd:msgMlUnread},{n:'モジワード',ic:'wd',go:()=>ofcApp('doc')},{n:'ヒョウセル',ic:'xl',go:()=>ofcApp('xls')},{n:'パワポン',ic:'pp',go:()=>ofcApp('ppt')}],LP=OF.concat(GM);
+  const AP=[].concat(mac?[{n:'アプリ',ic:'lp',go:()=>lpScr(),bd:msgUnread}]:dnClear()?[GM[0]]:[]).concat(mac?[]:OF).concat(fkDone()?[{n:'アマゾソ',ic:'amz',go:()=>netGo(amzScr)}]:[]).concat([{n:'スロ攻略ナビ',ic:'slot',go:()=>netGo(slotSite)},{n:'スピードテスト',ic:'net',go:speedTest}]).concat(mac?[]:GM.slice(dnClear()?1:0)).concat([{n:'ベンチマーク',ic:'bench',go:()=>benchScr(spec)}])
     .concat(f.k==='pcj'?[{n:'システム情報',ic:'chip',go:()=>dialog([PCP.slice(0,4).map(([n,k])=>`${n}：${pcPartName(spec,k)}`).join('\n'),PCP.slice(4).map(([n,k])=>`${n}：${pcPartName(spec,k)}`).join('\n'),`消費電力 目安 ${pcNeedW(spec)}W／電源 ${pcCapW(spec)}W`+(spec.gpuN===2?'\n（'+pcX(spec,'gpu').mg+'… あまり 速くならない）':'')])}]:[{n:'システム情報',ic:'chip',go:()=>dialog([`${spec.name}`,mac?'hackOS　N1 チップ搭載\n統合メモリで AIも 得意':'勝手口 OS　ゲーミング仕様'])}])
     .concat([{n:'ローカルLLM',ic:'llm',go:()=>llmScr(f,spec)},{n:mac?'システム終了':'シャットダウン',ic:'pow',go:null}]);
   let sel=0,t=0,boot=40,off=-1;f.on=9999;
@@ -9651,8 +9651,11 @@ function pcDesktop(f){const mac=!!AJ_F[f.k].hk,spec=f.k==='pcj'?(ajS().builds||[
     else if(k==='net'){R(x+2,y+2,16,16,'#101828');for(let i=0;i<3;i++){R(x+5+i*4,y+14-i*4,3,3+i*4,'#68ccfc');}}
     else if(k==='llm'){R(x+2,y+3,16,11,'#3c3c8c');R(x+4,y+14,3,3,'#3c3c8c');R(x+5,y+7,2,2,'#fcfcfc');R(x+9,y+7,2,2,'#fcfcfc');R(x+13,y+7,2,2,'#fcfcfc');}
     else if(k==='wd'||k==='xl'||k==='pp'){const c={wd:'#2c5cc8',xl:'#1c8c4c',pp:'#d8542c'}[k];R(x+4,y+2,13,16,'#fcfcfc');R(x+12,y+2,5,5,'#c8c8d0');for(let i=0;i<4;i++)R(x+7,y+8+i*2,8,1,'#9c9cac');R(x+1,y+6,10,10,c);txt({wd:'W',xl:'X',pp:'P'}[k],x+6,y+7,'#fcfcfc','center');}
+    else if(k==='line'){R(x+1,y+1,18,18,'#06c755');R(x+3,y+5,14,8,'#fcfcfc');R(x+4,y+4,12,10,'#fcfcfc');R(x+6,y+14,3,2,'#fcfcfc');txt('L',x+10,y+5,'#06c755','center');}
+    else if(k==='mail'){R(x+1,y+1,18,18,'#3c8cf8');R(x+3,y+5,14,10,'#fcfcfc');for(let i=0;i<7;i++){R(x+3+i,y+5+i,1,1,'#3c8cf8');R(x+16-i,y+5+i,1,1,'#3c8cf8');}}
     else if(k==='lp'){R(x+1,y+1,18,18,'#2c2c3c');const C=['#f84838','#f8b800','#58c858','#38a8f8','#a858f8','#f878b8','#fcfcfc','#68e8d8','#f89820'];for(let i=0;i<9;i++)R(x+3+(i%3)*5,y+3+Math.floor(i/3)*5,4,4,C[i]);}
     else if(k==='pow'){pc(x+10,y+11,6,'#d82800');pc(x+10,y+11,4,mac?'#e8e8f0':'#3c6cb8');R(x+9,y+3,3,8,'#d82800');}};
+  const badge=(a,x,y)=>{const n=a.bd?a.bd():0;if(!n)return;pc(x,y+1,4,'#e82020');txt(String(Math.min(9,n)),x+1,y-3,'#fcfcfc','center');};
   /* アプリ一覧（Launchpad風）：ゲーム類はここから起動 */
   const lpScr=()=>{let ls=0,lt=0;const GM=LP;const COL=4,cw=56,ch=48,gx=128-COL*cw/2,gy=36;
     push({full:true,upd(){lt++;const n=GM.length;if(I.B){sfx('cur');pop();return;}
@@ -9660,7 +9663,7 @@ function pcDesktop(f){const mac=!!AJ_F[f.k].hk,spec=f.k==='pcj'?(ajS().builds||[
         if(I.A){sfx('cur');GM[ls].go();}},
       drw(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3c2c8c');g.addColorStop(.6,'#c85c8c');g.addColorStop(1,'#f8a050');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);R(0,0,W,H,'rgba(10,8,30,.55)');
         R(64,10,128,14,'rgba(250,250,255,.25)');txt('アプリ',128,13,'#fcfcfc','center');
-        GM.forEach((a,i)=>{const x=gx+(i%COL)*cw,y=gy+Math.floor(i/COL)*ch;if(i===ls)R(x+4,y-3,cw-8,ch-4,'rgba(250,250,255,.3)');icon(a.ic,x+cw/2-10,y+(i===ls?-1:0));txt(a.n,x+cw/2,y+24,'#fcfcfc','center',cw-2);});
+        GM.forEach((a,i)=>{const x=gx+(i%COL)*cw,y=gy+Math.floor(i/COL)*ch;if(i===ls)R(x+4,y-3,cw-8,ch-4,'rgba(250,250,255,.3)');icon(a.ic,x+cw/2-10,y+(i===ls?-1:0));badge(a,x+cw/2+9,y);txt(a.n,x+cw/2,y+24,'#fcfcfc','center',cw-2);});
         R(0,224,W,16,'rgba(0,0,0,.4)');txt('A：ひらく　B：もどる',128,228,'#fcfcfc','center');}});};
   push({full:true,upd(){t++;if(boot>0){boot--;if(boot===30)tone(mac?523:392,.4,'triangle',.1);if(boot===24&&mac)tone(659,.5,'triangle',.08);return;}
       if(off>=0){if(++off>40){pop();f.on=0;save();}return;}
@@ -9672,10 +9675,10 @@ function pcDesktop(f){const mac=!!AJ_F[f.k].hk,spec=f.k==='pcj'?(ajS().builds||[
       if(mac){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3c2c8c');g.addColorStop(.6,'#c85c8c');g.addColorStop(1,'#f8a050');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
         R(0,0,W,12,'rgba(250,250,255,.75)');mikanLogo(8,6,3,'#f89820');txt('Finder　ファイル　編集　表示',18,2,'#202020','left',150);txt(clk,250,2,'#202020','right');txt(netSpeed().r?netFmt(netSpeed().m):'テザリング',214,2,'#3c3c5c','right');
         const n=AP.length,dw=n*26+8,dx=128-dw/2;R(dx,206,dw,30,'rgba(250,250,255,.45)');
-        AP.forEach((a,i)=>{const up=i===sel?-5:0;icon(a.ic,dx+6+i*26,210+up);if(i===sel)R(dx+15+i*26,234,2,1,'#202020');});
+        AP.forEach((a,i)=>{const up=i===sel?-5:0;icon(a.ic,dx+6+i*26,210+up);badge(a,dx+25+i*26,210+up);if(i===sel)R(dx+15+i*26,234,2,1,'#202020');});
         win(60,40,136,50);big(AP[sel].n,128,50,'#fcfcfc','center',14);txt('A：ひらく　B：システム終了',128,72,'#bcbcbc','center');}
       else{const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0c2c6c');g.addColorStop(1,'#3c8cd8');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);for(let i=0;i<5;i++)R(160+i*14,40+i*10,60-i*8,120-i*20,'rgba(140,200,255,.12)');
-        AP.forEach((a,i)=>{const x=10+Math.floor(i/4)*60,y=10+(i%4)*46;if(i===sel)R(x-4,y-3,48,42,'rgba(180,220,255,.35)');icon(a.ic,x+10,y);txt(a.n,x+20,y+24,'#fcfcfc','center',56);});
+        AP.forEach((a,i)=>{const x=10+Math.floor(i/4)*60,y=10+(i%4)*46;if(i===sel)R(x-4,y-3,48,42,'rgba(180,220,255,.35)');icon(a.ic,x+10,y);badge(a,x+29,y);txt(a.n,x+20,y+24,'#fcfcfc','center',56);});
         R(0,224,W,16,'#141c2c');R(4,226,30,12,'#3c6cb8');doorLogo(11,232,6);txt('勝手',25,229,'#fcfcfc','center');R(40,226,1,12,'#3c3c4c');AP.slice(0,3).forEach((a,i)=>{R(46+i*18,226,14,12,'#202838');});
         txt(clk,250,229,'#fcfcfc','right');txt(`${G.day}日目`,212,229,'#bcbcbc','right');txt(netSpeed().r?netFmt(netSpeed().m):'テザリング',178,229,'#68ccfc','right');
         const sx=10+Math.floor(sel/4)*60+28,sy=10+(sel%4)*46+14;R(sx,sy,1,9,'#000');for(let i=0;i<6;i++)R(sx+1,sy+1+i,Math.min(i+1,5),1,'#fcfcfc');R(sx+1,sy+7,3,1,'#000');}
@@ -9899,6 +9902,123 @@ addEventListener('click',e=>go(e.clientX<innerWidth/3?i-1:i+1));<\/script></body
       const rows=[['タイトル',s.t||'（なし）'],['本文',String(s.b||'').split('\n').filter(l=>l.trim()).length?String(s.b).split('\n').filter(l=>l.trim()).length+'項目：'+String(s.b).split('\n').find(l=>l.trim()).trim():'（なし → 表紙）'],['デザイン',`${PPT_TH[s.th||0].n}（A で 変える）`]];
       rows.forEach(([a,b],i)=>{const y=174+i*17;if(i===fd)R(4,y-3,248,15,'#5c5c6c');txt(i===fd?'▶':'',8,y,'#f8b800');txt(a,18,y,'#f8d878');txt(b,74,y,'#fcfcfc','left',176);});
       ofcFoot('A：編集　↑↓：項目　←→：スライド　MENU：発表・保存');}});}
+/* ---------- ライソ（LINEもどき）・メール：今まで 会った 仲間と やりとり ---------- */
+function msgS(){if(!G.msg)G.msg={ln:{},ur:{},ml:[],d0:G.day,mid:0,hi:0};const M=G.msg;
+  if(!M.hi){M.hi=1;M.ml.unshift({id:++M.mid,f:'運営',s:'ようこそ メールへ',b:'メールアプリを ご利用 いただき\nありがとうございます。\n\n仲間に メールを 送ると、\nしばらくすると 返事が 届きます。\n仲間から 届くことも あります。\n\n— ヤオヨロズ通信',d:G.day,due:0,rd:0});}
+  if(G.day>M.d0){const n=Math.min(3,G.day-M.d0);M.d0=G.day;const L=msgMates();for(let i=0;i<n&&L.length;i++){
+      const a=L[Math.floor(rnd()*L.length)];msgPushLn(a,0,msgLine(a,'morning'));
+      if(rnd()<.6){const b=L[Math.floor(rnd()*L.length)];M.ml.unshift(msgSpont(b));}}M.ml.length=Math.min(M.ml.length,40);}
+  return M;}
+const msgMates=()=>ownedChars().filter(id=>id!==G.party[0]);
+const msgMe=()=>CH[G.party[0]]?CH[G.party[0]].short:'わたし';
+function msgTone(id){if(isGod(id))return 3;let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;return [0,1,2,4][h%4];}
+const MSG_FOOD=['おにぎり','ラーメン','カレー','うどん','焼き魚','ケーキ','お団子','すき焼き','たこ焼き','ふぐ刺し','瓦そば','お赤飯','チョコ','いちご大福','焼き鳥','ちゃんぽん'];
+function msgFill(id,s){const c=G.chars[id]||{},h=[...id].reduce((a,ch)=>a+ch.charCodeAt(0),0);
+  return s.replace(/\{me\}/g,msgMe()).replace(/\{lv\}/g,c.lv||1).replace(/\{day\}/g,G.day).replace(/\{wpn\}/g,(typeof wNames==='function'&&wNames(id))||'武器').replace(/\{food\}/g,MSG_FOOD[h%MSG_FOOD.length]).replace(/\{nm\}/g,CH[id].short);}
+const MSG_TOPIC=['やっほー！','元気？','今 なにしてる？','一緒に 冒険しよう！','いつも ありがとう','おすすめの 武器は？','好きな 食べ物は？','ちょっと 相談が…','おやすみ'];
+const MSG_STAMP=[{t:'OK！',c:'#58c858'},{t:'ありがと',c:'#f878b8'},{t:'すごい！',c:'#f8b800'},{t:'ごめん',c:'#68a8f8'},{t:'ねむい…',c:'#a878f8'},{t:'了解',c:'#f86838'}];
+const MSG_LN={
+  hi:[['こんにちは、{me}さん。','やっほー！ {me}！','…よう。','おお、{me}か。よう来たのう。','やっほ〜 {me}〜'],['お元気そうで 何よりです。','今日も いい天気だね！','…何か 用か？','息災で あったか。','なにしてたの〜？']],
+  ok:[['はい、元気ですよ。{me}さんは？','元気元気！ Lv{lv}で 絶好調！','まあな。問題ない。','うむ、すこぶる 達者じゃ。','うん〜 元気だよ〜 ちょっと 眠いけど〜']],
+  tired:[['少し 疲れています…宿で 休みたいです。','うー、ちょっと ボロボロ… 回復して〜！','…少し 傷が 痛む。','ちと 疲れたのう。社で 休ませてくれ。','つかれた〜 ふかふかの ベッドで 寝たい〜']],
+  now:[['武器の 手入れを しています。','{day}日目も 修行中！ 見てて！','…別に。','境内で 昼寝を しておった。','ぼーっと 雲 見てた〜'],['本を 読んでいました。','おなか すいたから {food} 食べてた！','…素振りだ。','参拝客を 眺めておった。','{food} 食べてた〜']],
+  inP:[['もう 一緒に 旅していますよ。これからも よろしくお願いします。','もう パーティに いるじゃん！ がんばろ！','…もう 隣に いるだろ。','既に 共に 歩んでおるではないか。','もう いっしょだよ〜']],
+  outP:[['ぜひ。パーティに 呼んでくださいね。','行く行く！ パーティに 入れてね！','…呼ばれたら 行く。','よかろう。わしを 編成するが よい。','いいよ〜 呼んでね〜']],
+  thx:[['こちらこそ、いつも ありがとうございます。','えへへ、こっちこそ ありがと！','…別に。こっちこそ。','礼には 及ばぬ。','どういたしまして〜']],
+  wpn:[['今は {wpn}を 使っています。手に なじみますよ。','{wpn}、めっちゃ 気に入ってる！','{wpn}で 十分だ。','{wpn}か。悪くない 品じゃ。','{wpn} 使ってる〜 いいでしょ〜']],
+  nown:[['まだ 武器を 持っていないんです… 何か いただけませんか？','武器ちょうだい！ ガチャ 回して！','…武器が ない。なんとか してくれ。','わしに ふさわしい 宝を 探して まいれ。','武器 ないんだよね〜 なんか ちょうだい〜']],
+  food:[['{food}が 好きです。','{food}！ 毎日 食べたい！','…{food}。','{food}が 好物じゃ。供えてくれても よいぞ。','{food}〜 おいしいよね〜']],
+  sodan:[['無理は しないでくださいね。一歩ずつで 大丈夫です。','なになに？ 話 聞くよ！ 一人で 悩まないで！','…言ってみろ。聞くだけ 聞く。','迷うたら 心静かに 手を 合わせてみよ。','うんうん、とりあえず 寝たら 解決するかも〜']],
+  night:[['おやすみなさい。また 明日。','おやすみ！ いい夢 見てね！','…ああ。おやすみ。','うむ。ゆるりと 休むが よい。','おやすみ〜 zzz']],
+  stamp:[['かわいい スタンプですね。','そのスタンプ いいね！','…そうか。','ほう、面妖な 絵じゃのう。','スタンプ かわい〜']],
+  morning:[['おはようございます。今日も よろしくお願いします。','おはよ！ 今日も 冒険 行こ！','…起きてるか？','朝じゃ。参拝は 済ませたか？','おはよ〜 まだ 眠い〜'],['{day}日目ですね。がんばりましょう。','ねえねえ、{food} 食べに 行かない？','…今日も 行くのか。','今日も 良き日と なろう。','今日は なにする〜？']],
+  like:[['えっ… あ、ありがとうございます。','えへへ、うれしい！ 私も 好きだよ！','…そうか。悪い 気は しない。','ふふ、愛い やつじゃ。','わ〜 うれしい〜']],
+  q:[['うーん… 少し 考えさせてください。','わかんない！ でも 一緒に 考えよ！','…さあな。','ふむ、それは 神のみぞ 知る。','うーん、なんだろね〜']],
+  etc:[['なるほど、そうなんですね。','へー！ そうなんだ！','…そうか。','ほう、面白いことを 申すのう。','へ〜 そうなんだ〜']]};
+function msgLine(id,k){const T=msgTone(id),V=MSG_LN[k];return msgFill(id,V[Math.floor(rnd()*V.length)][T]);}
+function msgReply(id,k,txt){if(k==='free'){const s=String(txt);
+    k=/好き|すき|大好き|愛/.test(s)?'like':/ありがと|感謝/.test(s)?'thx':/おやすみ|寝る/.test(s)?'night':/おはよ/.test(s)?'morning':/疲れ|つかれ|しんど|眠い/.test(s)?'sodan':/武器/.test(s)?'wpnx':/食べ|ご飯|ごはん|腹/.test(s)?'food':/元気/.test(s)?'genki':/[?？]$/.test(s)?'q':/こんにち|やっほ|ハロー|よう/.test(s)?'hi':'etc';}
+  if(k==='genki'){const c=G.chars[id];return msgLine(id,c&&c.hp<cstat(id).hp*.5?'tired':'ok');}
+  if(k==='adv')return msgLine(id,G.party.includes(id)?'inP':'outP');
+  if(k==='wpnx')return msgLine(id,G.chars[id]&&G.chars[id].wpn?'wpn':'nown');
+  return msgLine(id,k);}
+function msgPushLn(id,me,t,st){const M=G.msg,L=M.ln[id]||(M.ln[id]=[]);L.push({m:me?1:0,t:t||'',st:st==null?-1:st,d:G.day});if(L.length>40)L.splice(0,L.length-40);if(!me)M.ur[id]=(M.ur[id]||0)+1;}
+const msgUnread=()=>{if(!G||!G.msg)return 0;const M=G.msg,now=Date.now();return Object.values(M.ur).reduce((a,b)=>a+b,0)+M.ml.filter(m=>!m.rd&&m.due<=now).length;};
+const msgLnUnread=()=>G&&G.msg?Object.values(G.msg.ur).reduce((a,b)=>a+b,0):0;
+const msgMlUnread=()=>{if(!G||!G.msg)return 0;const now=Date.now();return G.msg.ml.filter(m=>!m.rd&&m.due<=now).length;};
+/* --- ライソ：トーク一覧 --- */
+function lineApp(){const M=msgS();let sel=0,top=0;
+  push({full:true,upd(){const L=msgMates().sort((a,b)=>((M.ln[b]||[]).length?1:0)-((M.ln[a]||[]).length?1:0)||(M.ur[b]||0)-(M.ur[a]||0));this.L=L;
+      if(I.B){pop();return;}if(!L.length)return;if(I.pu)sel=Math.max(0,sel-1);if(I.pd)sel=Math.min(L.length-1,sel+1);if(sel<top)top=sel;if(sel>=top+7)top=sel-6;
+      if(I.A){sfx('cur');lineChat(L[sel]);}},
+    drw(){const L=this.L||[];R(0,0,W,H,'#fcfcfc');R(0,0,W,20,'#06a84c');big('ライソ',8,2,'#fcfcfc','left',14);txt(`トーク　${L.length}人`,250,6,'#e0fce8','right');
+      if(!L.length)txt('まだ 仲間が いない…',128,100,'#7c7c7c','center');
+      L.slice(top,top+7).forEach((id,i)=>{const y=22+i*29,k=top+i,lg=M.ln[id]||[],last=lg[lg.length-1];if(k===sel)R(0,y,W,29,'#e0f4e8');
+        R(6,y+4,22,22,'#dce8f0');drawChar(id,9,y+6,0,1);txt(CH[id].short,34,y+4,'#202020','left',150);
+        txt(last?(last.st>=0?'スタンプ':last.t).replace(/\n/g,' '):'（まだ トークが ありません）',34,y+16,'#7c7c7c','left',170);
+        if(last)txt(`${last.d}日目`,250,y+4,'#9c9c9c','right');const u=M.ur[id]||0;if(u){pc(240,y+19,5,'#06c755');txt(String(Math.min(99,u)),240,y+15,'#fcfcfc','center');}
+        R(34,y+28,W-34,1,'#ececec');});
+      R(0,228,W,12,'#202020');txt('A：トーク　↑↓：選ぶ　B：とじる',128,230,'#fcfcfc','center');}});}
+function lineChat(id){const M=G.msg;let sc=0,wait=null;M.ur[id]=0;save();
+  const send=(k,t,st)=>{msgPushLn(id,1,t,st);wait={n:40+Math.floor(rnd()*50),k,t};sc=0;save();};
+  const menu=()=>choice(null,[...MSG_TOPIC,'スタンプ','自由に 書く','やめる'],r=>{
+    if(r<0||r===11)return;if(r===9){choice(null,MSG_STAMP.map(s=>s.t),j=>{if(j>=0)send('stamp','',j);},80);return;}
+    if(r===10){askText(`${CH[id].short}に 送る`,[{label:'メッセージ',max:60,placeholder:'例：今度 ごはん 行こう'}],v=>{if(v&&v[0])send('free',v[0]);});return;}
+    send(['hi','genki','now','adv','thx','wpnx','food','sodan','night'][r],MSG_TOPIC[r]);},112);
+  const bub=(m)=>m.st>=0?{w:56,h:30,L:null}:(()=>{const L=wrapJ(m.t,14);return{L,w:Math.max(...L.map(l=>l.length))*8+10,h:L.length*11+6};})();
+  push({full:true,upd(){if(wait){if(--wait.n<=0){const k=wait.k,t=wait.t;wait=null;
+          if(k==='stamp'&&rnd()<.5)msgPushLn(id,0,'',Math.floor(rnd()*MSG_STAMP.length));else msgPushLn(id,0,msgReply(id,k,t));M.ur[id]=0;sfx('cur');save();}return;}
+      if(I.B){pop();return;}if(I.pu)sc=Math.min(Math.max(0,(M.ln[id]||[]).length-1),sc+1);if(I.pd)sc=Math.max(0,sc-1);if(I.A){sfx('cur');menu();}},
+    drw(){R(0,0,W,H,'#8ca4c8');
+      const lg=M.ln[id]||[],end=Math.max(0,lg.length-sc);let y=222;if(wait&&!sc){R(34,y-18,30,16,'#fcfcfc');txt('・'.repeat(1+((frame>>3)%3)),40,y-14,'#7c7c7c');y-=22;}
+      for(let i=end-1;i>=0&&y>20;i--){const m=lg[i],b=bub(m);y-=b.h;
+        if(m.m){const x=248-b.w;if(m.st>=0)msgStamp(m.st,x,y);else{R(x,y,b.w,b.h,'#88e878');b.L.forEach((l,j)=>txt(l,x+5,y+3+j*11,'#101010'));}txt('既読',x-4,y+b.h-9,'#e8ecf8','right');}
+        else{R(6,y,20,20,'#dce8f0');drawChar(id,8,y+2,0,1);const x=30;if(m.st>=0)msgStamp(m.st,x,y);else{R(x,y,b.w,b.h,'#fcfcfc');b.L.forEach((l,j)=>txt(l,x+5,y+3+j*11,'#101010'));}}
+        if(i===0||lg[i-1].d!==m.d){y-=14;R(100,y+1,56,11,'rgba(0,0,0,.25)');txt(`${m.d}日目`,128,y+2,'#fcfcfc','center');}
+        y-=6;}
+      if(!lg.length)txt('A で メッセージを 送ってみよう',128,100,'#fcfcfc','center');
+      R(0,0,W,18,'#24304c');txt('＜',6,5,'#fcfcfc');txt(CH[id].short,128,5,'#fcfcfc','center',180);
+      R(0,228,W,12,'#202020');txt(sc?'↓：最新へ　A：送る　B：もどる':'A：送る　↑：前の トーク　B：もどる',128,230,'#fcfcfc','center');}});}
+function msgStamp(i,x,y){const s=MSG_STAMP[i];R(x,y,56,30,s.c);R(x+2,y+2,52,26,'#fcfcfc');R(x+4,y+4,48,22,s.c);big(s.t,x+28,y+8,'#fcfcfc','center',12);}
+/* --- メール --- */
+const ML_SUB=['近況報告','お誘い','お礼','相談','お知らせ','（自由に 書く）'];
+const ML_BODY=['{to}さん\n\nお元気ですか。\nこちらは {day}日目、変わりなく 過ごしています。','{to}さん\n\n今度 一緒に 冒険に 行きませんか。','{to}さん\n\nこの前は 助けてくれて ありがとう。','{to}さん\n\nちょっと 相談したいことが あります。','{to}さん\n\nお知らせです。',''];
+const ML_HEAD=['{me}さん\n\nメール ありがとうございます。','{me}へ！\n\nメール ありがと〜！','{me}\n\n読んだ。','{me}殿\n\n文、確かに 受け取ったぞ。','{me}へ〜\n\nメール きた〜 うれしい〜'];
+const ML_TAIL=['\n\nそれでは、また。','\n\nまたね〜！','','\n\nではの。','\n\nじゃあね〜'];
+const ML_RE=[['私は 相変わらず 修行の 日々です。\n今は レベル{lv}です。','こっちは レベル{lv}に なったよ！\n毎日 楽しい！','変わりない。レベル{lv}だ。','わしは 変わらず 達者じゃ。','こっちは のんびり やってるよ〜\nレベル{lv}〜'],
+  ['お誘い うれしいです。\nぜひ ご一緒させてください。','行く行く！ 絶対 行く！','…わかった。行こう。','よかろう、付き合うて やろう。','いいよ〜 いつでも〜'],
+  ['ご丁寧に ありがとうございます。\nお役に 立てて うれしいです。','えへへ、照れるなー！','…大したことは してない。','うむ、苦しゅうない。','どういたしまして〜'],
+  ['お話 読みました。\n焦らず、できることから\n一つずつ 進めましょう。\n私も 力に なります。','ひとりで 抱えこまないでね！\nいつでも 話 聞くから！','…状況は わかった。\n一緒に 考える。','案ずるな。道は おのずと\n開けるものじゃ。','だいじょうぶだよ〜\nなんとか なるって〜'],
+  ['お知らせ ありがとうございます。\n承知しました。','りょーかい！ 教えてくれて ありがと！','了解。','あい わかった。','わかった〜 ありがと〜'],
+  ['お便り、楽しく 読みました。','メール 読んだよ！ おもしろかった！','…読んだ。','ふむ、しかと 読んだぞ。','読んだよ〜 ふふ〜']];
+function msgSpont(id){const T=msgTone(id),k=Math.floor(rnd()*3),M=G.msg;
+  const S=[['近況報告',['ご無沙汰しています。\n私は 今 レベル{lv}です。\n{me}さんも お元気ですか。','やっほー！ 最近 {food}に ハマってる！\n今度 一緒に 食べよ！','…元気か。こっちは 変わらない。','近ごろ 参拝客が 増えて 何よりじゃ。\nそなたも 励むがよい。','最近 {food} ばっかり 食べてる〜']],
+    ['お誘い',['今度、一緒に 冒険に 出ませんか。\nパーティに 呼んでいただけたら うれしいです。','ねえねえ！ 今度 パーティに 入れてよ！\n役に 立つから！','…次の 冒険、呼べ。','次の 旅には わしも 連れて ゆけ。','今度 いっしょに お出かけ しよ〜']],
+    ['お礼',['いつも 助けていただいて ありがとうございます。','いつも ありがと！ ほんと 感謝してる！','…いつも 助かってる。','日頃の 働き、大儀で あるぞ。','いつも ありがとね〜']]][k];
+  return {id:++M.mid,f:id,s:S[0],b:msgFill(id,ML_HEAD[T].split('\n')[0]+'\n\n'+S[1][T]+ML_TAIL[T]+'\n\n— '+CH[id].short),d:G.day,due:0,rd:0};}
+function mailApp(){const M=msgS();
+  const view=(m,back)=>{m.rd=1;save();const from=CH[m.f]?CH[m.f].short:m.f,L=[`差出人：${m.out?'自分':from}`,...(m.out?[`宛先：${CH[m.to]?CH[m.to].short:m.to}`]:[]),`件名：${m.s}`,`${m.d}日目`,'',...wrapJ(m.b,28)];let sc=0;
+    push({full:true,upd(){if(I.pd)sc=Math.min(Math.max(0,L.length-17),sc+1);if(I.pu)sc=Math.max(0,sc-1);if(I.B){pop();back();return;}
+        if(I.A&&!m.out&&CH[m.f]){sfx('cur');pop();compose(m.f,'Re: '+m.s.replace(/^Re: /,''),back);return;}
+        if(I.menu)choice(null,['削除','やめる'],r=>{if(r===0){const i=M.ml.indexOf(m);if(i>=0)M.ml.splice(i,1);save();pop();toast('削除しました');back();}},80);},
+      drw(){R(0,0,W,H,'#fcfcfc');R(0,0,W,14,'#2c6cd8');txt('メール',6,3,'#fcfcfc');L.slice(sc,sc+17).forEach((l,i)=>{const k=sc+i;txt(l,8,18+i*12,k<4&&l?'#3c5c9c':'#202020','left',240);if(k===(m.out?4:3))R(8,18+i*12+11,240,1,'#dcdcdc');});
+        R(0,228,W,12,'#202020');txt(!m.out&&CH[m.f]?'A：返信　↑↓：スクロール　MENU：削除　B：もどる':'↑↓：スクロール　MENU：削除　B：もどる',128,230,'#fcfcfc','center');}});};
+  const compose=(to,sub,back)=>{const go=(id,s,k)=>{const body=k==null?'':msgFill(id,ML_BODY[k]).replace(/\{to\}/g,CH[id].short);
+      askText(`${CH[id].short}へ　${s}`,[{label:'件名',max:30,value:s},{label:'本文（書きかえ できます）',max:1000,area:true,rows:7,value:body}],v=>{if(!v){back();return;}
+        const k2=Math.max(0,ML_SUB.indexOf(v[0].replace(/^Re: /,'')));const T=msgTone(id);
+        M.ml.unshift({id:++M.mid,out:1,to:id,f:'me',s:v[0]||'（件名なし）',b:v[1],d:G.day,due:0,rd:1});
+        M.ml.unshift({id:++M.mid,f:id,s:'Re: '+(v[0]||'（件名なし）').replace(/^Re: /,''),b:msgFill(id,ML_HEAD[T]+'\n\n'+(k2===1&&G.party.includes(id)?['もう ご一緒していますよ。\nこれからも よろしくお願いします。','もう パーティに いるじゃん！','…もう 一緒だろ。','既に 共に おるではないか。','もう いっしょだよ〜'][T]:ML_RE[ML_SUB.indexOf(v[0].replace(/^Re: /,''))>=0?k2:5][T])+ML_TAIL[T]+'\n\n— '+CH[id].short),d:G.day,due:Date.now()+(20+Math.floor(rnd()*60))*1000,rd:0});
+        M.ml.length=Math.min(M.ml.length,40);sfx('cur');save();toast('送信しました。返事を 待とう');back();});};
+    const pickSub=id=>sub?go(id,sub,null):choice(`${CH[id].short}へ　件名を えらぶ`,ML_SUB.concat(['やめる']),r=>{if(r<0||r===6){back();return;}go(id,r===5?'':ML_SUB[r],r);},100);
+    if(to){pickSub(to);return;}const L=msgMates();if(!L.length){dialog('まだ 仲間が いない…',back);return;}
+    listPick('宛先を えらぶ',L.map(id=>({t:CH[id].short,r:G.party.includes(id)?'パーティ':''})),k=>pickSub(L[k]),s=>CH[L[s]].name);};
+  const box=(out)=>{const go=()=>{const now=Date.now(),L=M.ml.filter(m=>!!m.out===out&&(out||m.due<=now));
+      if(!L.length){dialog(out?'送信済みの メールは ありません。':'受信箱は 空です。',menu);return;}
+      listPick(out?'送信済み':'受信箱',L.map(m=>({t:(m.rd?'　':'● ')+m.s,r:out?(CH[m.to]?CH[m.to].short:''):(CH[m.f]?CH[m.f].short:m.f),col:m.rd?null:'#f8d878'})),k=>view(L[k],go),s=>`${out?'宛先':'差出人'}：${out?(CH[L[s].to]||{}).short:(CH[L[s].f]?CH[L[s].f].short:L[s].f)}　${L[s].d}日目\n${L[s].b.split('\n').filter(x=>x.trim()).slice(1,3).join('\n')}`);};go();};
+  const menu=()=>{const now=Date.now(),u=M.ml.filter(m=>!m.out&&!m.rd&&m.due<=now).length,w=M.ml.filter(m=>!m.out&&m.due>now).length;
+    listPick('メール',[{t:'受信箱',r:u?`未読 ${u}`:''},{t:'新規作成',r:''},{t:'送信済み',r:''}],k=>{if(k===0)box(false);if(k===1)compose(null,null,menu);if(k===2)box(true);},
+      s=>[w?`返事を 待っている メール：${w}通`:'仲間から 届いた メールを 読む','仲間に メールを 送る\n（しばらくすると 返事が 届く）','送った メールを 見る'][s]);};
+  menu();}
 function pcGameMenu(){choice('どの ゲームで 遊ぶ？',['オセロ','将棋（5五将棋）','一人麻雀','やめる'],r=>{if(r===0)othelloScr();else if(r===1)shogiScr();else if(r===2)mahjongScr();},112);}
 /* ---------- ベンチマーク（演出のみ・スコアは 構成から 計算） ---------- */
 function benchCalc(b){const L=k=>b.P?(b.P[k]||0):pcPart(b,k)[2]*pcMul(b,k),fct=b.f||1,arm=b.arm||pcX(b,'cpu').arm;const cpu=Math.round((L('cpu')*120+L('mem')*60+L('cool')*80+L('ssd')*30+L('mb')*40)*fct),gpu=Math.round((L('gpu')*150+L('cpu')*20)*fct*(arm?.7:1));const ai=Math.round((L('gpu')*80+L('mem')*100+L('cpu')*20)*fct*(b.P?b.P.aim:(pcX(b,'gpu').ai||1)*((b.gpuN||1)===2?1.8:1))*(arm&&!b.P?.5:1));return{cpu,gpu,ai,tot:cpu+gpu,L};}
