@@ -3735,7 +3735,7 @@ function drawCell(c,sx,sy,city){
       if(c.k%4===1){pc(sx+8,sy+8,4,'#a07800');pc(sx+8,sy+8,3,(frame>>5)&1?'#3cbcfc':'#0058f8');}break;}
     case 'gtab':{const G1='#f8b800',fl='#7c0818';R(sx,sy,16,16,fl);
       if(c.g==='chinchiro'){R(sx,sy+1,16,14,'#c8a858');for(let y=3;y<15;y+=4)R(sx,sy+y,16,1,'#a88838');if(c.dx===1&&c.dy===0){pe(sx+8,sy+12,9,5,'#fcfcfc');pe(sx+8,sy+12,7,4,'#7c4c10');R(sx+3,sy+10,3,3,'#fcfcfc');R(sx+7,sy+11,3,3,'#fcfcfc');R(sx+11,sy+10,3,3,'#fcfcfc');}break;}
-      R(sx,sy+(c.dy===0?2:0),16,c.dy===0?14:12,'#5c3418');R(sx+1,sy+(c.dy===0?3:0),14,c.dy===0?12:10,'#00782c');
+      R(sx,sy+(c.dy===0?2:0),16,c.dy===0?14:12,'#5c3418');R(sx+1,sy+(c.dy===0?3:0),14,c.dy===0?12:10,c.g==='holdem'?'#0c4c9c':c.g==='draw'?'#6c1c6c':'#00782c');
       if(c.dx===0)R(sx,sy+2,2,c.dy===0?14:10,'#5c3418');if(c.dx===2)R(sx+14,sy+2,2,c.dy===0?14:10,'#5c3418');if(c.dy===1)R(sx,sy+10,16,2,'#5c3418');
       if(c.g==='roulette'&&c.dx===1){if(c.dy===0){pc(sx+8,sy+10,6,'#7c4c10');for(let k=0;k<8;k++){const a=k/8*Math.PI*2+frame*.05;R(sx+8+Math.round(Math.cos(a)*4),sy+10+Math.round(Math.sin(a)*4),2,2,k%2?'#d82800':'#000');}R(sx+7,sy+9,2,2,G1);}else{for(let k=0;k<6;k++)R(sx+1+k*2.4,sy+2,2,4,k%2?'#d82800':'#000');}}
       if(c.g!=='roulette'&&c.dy===0)for(let k=0;k<(c.dx===1?2:1);k++){R(sx+4+k*5,sy+6,5,7,'#fcfcfc');R(sx+5+k*5,sy+8,2,2,k%2?'#d82800':'#000');}
@@ -7425,14 +7425,14 @@ function buildShip(){
   for(let x=0;x<w;x++){C[0][x]={t:'swall',top:1};C[1][x]={t:'swall',k:x};C[h-1][x]={t:'swall',k:x,low:1};}
   for(let y=0;y<h;y++){C[y][0]={t:'swall',side:1};C[y][w-1]={t:'swall',side:1};}
   const tab=(x0,y0,g)=>{for(let dy=0;dy<2;dy++)for(let dx=0;dx<3;dx++)C[y0+dy][x0+dx]={t:'gtab',g,dx,dy};};
-  tab(3,4,'roulette');tab(15,4,'bj');tab(3,8,'poker');tab(15,8,'onepoker');tab(9,10,'chinchiro');
+  tab(3,4,'roulette');tab(15,4,'bj');tab(3,8,'poker');tab(15,8,'onepoker');tab(9,10,'chinchiro');tab(9,4,'holdem');tab(15,12,'draw');
   for(let x=8;x<=12;x++)C[2][x]={t:'cash',dx:x-8};
   for(let y=3;y<=12;y+=3){C[y][1]={t:'slotm'};C[y][w-2]={t:'slotm'};}
   C[12][1]={t:'plant'};C[12][w-2]={t:'plant'};C[6][10]={t:'fount'};
   C[h-1][10]={t:'exit'};C[h-1][9]={t:'swall',low:1,door:1};C[h-1][11]={t:'swall',low:1,door:1};
   const npcs=[{x:10,y:1,col:'#000000',hair:'#000000',line:'受付の 黒服「チップの お求めは こちらで どうぞ」'},
     {x:4,y:3,col:'#000000',hair:'#5c5c5c',line:'ディーラー「ルーレットへ ようこそ。 台を 調べて どうぞ」'},{x:16,y:3,col:'#000000',hair:'#7c4c10',line:'ディーラー「ブラックジャックで ございます」'},
-    {x:4,y:7,col:'#000000',hair:'#000000',line:'ディーラー「ポーカーは ジャックの ワンペアから 配当が 出ます」'},{x:16,y:7,col:'#000000',hair:'#3c3c3c',line:'黒服「ワンポーカー… 2は Aに 勝つ。 お忘れなく」'},
+    {x:4,y:7,col:'#000000',hair:'#000000',line:'ディーラー「ビデオポーカーは ジャックの ワンペアから 配当が 出ます」'},{x:10,y:3,col:'#000000',hair:'#f8b800',line:'ディーラー「テキサスホールデムの 卓で ございます。\nノーリミット、お客様の ほか 3名で 勝負です」'},{x:16,y:11,col:'#000000',hair:'#940084',line:'ディーラー「5カードドローの 卓です。\n交換は 3枚まで（Aを 残すなら 4枚）」'},{x:16,y:7,col:'#000000',hair:'#3c3c3c',line:'黒服「ワンポーカー… 2は Aに 勝つ。 お忘れなく」'},
     {x:10,y:12,col:'#940084',hair:'#000000',line:'座敷の 親「チンチロ やってくかい？ ござの 前へ どうぞ」'},
     {x:7,y:6,col:'#d82800',hair:'#f8b800',line:'ドレスの 客「今夜は ついてるわ！ ルーレットで 赤が 5連続よ」'},{x:13,y:12,col:'#24188c',hair:'#3c3c3c',line:'客「ブラックジャックで 21… 来ない…」'},
     {x:6,y:13,col:'#7c7c7c',hair:'#bcbcbc',line:'老紳士「この 船は 夜明けまで 港を 出んよ」'}];
@@ -7444,7 +7444,7 @@ function exitShip(){const p=shipPrev;TW=p?p.TW:buildTown(curVil);if(p){TW.px=p.p
 function shipBump(c){
   const back=()=>{};
   if(c.t==='gtab'){if(!(G.chips>0)){dialog('ディーラー「チップを お持ちでないようですね。\n受付で お求めください」');return true;}
-    const g=c.g;betPick(back,b=>{if(g==='roulette')rouletteBet(b,back);else if(g==='bj')blackjackScr(b,back);else if(g==='poker')pokerScr(b,back);else if(g==='onepoker')onePokerScr(b,back);else chinchiroScr(b,back);});return true;}
+    const g=c.g;if(g==='holdem'||g==='draw'){pokerTable(g,back);return true;}betPick(back,b=>{if(g==='roulette')rouletteBet(b,back);else if(g==='bj')blackjackScr(b,back);else if(g==='poker')pokerScr(b,back);else if(g==='onepoker')onePokerScr(b,back);else chinchiroScr(b,back);});return true;}
   if(c.t==='cash'){shipCashier();return true;}
   if(c.t==='slotm'){dialog('派手な スロットマシンだ。\n…よく 見ると「調整中」の 札が 貼ってある。');return true;}
   if(c.t==='fount'){dialog('金色の 噴水だ。 コインが 沈んでいる。');return true;}
@@ -7473,10 +7473,10 @@ function debtorTalk(n){
 const casinoToday=vi=>lcg(vi*523+(G?G.day:1)*41+3)()<.3;
 const CHIP=100;
 function casinoFac(){
-  if(G.chips==null)G.chips=0;
-  const games=()=>choice('どの ゲームで 遊ぶ？',['ルーレット','ブラックジャック','チンチロリン','ポーカー','ワンポーカー','もどる'],g=>{
+  if(G.chips==null)G.chips=0;if(G.pkHold){G.chips+=G.pkHold;G.pkHold=0;}
+  const games=()=>choice('どの ゲームで 遊ぶ？',['ルーレット','ブラックジャック','チンチロリン','ビデオポーカー','ワンポーカー','テキサスホールデム','5カードドロー','もどる'],g=>{
       if(g===0)betPick(menu,b=>rouletteBet(b,menu));else if(g===1)betPick(menu,b=>blackjackScr(b,menu));else if(g===2)betPick(menu,b=>chinchiroScr(b,menu));
-      else if(g===3)betPick(menu,b=>pokerScr(b,menu));else if(g===4)betPick(menu,b=>onePokerScr(b,menu));else menu();},100);
+      else if(g===3)betPick(menu,b=>pokerScr(b,menu));else if(g===4)betPick(menu,b=>onePokerScr(b,menu));else if(g===5)pokerTable('holdem',menu);else if(g===6)pokerTable('draw',menu);else menu();},100);
   const menu=()=>{const ms=['チップを 買う','チップを 換金する','ゲームで 遊ぶ','船を おりる'];
     choice(`豪華客船 エスポワール号\nチップ ${fmt(G.chips)}枚（1枚 ${CHIP}イェソ）\n財布 ${fmt(G.coins)}イェソ`,ms,r=>{
       if(r===0){amtChoice(`何イェソ分 チップを 買いますか？\n（1枚 ${CHIP}イェソ）`,Math.max(0,G.coins),a=>{const n=Math.floor(a/CHIP);if(n<=0){menu();return;}G.coins-=n*CHIP;G.chips+=n;sfx('coin');save();toast(`チップ ${fmt(n)}枚を 買った`);menu();});return;}
@@ -7546,13 +7546,174 @@ function pokerScr(bet,back){
       if(ph==='hold'){if(I.pl||I.pr){sel=(sel+(I.pr?1:5))%6;sfx('cur');}if(I.pd||I.pu){sel=sel===5?0:5;sfx('cur');}
         if(I.A){if(sel===5){hand=hand.map((c,i)=>hold[i]?c:deck.pop());const [n,m]=pokerEval(hand),pay=bet*m;G.chips+=pay;sfx(m?'lvup':'cancel');msg=m?`${n}！ ${fmt(pay)}枚 もどった`:'役なし…';ph='end';t=0;save();}else{hold[sel]^=1;sfx('ok');}}return;}
       if(ph==='end'&&(I.A||I.B)&&t>10){pop();back();}},
-    drw(){R(0,0,W,H,'#002040');big('ポーカー',128,8,'#f8b800','center',14);txt(`賭け ${bet}枚　チップ ${fmt(G.chips)}枚`,128,28,'#fcfcfc','center');
+    drw(){R(0,0,W,H,'#002040');big('ビデオポーカー',128,8,'#f8b800','center',14);txt(`賭け ${bet}枚　チップ ${fmt(G.chips)}枚`,128,28,'#fcfcfc','center');
       const pt=[['ロイヤルSF',250],['ストレートF',50],['フォーカード',25],['フルハウス',9],['フラッシュ',6],['ストレート',4],['スリーカード',3],['ツーペア',2],['JacksOrBetter',1]];
       pt.forEach(([n,m],i)=>{const x=i<5?16:136,y=44+(i%5)*11;txt(n,x,y,'#bcbcbc','left',80);txt(`×${m}`,x+108,y,'#f8b800','right');});
       hand.forEach((c,i)=>{const x=24+i*44;drawPCard(c,x,108,false,ph==='hold'&&sel===i);if(hold[i])txt('HOLD',x+14,150,'#7ee07e','center');region(x,108,28,38,()=>{sel=i;vA=true;});});
       if(ph==='hold'){R(92,162,72,16,sel===5?'#f8b800':'#3c3c3c');txt('交換',128,166,sel===5?'#000':'#fcfcfc','center');region(92,162,72,16,()=>{sel=5;vA=true;});}
       win(8,184,240,50);txt(msg,128,194,'#fcfcfc','center',224);txt(ph==='end'?'Aで もどる':'◀▶で えらび Aで HOLD',128,216,'#7c7c7c','center',224);}});
 }
+/* ===================== 本格ポーカー（テキサスホールデム / 5カードドロー） ===================== */
+const PK_CAT=['ハイカード','ワンペア','ツーペア','スリーカード','ストレート','フラッシュ','フルハウス','フォーカード','ストレートフラッシュ','ロイヤルフラッシュ'];
+const PK_RN=v=>v===14?'A':v===13?'K':v===12?'Q':v===11?'J':String(v);
+function pkEval5(h){const v=h.map(cardV).sort((a,b)=>b-a),s0=Math.floor(h[0]/13);let fl=true;for(let i=1;i<5;i++)if(Math.floor(h[i]/13)!==s0){fl=false;break;}
+  const cnt={};v.forEach(x=>cnt[x]=(cnt[x]||0)+1);const grp=Object.keys(cnt).map(Number).sort((a,b)=>cnt[b]-cnt[a]||b-a),cs=grp.map(g=>cnt[g]);
+  let st=0;if(grp.length===5){if(v[0]-v[4]===4)st=v[0];else if(v[0]===14&&v[1]===5)st=5;}
+  let cat,k;if(st&&fl){cat=st===14?9:8;k=[st];}else if(cs[0]===4){cat=7;k=grp;}else if(cs[0]===3&&cs[1]===2){cat=6;k=grp;}else if(fl){cat=5;k=v;}else if(st){cat=4;k=[st];}
+  else if(cs[0]===3){cat=3;k=grp;}else if(cs[0]===2&&cs[1]===2){cat=2;k=grp;}else if(cs[0]===2){cat=1;k=grp;}else{cat=0;k=v;}
+  let s=cat;for(let i=0;i<5;i++)s=s*15+(k[i]||0);return s;}
+const pkCat=s=>Math.floor(s/759375),pkK=(s,i)=>Math.floor(s/Math.pow(15,4-i))%15;
+function pkBest(cs){const n=cs.length;if(n===5)return pkEval5(cs);let b=-1;
+  if(n===6){for(let a=0;a<6;a++){const s=pkEval5(cs.filter((_,i)=>i!==a));if(s>b)b=s;}return b;}
+  for(let a=0;a<n;a++)for(let c=a+1;c<n;c++){const h=[];for(let i=0;i<n;i++)if(i!==a&&i!==c)h.push(cs[i]);const s=pkEval5(h);if(s>b)b=s;}return b;}
+function pkName(s){const c=pkCat(s),a=PK_RN(pkK(s,0)),b=PK_RN(pkK(s,1));
+  if(c===1||c===3||c===7)return`${a}の ${PK_CAT[c]}`;if(c===2||c===6)return`${a}と${b}の ${PK_CAT[c]}`;if(c===4||c===8)return`${a}ハイ ${PK_CAT[c]}`;if(c===5||c===0)return`${a}ハイ ${PK_CAT[c]}`;return PK_CAT[c];}
+function pkEquity(hole,board,nOpp,hd,sims){const used=new Set([...hole,...board]),rest=[];for(let c=0;c<52;c++)if(!used.has(c))rest.push(c);
+  const need=hd?(5-board.length)+nOpp*2:nOpp*5;let w=0;const myFix=hd?null:pkEval5(hole);
+  for(let s=0;s<sims;s++){for(let i=0;i<need;i++){const j=i+Math.floor(Math.random()*(rest.length-i));const t=rest[i];rest[i]=rest[j];rest[j]=t;}
+    let p=0,bd=board;if(hd){bd=board.concat(rest.slice(0,5-board.length));p=5-board.length;}
+    const my=hd?pkBest(hole.concat(bd)):myFix;let best=true,tie=0;
+    for(let o=0;o<nOpp;o++){const oh=hd?pkBest([rest[p],rest[p+1]].concat(bd)):pkEval5(rest.slice(p,p+5));p+=hd?2:5;if(oh>my){best=false;break;}if(oh===my)tie++;}
+    if(best)w+=1/(tie+1);}
+  return w/sims;}
+/* ドローの 交換（すてる 位置を かえす） */
+function pkDrawAI(h){const s=pkEval5(h),c=pkCat(s),v=h.map(cardV),cnt={};v.forEach(x=>cnt[x]=(cnt[x]||0)+1);
+  if(c===4||c===5||c===6||c>=8)return[];
+  if(c===7||c===3||c===2||c===1){const keep=c===2?[pkK(s,0),pkK(s,1)]:[pkK(s,0)];return h.map((_,i)=>i).filter(i=>!keep.includes(v[i]));}
+  const su=h.map(x=>Math.floor(x/13));for(let q=0;q<4;q++){const ix=h.map((_,i)=>i).filter(i=>su[i]===q);if(ix.length===4)return h.map((_,i)=>i).filter(i=>su[i]!==q);}
+  for(let i=0;i<5;i++){const o=v.filter((_,j)=>j!==i).sort((a,b)=>a-b);if(new Set(o).size===4&&o[3]-o[0]===3&&o[0]>=2)return[i];}
+  const ord=h.map((_,i)=>i).sort((a,b)=>v[b]-v[a]);return v[ord[0]]===14?ord.slice(1):ord.slice(2);}
+const PK_AI=[{n:'黒服',a:.4,t:.55,b:.06},{n:'賭郎',a:.7,t:.3,b:.22},{n:'老紳士',a:.3,t:.7,b:.04},{n:'ドレスの客',a:.55,t:.45,b:.12},{n:'船長',a:.5,t:.5,b:.1},
+  {n:'ハカセ',a:.35,t:.6,b:.08},{n:'ギャンブラー',a:.8,t:.3,b:.25},{n:'見習い',a:.25,t:.35,b:.05},{n:'石油王',a:.65,t:.4,b:.18},{n:'雀士',a:.45,t:.55,b:.1}];
+function pokerTable(v,back){
+  if(G.pkHold){G.chips+=G.pkHold;G.pkHold=0;save();}
+  const opts=[100,500,2000,10000,50000],nm=v==='holdem'?'テキサスホールデム':'5カードドロー';
+  choice(`${nm}（ノーリミット）\n持ち込む チップを えらぶ（チップ ${fmt(G.chips)}枚）`,[...opts.map(n=>({t:`${fmt(n)}枚　BB ${fmt(Math.max(2,n/100))}`,dis:G.chips<n})),{t:'やめる'}],k=>{
+    if(k<0||k>=opts.length){back();return;}pkRun(v,opts[k],back);},150);
+}
+function pkRun(v,buy,back){
+  const hd=v==='holdem',bb=Math.max(2,Math.round(buy/100)),sb=Math.floor(bb/2);G.chips-=buy;G.pkHold=buy;save();
+  const pool=PK_AI.slice().sort(()=>rnd()-.5);let pi=0;
+  const newAI=()=>{const per=pool[pi++%pool.length];return{n:per.n,per,st:buy,ai:true};};
+  const P={v,hd,bb,sb,buy,pl:[{n:'あなた',me:true,st:buy},newAI(),newAI(),newAI()],d:Math.floor(rnd()*4),board:[],deck:[],ph:'deal',street:0,cur:-1,curBet:0,minRaise:bb,raises:0,t:0,wait:0,msg:'',msg2:'',sel:1,ri:0,dsel:0,disc:[0,0,0,0,0],hands:0,seat:-1};
+
+  const me=P.pl[0],n=4,live=()=>P.pl.filter(p=>!p.fold),canAct=p=>!p.fold&&!p.allin,pot=()=>P.pl.reduce((s,p)=>s+p.tot,0);
+  const nextFrom=i=>{for(let k=1;k<=n;k++){const j=(i+k)%n;if(canAct(P.pl[j]))return j;}return -1;};
+  const roundDone=()=>{if(live().length<=1)return true;const a=P.pl.filter(canAct);if(!a.length)return true;
+    if(a.length===1&&a[0].bet>=P.curBet&&P.pl.filter(p=>!p.fold&&p.allin).length+1===live().length)return true;return a.every(p=>p.acted&&p.bet===P.curBet);};
+  const post=(i,a)=>{const p=P.pl[i];a=Math.min(a,p.st);p.st-=a;p.bet+=a;p.tot+=a;if(!p.st)p.allin=true;};
+  function newHand(){
+    P.pl.forEach((p,i)=>{if(p.ai&&p.st<=0){const q=newAI();P.msg2=`${p.n}は 席を 立った… ${q.n}が 着席`;P.pl[i]=q;}});
+    G.pkHold=me.st;save();
+    P.hands++;P.d=(P.d+1)%n;P.deck=[...Array(52).keys()];for(let i=51;i>0;i--){const j=Math.floor(rnd()*(i+1));[P.deck[i],P.deck[j]]=[P.deck[j],P.deck[i]];}
+    P.board=[];P.pl.forEach(p=>{p.hole=[];p.bet=0;p.tot=0;p.fold=false;p.allin=false;p.acted=false;p.la='';p.won=0;p.sc=0;p.drew=-1;});
+    for(let k=0;k<(hd?2:5);k++)for(let j=1;j<=n;j++)P.pl[(P.d+j)%n].hole.push(P.deck.pop());
+    post((P.d+1)%n,sb);post((P.d+2)%n,bb);P.pl[(P.d+1)%n].la=`SB ${sb}`;P.pl[(P.d+2)%n].la=`BB ${bb}`;
+    P.curBet=bb;P.minRaise=bb;P.raises=0;P.street=0;P.ph='bet';P.cur=nextFrom((P.d+2)%n);P.t=0;P.wait=20;P.sel=1;P.ri=0;P.reveal=false;
+    P.msg=hd?'プリフロップ':'1回目の ベット';sfx('ok');
+  }
+  function doAct(i,type,to){const p=P.pl[i],tc=P.curBet-p.bet,prevBet=P.curBet;
+    if(type==='fold'&&tc<=0)type='check';if(type==='check'&&tc>0)type='call';
+    if((type==='raise'||type==='allin')&&p.st<=tc)type='call';
+    if(type==='fold'){p.fold=true;p.la='フォールド';sfx('cancel');}
+    else if(type==='check'){p.la='チェック';sfx('cur');}
+    else if(type==='call'){post(i,tc);p.la=p.allin?'オールイン':`コール ${fmt(p.bet)}`;sfx('coin');}
+    else{const mx=p.bet+p.st;to=type==='allin'?mx:Math.min(mx,Math.max(to,P.curBet+P.minRaise));post(i,to-p.bet);
+      if(p.bet>P.curBet){const inc=p.bet-P.curBet;if(inc>=P.minRaise)P.minRaise=inc;P.curBet=p.bet;P.raises++;P.pl.forEach((q,j)=>{if(j!==i&&canAct(q))q.acted=false;});}
+      p.la=p.allin?`オールイン ${fmt(p.bet)}`:prevBet===0?`ベット ${fmt(p.bet)}`:`レイズ ${fmt(p.bet)}`;sfx('coin');}
+    p.acted=true;P.msg=`${p.n}：${p.la}`;P.t=0;
+    if(!roundDone())P.cur=nextFrom(i);else P.cur=-1;
+  }
+  function aiAct(i){const p=P.pl[i],tc=P.curBet-p.bet,pt=pot(),nOpp=live().length-1,per=p.per;
+    const eq=pkEquity(p.hole,P.board,nOpp,hd,hd?(P.board.length?200:150):220),rel=eq*(nOpp+1),r=Math.random();
+    const size=()=>P.curBet+Math.max(P.minRaise,Math.round((pt+tc)*(.5+Math.random()*.5)));
+    if(rel>3&&r<.12+per.a*.1){doAct(i,'allin');return;}
+    if(tc<=0){if((rel>1.5-per.a*.4&&r<.45+per.a*.5)||r<per.b)doAct(i,'raise',size());else doAct(i,'check');return;}
+    const odds=tc/(pt+tc);
+    if(rel>2-per.a*.6&&r<per.a&&P.raises<4)doAct(i,'raise',size());
+    else if(eq>odds*(.75+per.t*.6)&&(rel>.5+per.t*.5||tc<=bb))doAct(i,'call');
+    else if(r<per.b*.5&&tc<=p.st*.25)doAct(i,'call');
+    else doAct(i,'fold');}
+  function endStreet(){P.pl.forEach(p=>{p.bet=0;p.acted=false;});P.curBet=0;P.minRaise=bb;P.raises=0;P.t=0;
+    if(live().length<=1){award();return;}
+    if(hd){if(P.street>=3){show();return;}P.street++;const k=P.street===1?3:1;for(let i=0;i<k;i++)P.board.push(P.deck.pop());
+      P.msg=['','フロップ','ターン','リバー'][P.street];P.pl.forEach(p=>{if(!p.fold&&!p.allin)p.la='';});P.cur=nextFrom(P.d);P.ph='bet';P.wait=24;sfx('ok');return;}
+    if(P.street===0){P.street=1;P.ph='draw';P.dq=[];for(let j=1;j<=n;j++){const q=(P.d+j)%n;if(!P.pl[q].fold)P.dq.push(q);}P.msg='ドロー（カード 交換）';P.disc=[0,0,0,0,0];P.dsel=0;P.wait=16;return;}
+    show();}
+  function award(){const w=live()[0],a=pot();w.st+=a;w.won=a;P.ph='end';P.reveal=false;P.msg=`${w.n}の 勝ち！ ポット ${fmt(a)}枚`;P.msg2='（ほかの 全員が フォールド）';P.sel=0;sfx(w.me?'lvup':'cancel');G.pkHold=me.st;save();}
+  function show(){while(hd&&P.board.length<5)P.board.push(P.deck.pop());P.reveal=true;
+    live().forEach(p=>{p.sc=hd?pkBest(p.hole.concat(P.board)):pkEval5(p.hole);});
+    const lv=[...new Set(live().map(p=>p.tot))].sort((a,b)=>a-b);let prev=0,last=null;
+    lv.forEach(L=>{let sl=0;P.pl.forEach(p=>{sl+=Math.min(p.tot,L)-Math.min(p.tot,prev);});const el=live().filter(p=>p.tot>=L);
+      const top=Math.max(...el.map(p=>p.sc)),ws=el.filter(p=>p.sc===top);const sh=Math.floor(sl/ws.length);ws.forEach((p,k)=>{const g=sh+(k===0?sl-sh*ws.length:0);p.st+=g;p.won+=g;});last=ws;prev=L;});
+    const rest=pot()-P.pl.reduce((s,p)=>s+p.won,0);if(rest>0&&last){last[0].st+=rest;last[0].won+=rest;}
+    const ws=P.pl.filter(p=>p.won>0).sort((a,b)=>b.won-a.won);
+    P.msg=ws.map(p=>`${p.n}`).join('・')+(ws.length>1?' が 分け合った！':'の 勝ち！')+` ${pkName(ws[0].sc)}`;
+    P.msg2=me.fold?'':me.won>0?`あなたは ${fmt(me.won)}枚 獲得！（${pkName(me.sc)}）`:`あなたの 手：${pkName(me.sc)}`;
+    P.ph='end';P.sel=0;P.t=0;sfx(me.won>0?'lvup':'cancel');G.pkHold=me.st;save();}
+  function leave(){const d=me.st-buy;G.chips+=me.st;G.pkHold=0;save();pop();
+    dialog([`${P.hands}ハンド 遊んで 席を 立った。`,d>=0?`チップ ${fmt(me.st)}枚を 持ち帰った。（＋${fmt(d)}枚）`:`チップ ${fmt(me.st)}枚を 持ち帰った。（${fmt(d)}枚）`],back);}
+  const raiseOpts=()=>{const tc=P.curBet-me.bet,pt=pot(),mn=P.curBet+P.minRaise,mx=me.bet+me.st;if(mx<=mn)return[];
+    const c=[mn,P.curBet+Math.round((pt+tc)*.5),P.curBet+pt+tc,P.curBet+2*(pt+tc)].filter(x=>x>=mn&&x<mx);return[...new Set(c)].sort((a,b)=>a-b);};
+  const btns=()=>{const tc=P.curBet-me.bet,ro=raiseOpts(),others=P.pl.some(p=>!p.me&&canAct(p)),ri=Math.min(P.ri,Math.max(0,ro.length-1));
+    return[{t:'フォールド',dis:tc<=0,go:()=>doAct(0,'fold')},{t:tc>0?(me.st<=tc?'コール(全部)':`コール ${fmt(Math.min(tc,me.st))}`):'チェック',go:()=>doAct(0,tc>0?'call':'check')},
+      {t:ro.length?`${P.curBet?'レイズ':'ベット'} ${fmt(ro[ri])}`:(P.curBet?'レイズ':'ベット'),dis:!ro.length||!others,go:()=>doAct(0,'raise',ro[ri]),adj:true},{t:'オールイン',dis:me.st<=tc||!others,go:()=>doAct(0,'allin')}];};
+  function drawStep(){if(P.wait>0){P.wait--;return;}if(!P.dq.length){P.ph='bet';P.cur=nextFrom(P.d);P.msg='2回目の ベット';P.pl.forEach(p=>{if(!p.fold&&!p.allin)p.la='';});P.wait=16;P.t=0;return;}
+    const i=P.dq[0],p=P.pl[i];
+    if(p.me){const nd=P.disc.filter(x=>x).length,keptA=p.hole.some((c,k)=>!P.disc[k]&&cardV(c)===14),lim=nd===4&&keptA?4:3;
+      if(I.pl||I.pr){P.dsel=(P.dsel+(I.pr?1:5))%6;sfx('cur');}if(I.pu||I.pd){P.dsel=P.dsel===5?0:5;sfx('cur');}
+      if(I.A){if(P.dsel===5){if(nd>lim){sfx('cancel');P.msg2='交換は 3枚まで（Aを 残すなら 4枚）';return;}
+          p.hole=p.hole.map((c,k)=>P.disc[k]?P.deck.pop():c);p.drew=nd;p.la=nd?`${nd}枚 交換`:'交換なし';P.msg=`あなた：${p.la}`;P.msg2='';P.dq.shift();P.wait=14;sfx('ok');}
+        else{P.disc[P.dsel]^=1;sfx('ok');}}return;}
+    if(++P.t<18)return;const ds=pkDrawAI(p.hole);ds.forEach(k=>{p.hole[k]=P.deck.pop();});p.drew=ds.length;p.la=ds.length?`${ds.length}枚 交換`:'交換なし';P.msg=`${p.n}：${p.la}`;P.dq.shift();P.t=0;P.wait=6;sfx('cur');}
+  newHand();
+  push({full:true,upd(){
+      if(P.ph==='end'){P.t++;if(P.t<12)return;const opts=me.st>0?2:1;if(I.pl||I.pr){P.sel=(P.sel+1)%opts;sfx('cur');}if(I.B){leave();return;}
+        if(I.A){if(P.sel===0&&me.st>0){P.msg2='';newHand();}else leave();}return;}
+      if(P.ph==='draw'){drawStep();return;}
+      if(P.wait>0){P.wait--;return;}
+      if(roundDone()||P.cur<0){if(++P.t>10)endStreet();return;}
+      const p=P.pl[P.cur];
+      if(p.me){const b=btns();if(b[P.sel]&&b[P.sel].dis){P.sel=b.findIndex(x=>!x.dis);}
+        if(I.pl||I.pr){let s=P.sel;for(let k=0;k<4;k++){s=(s+(I.pr?1:3))%4;if(!b[s].dis)break;}P.sel=s;sfx('cur');}
+        if((I.pu||I.pd)&&P.sel===2){const ro=raiseOpts();P.ri=Math.max(0,Math.min(ro.length-1,Math.min(P.ri,ro.length-1)+(I.pu?1:-1)));sfx('cur');}
+        if(I.A&&b[P.sel]&&!b[P.sel].dis){b[P.sel].go();P.ri=0;P.sel=1;P.msg2='';}return;}
+      if(++P.t>=22)aiAct(P.cur);},
+    drw(){R(0,0,W,H,'#08240e');for(let y=0;y<H;y+=8)R(0,y,W,1,'#0a2a12');
+      txt(hd?'テキサスホールデム':'5カードドロー',4,3,'#f8b800');txt(`SB/BB ${fmt(sb)}/${fmt(bb)}　#${P.hands}`,252,3,'#bcbcbc','right');
+      const seatX=[0,4,88,172];
+      for(let i=1;i<n;i++){const p=P.pl[i],x=seatX[i],y=14,hi=P.ph==='bet'&&P.cur===i,wn=P.ph==='end'&&p.won>0;
+        R(x,y,80,58,wn?'#f8b800':hi?'#7ee07e':'#3c3c3c');R(x+1,y+1,78,56,p.fold?'#141414':'#102838');
+        txt(p.n,x+4,y+3,p.fold?'#5c5c5c':'#fcfcfc','left',60);if(P.d===i){pc(x+73,y+7,4,'#fcfcfc');txt('D',x+73,y+3,'#000','center');}
+        txt(`${fmt(p.st)}枚`,x+4,y+13,p.st?'#f8d878':'#d82800');
+        const cw=hd?16:15,cx=x+40-(p.hole.length*cw)/2+1;p.hole.forEach((c,k)=>pkMini(c,cx+k*cw,y+23,!(P.reveal&&!p.fold),p.fold));
+        if(P.reveal&&!p.fold&&p.sc)txt(pkName(p.sc),x+40,y+45,wn?'#f8b800':'#bcbcbc','center',76);
+        else txt(p.la||'',x+40,y+45,p.la==='フォールド'?'#7c7c7c':'#7ee0f8','center',76);}
+      txt(`ポット ${fmt(pot())}枚`,128,76,'#f8b800','center');
+      if(hd){for(let k=0;k<5;k++){const x=48+k*32;if(P.board[k]!=null)drawPCard(P.board[k],x,88,false,false);else{R(x,88,28,38,'#0c3a18');R(x+1,89,26,36,'#08240e');}}}
+      else{for(let k=0;k<5;k++)R(56+k*30,96,16,4,'#0c3a18');}
+      txt(P.msg,128,hd?129:114,'#fcfcfc','center',248);
+      const myHi=P.ph==='bet'&&P.cur===0;
+      txt('あなた',8,139,myHi?'#7ee07e':'#fcfcfc');txt(`${fmt(me.st)}枚`,8,149,'#f8d878');if(P.d===0){pc(52,143,4,'#fcfcfc');txt('D',52,139,'#000','center');}
+      if(me.bet)txt(`ベット ${fmt(me.bet)}`,8,159,'#7ee0f8');else if(me.la)txt(me.la,8,159,'#7ee0f8','left',60);
+      const cx0=hd?100:72;me.hole.forEach((c,k)=>{const x=cx0+k*(hd?30:36),up=P.ph==='draw'&&P.disc[k];drawPCard(c,x,up?136:140,false,P.ph==='draw'&&P.dq&&P.dq[0]===0&&P.dsel===k);
+        if(up)txt('すてる',x+14,177,'#fc7460','center');if(P.ph==='draw')region(x,140,28,38,()=>{P.dsel=k;vA=true;});});
+      if(me.fold){R(cx0-2,158,hd?62:182,10,'#000');txt('フォールド',cx0+(hd?29:89),159,'#7c7c7c','center');}
+      const sc=hd?(P.board.length>=3?pkBest(me.hole.concat(P.board)):0):pkEval5(me.hole);
+      if(!me.fold)txt(sc?pkName(sc):(cardV(me.hole[0])===cardV(me.hole[1])?'ポケットペア':(Math.floor(me.hole[0]/13)===Math.floor(me.hole[1]/13)?'スーテッド':'')),hd?246:8,hd?149:169,'#bcbcbc',hd?'right':'left',hd?84:62);
+      win(0,186,256,54);
+      txt(P.msg2||'',128,192,'#fcd8a8','center',246);
+      if(P.ph==='draw'&&P.dq&&P.dq[0]===0){R(92,206,72,16,P.dsel===5?'#f8b800':'#3c3c3c');const nd=P.disc.filter(x=>x).length;txt(nd?`${nd}枚 交換`:'交換しない',128,210,P.dsel===5?'#000':'#fcfcfc','center');region(92,206,72,16,()=>{P.dsel=5;vA=true;});
+        txt('◀▶で えらび Aで すてる／決定',128,226,'#7c7c7c','center',246);}
+      else if(P.ph==='bet'&&P.cur===0&&!P.wait&&!roundDone()){const b=btns();b.forEach((o,k)=>{const x=4+k*63;R(x,204,60,18,o.dis?'#202020':P.sel===k?'#f8b800':'#3c3c3c');txt(o.t,x+30,209,o.dis?'#5c5c5c':P.sel===k?'#000':'#fcfcfc','center',58);
+          region(x,204,60,18,()=>{if(!o.dis){P.sel=k;vA=true;}});});
+        if(!b[2].dis){txt('▲▼で 額',128,227,'#7c7c7c','center');region(112,224,16,12,()=>{vU=true;});region(130,224,16,12,()=>{vD=true;});}else txt('Aで 決定',128,227,'#7c7c7c','center');}
+      else if(P.ph==='end'){const o=me.st>0?['次の ハンド','席を 立つ']:['席を 立つ'];o.forEach((s,k)=>{const x=o.length===1?92:52+k*84;R(x,206,72,16,P.sel===k?'#f8b800':'#3c3c3c');txt(s,x+36,210,P.sel===k?'#000':'#fcfcfc','center');region(x,206,72,16,()=>{P.sel=k;vA=true;});});
+        if(!(me.st>0))txt('チップが 尽きた…',128,226,'#fc7460','center');}
+      else txt('…',128,212,'#7c7c7c','center');}});
+}
+function pkMini(c,x,y,hide,dim){R(x,y,14,20,dim?'#3c3c3c':'#fcfcfc');if(hide){R(x+1,y+1,12,18,dim?'#202020':'#24188c');if(!dim)R(x+3,y+3,8,14,'#3c3c9c');return;}
+  const su=Math.floor(c/13),col=su===1||su===2?'#d82800':'#000';ctx.save();ctx.font='8px '+FONT;ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle=col;ctx.fillText(RANKS13[c%13],x+7,y+2,13);ctx.fillText(SUITS[su],x+7,y+11);ctx.restore();}
 /* ワンポーカー：2〜7は DOWN、8〜Aは UP。いちばん強いのは A、ただし 2は Aに 勝つ */
 const opBeats=(a,b)=>{const x=cardV(a),y=cardV(b);if(x===2&&y===14)return true;if(x===14&&y===2)return false;return x>y;};
 const updn=c=>cardV(c)>=8?'UP':'DOWN';
