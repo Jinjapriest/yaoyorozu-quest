@@ -2952,7 +2952,7 @@ function pAct(i){
     const sk=SK[cmd.k];if(!sk)return;const ok={v:true};const rm=d.rm||1;
     P_(`${nm}は ${sk.name}を ${sk.v}！`);
     const cost=skCost(m.id,cmd.k);
-    P_(()=>{if(c.mp<cost){ok.v=false;return 'しかし MPが たりない！';}c.mp-=cost;if(PHI_FX[cmd.k])BT.singFx={t:0,k:PHI_FX[cmd.k],dur:160};sfx(sk.k==='phys'||sk.k==='drain'?'hit':sk.k==='mag'?'magic':sk.k==='heal'||sk.k==='revive'?'heal':'buff');return null;});
+    P_(()=>{if(c.mp<cost){ok.v=false;return 'しかし MPが たりない！';}c.mp-=cost;if(PHI_FX[cmd.k])BT.singFx={t:0,k:PHI_FX[cmd.k],dur:160,vals:BT.en.filter(e=>e.alive&&e.hp>0).map(e=>({n:e.name,h:e.hp,b:!!(e.dboss||e.boss)}))};sfx(sk.k==='phys'||sk.k==='drain'?'hit':sk.k==='mag'?'magic':sk.k==='heal'||sk.k==='revive'?'heal':'buff');return null;});
     const st=()=>cstat(m.id,m);
     const healAmt=p=>Math.round(st().mag*1.8*p*rm*(.95+rnd()*.1));
     switch(sk.k){
@@ -3255,10 +3255,10 @@ const battleScr={full:true,upd:battleUpd,drw(a){
       txt(`やくそう ×${G.items.herb}`,134,218,'#bcbcbc','left',112);}}
   }else{win(0,150,256,86);BT.log.forEach((l,k)=>txt(l,12,160+k*17,'#fcfcfc','left',232));}
   if(G.auto&&BT.ph!=='end')txtS('オート中（Bで解除）',246,134,'#f8b800','right');
-  if(BT.singFx){const F=BT.singFx;if(F.k==='horizon')drawHorizonFx(F.t);else if(F.k==='mugen')drawMugenFx(F.t);else drawSingFx(F.t,F.id);}
+  if(BT.singFx){const F=BT.singFx;if(F.k==='horizon')drawHorizonFx(F.t);else if(F.k==='mugen')drawMugenFx(F.t);else if(F.k==='fission')drawFissionFx(F.t);else if(F.k==='conden')drawCondenFx(F.t);else if(F.k==='sqrt')drawSqrtFx(F.t,F.vals||[]);else drawSingFx(F.t,F.id);}
 }};
 /* φさん 専用演出：事象の地平線・無限有限 */
-const PHI_FX={phi_spiral:'horizon',phi_mugen:'mugen'};
+const PHI_FX={phi_spiral:'horizon',phi_mugen:'mugen',rt_fission:'fission',rt_conden:'conden',rt_sqrt:'sqrt'};
 function drawHorizonFx(t){const c=ctx,cx=128,cy=80,E=x=>Math.min(1,Math.max(0,x));
   c.globalAlpha=E(t/15)*.9;R(0,0,256,240,'#000');c.globalAlpha=1;
   // 光が 曲げられて 吸いこまれる
@@ -3286,6 +3286,39 @@ function drawMugenFx(t){const c=ctx,cx=128,cy=70,E=x=>Math.min(1,Math.max(0,x));
   // 味方に 癒やしの 光
   if(t>60){const P=BT.pt;P.forEach((m,i)=>{const x=cx-(P.length-1)*28+i*56-16;c.globalAlpha=E((t-60)/20);drawChar(m.id,x,128,(t>>4)&1,2);for(let k=0;k<5;k++){const yy=118+((t*2+k*17+i*9)%50);R(x+4+k*6,yy,1,4,'#7ee07e');}c.globalAlpha=1;});}
   if(t>20){c.globalAlpha=E((t-20)/20);big('∞ 無限有限 ∞',cx,182,'#fcd800','center',16);if(t>80)txt('ホーキング放射が みかたを 満たしていく',cx,206,'#7ee07e','center');c.globalAlpha=1;}}
+/* √さん 専用演出：核分裂・凝縮・√（平方根） */
+function drawFissionFx(t){const c=ctx,cx=128,cy=86,E=x=>Math.min(1,Math.max(0,x));
+  c.globalAlpha=E(t/12)*.94;R(0,0,256,240,'#020814');c.globalAlpha=1;
+  const nuc=(x,y,r,k)=>{pc(x,y,r+1,'#3cbcfc');pc(x,y,r,(k&1)?'#a4e4fc':'#5c94fc');for(let i=0;i<5;i++)pc(x+Math.round(Math.cos(i*1.26)*r*.5),y+Math.round(Math.sin(i*1.26)*r*.5),1,i%2?'#fcfcfc':'#d82800');};
+  // 中性子が 飛んでくる
+  if(t<40){const nx=-10+t*3.5;nuc(cx+Math.round(Math.sin(t*.8)*(t>30?2:0)),cy,12,t>>2);pc(Math.round(nx),cy,2,'#fcfcfc');R(Math.round(nx)-12,cy,10,1,'#5c94fc');}
+  // 分裂と 連鎖
+  else if(t<115){const g=t-40;const gen=Math.min(3,Math.floor(g/22));const W_=[[0,0]];let L=[[cx,cy,12]];
+    for(let k=0;k<=gen;k++){const nl=[];L.forEach(([x,y,r])=>{const d=k<gen?22:Math.min(22,(g-k*22)*1.2);const a=k*.9+x*.01;nl.push([x+Math.cos(a)*d,y+Math.sin(a)*d*.7,Math.max(4,r*.7)],[x-Math.cos(a)*d,y-Math.sin(a)*d*.7,Math.max(4,r*.7)]);});L=k<gen?nl:L.concat(nl);if(k===gen)L=nl;}
+    L.forEach(([x,y,r],i)=>{if(x<-10||x>266||y<-10||y>180)return;nuc(Math.round(x),Math.round(y),Math.round(r),i+(t>>2));});
+    for(let i=0;i<20+gen*15;i++){const a=i*2.4+t*.05,rr=(g*2.2+i*9)%140;pc(Math.round(cx+Math.cos(a)*rr),Math.round(cy+Math.sin(a)*rr*.7),1,i%3?'#fcfcfc':'#f8d800');}}
+  // 閃光
+  if(t>=110&&t<150){const f=(t-110)/40;c.globalAlpha=1-f;pc(cx,cy,Math.round(20+f*230),'#e4f4fc');c.globalAlpha=1;}
+  if(t>30){c.globalAlpha=E((t-30)/15);big('FISSION',cx,150,'#a4e4fc','center',16);big('核分裂',cx,172,'#fcfcfc','center',14);if(t>70)txt('連鎖反応！',cx,196,'#f8d800','center');c.globalAlpha=1;}}
+function drawCondenFx(t){const c=ctx,cx=128,cy=80,E=x=>Math.min(1,Math.max(0,x));
+  c.globalAlpha=E(t/12)*.92;R(0,0,256,240,'#04081c');c.globalAlpha=1;
+  const g=E((t-5)/80);
+  for(let i=0;i<90;i++){const a0=i*2.399,r0=60+(i*37)%110,r=r0*(1-g)+2,a=a0+g*3;const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r*.7;R(Math.round(x),Math.round(y),g>.8?1:2,g>.8?1:2,i%3?'#5c94fc':'#a4e4fc');}
+  const R0=Math.round(3+g*16);if(t>10){pc(cx,cy,R0+3,'#24188c');pc(cx,cy,R0+1,(t>>2)&1?'#3cbcfc':'#a4e4fc');pc(cx,cy,R0,'#fcfcfc');for(let k=0;k<6;k++){const a=k*1.047+t*.04;R(Math.round(cx+Math.cos(a)*(R0+6)),Math.round(cy+Math.sin(a)*(R0+6)),2,2,'#fcfcfc');}}
+  if(t>95){const P=BT.pt;P.forEach((m,i)=>{const x=cx-(P.length-1)*28+i*56,f=E((t-95)/20);c.strokeStyle='#a4e4fc';c.lineWidth=2;c.globalAlpha=1-E((t-120)/30);c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+(x-cx)*f,cy+(128-cy)*f);c.stroke();c.globalAlpha=E((t-100)/15);drawChar(m.id,x-16,126,(t>>4)&1,2);if((t>>3)&1)txtS('ATK↑',x,164,'#f8d800','center');c.globalAlpha=1;});}
+  if(t>25){c.globalAlpha=E((t-25)/15);big('CONDENSATION',cx,182,'#a4e4fc','center',14);big('凝縮',cx,202,'#fcfcfc','center',14);txt('すべての 力が 一点に 集まる',cx,222,'#bcbcbc','center');c.globalAlpha=1;}}
+function drawSqrtFx(t,V){const c=ctx,E=x=>Math.min(1,Math.max(0,x));
+  c.globalAlpha=E(t/12)*.92;R(0,0,256,240,'#0c0818');c.globalAlpha=1;
+  // 方眼
+  c.globalAlpha=.25;for(let x=0;x<256;x+=16)R(x,0,1,240,'#3c3c8c');for(let y=0;y<240;y+=16)R(0,y,256,1,'#3c3c8c');c.globalAlpha=1;
+  // √ を 一画ずつ 描く
+  const pts=[[24,70],[40,62],[58,118],[84,22],[236,22]],L=Math.min(1,t/45)*4;c.strokeStyle='#fcd800';c.lineWidth=5;c.lineCap='square';c.beginPath();c.moveTo(pts[0][0],pts[0][1]);
+  for(let i=1;i<pts.length;i++){const f=Math.min(1,Math.max(0,L-(i-1)));if(f<=0)break;const [x0,y0]=pts[i-1],[x1,y1]=pts[i];c.lineTo(x0+(x1-x0)*f,y0+(y1-y0)*f);}c.stroke();
+  // 数式
+  if(t>40){const v=V.slice(0,3);v.forEach((o,i)=>{const y=40+i*24,a=E((t-40-i*12)/15);c.globalAlpha=a;txtS(fmt(o.h),96,y,'#fcfcfc','left');
+      if(t>85+i*8){const nv=o.b?Math.max(1,Math.floor(o.h*.75)):Math.max(1,Math.floor(Math.sqrt(o.h)));txtS(o.b?`→ ${fmt(nv)}（ボス −1/4）`:`= ${fmt(nv)}`,96,y+11,o.b?'#fc7460':'#7ee07e','left');}c.globalAlpha=1;});}
+  if(t>100&&t<130){c.globalAlpha=1-(t-100)/30;R(0,0,256,240,'#fcf0a8');c.globalAlpha=1;}
+  if(t>20){c.globalAlpha=E((t-20)/15);big('SQUARE ROOT',128,150,'#fcd800','center',16);big('√（平方根）',128,172,'#fcfcfc','center',14);if(t>70)txt('存在を 開平する',128,196,'#bcbcbc','center');c.globalAlpha=1;}}
 /* 技術的特異点（シンギュラリティ）専用演出 */
 const SING_DUR=230;
 function drawSingFx(t,id){const c=ctx,cx=128,cy=96,hot=['#fcfcfc','#fcf0a8','#fcd800','#f87800','#d82800'],ease=x=>Math.min(1,Math.max(0,x));
