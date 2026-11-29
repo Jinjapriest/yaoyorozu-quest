@@ -7585,14 +7585,14 @@ function pkDrawAI(h){const s=pkEval5(h),c=pkCat(s),v=h.map(cardV),cnt={};v.forEa
   const ord=h.map((_,i)=>i).sort((a,b)=>v[b]-v[a]);return v[ord[0]]===14?ord.slice(1):ord.slice(2);}
 const PK_AI=[{n:'黒服',a:.4,t:.55,b:.06},{n:'賭郎',a:.7,t:.3,b:.22},{n:'老紳士',a:.3,t:.7,b:.04},{n:'ドレスの客',a:.55,t:.45,b:.12},{n:'船長',a:.5,t:.5,b:.1},
   {n:'ハカセ',a:.35,t:.6,b:.08},{n:'ギャンブラー',a:.8,t:.3,b:.25},{n:'見習い',a:.25,t:.35,b:.05},{n:'石油王',a:.65,t:.4,b:.18},{n:'雀士',a:.45,t:.55,b:.1}];
-function pokerTable(v,back){
-  if(G.pkHold){G.chips+=G.pkHold;G.pkHold=0;save();}
+function pokerTable(v,back,free){
+  if(G.pkHold){G.chips+=G.pkHold;G.pkHold=0;save();}const M=mgS();if(free&&!(M.pkc>=100)){M.pkc=10000;save();toast('練習チップ 10,000枚を 補充した');}const bank=free?M.pkc:G.chips;
   const opts=[100,500,2000,10000,50000],nm=v==='holdem'?'テキサスホールデム':'5カードドロー';
-  choice(`${nm}（ノーリミット）\n持ち込む チップを えらぶ（チップ ${fmt(G.chips)}枚）`,[...opts.map(n=>({t:`${fmt(n)}枚　BB ${fmt(Math.max(2,n/100))}`,dis:G.chips<n})),{t:'やめる'}],k=>{
-    if(k<0||k>=opts.length){back();return;}pkRun(v,opts[k],back);},150);
+  choice(`${nm}（ノーリミット）${free?'　ネット対戦':''}\n持ち込む チップを えらぶ（${free?'練習':''}チップ ${fmt(bank)}枚）`,[...opts.map(n=>({t:`${fmt(n)}枚　BB ${fmt(Math.max(2,n/100))}`,dis:bank<n})),{t:'やめる'}],k=>{
+    if(k<0||k>=opts.length){back();return;}pkRun(v,opts[k],back,free);},150);
 }
-function pkRun(v,buy,back){
-  const hd=v==='holdem',bb=Math.max(2,Math.round(buy/100)),sb=Math.floor(bb/2);G.chips-=buy;G.pkHold=buy;save();
+function pkRun(v,buy,back,free){
+  const hd=v==='holdem',bb=Math.max(2,Math.round(buy/100)),sb=Math.floor(bb/2);if(free)mgS().pkc-=buy;else{G.chips-=buy;G.pkHold=buy;}save();
   const pool=PK_AI.slice().sort(()=>rnd()-.5);let pi=0;
   const newAI=()=>{const per=pool[pi++%pool.length];return{n:per.n,per,st:buy,ai:true};};
   const P={v,hd,bb,sb,buy,pl:[{n:'あなた',me:true,st:buy},newAI(),newAI(),newAI()],d:Math.floor(rnd()*4),board:[],deck:[],ph:'deal',street:0,cur:-1,curBet:0,minRaise:bb,raises:0,t:0,wait:0,msg:'',msg2:'',sel:1,ri:0,dsel:0,disc:[0,0,0,0,0],hands:0,seat:-1};
@@ -7604,7 +7604,7 @@ function pkRun(v,buy,back){
   const post=(i,a)=>{const p=P.pl[i];a=Math.min(a,p.st);p.st-=a;p.bet+=a;p.tot+=a;if(!p.st)p.allin=true;};
   function newHand(){
     P.pl.forEach((p,i)=>{if(p.ai&&p.st<=0){const q=newAI();P.msg2=`${p.n}は 席を 立った… ${q.n}が 着席`;P.pl[i]=q;}});
-    G.pkHold=me.st;save();
+    if(!free)G.pkHold=me.st;save();
     P.hands++;P.d=(P.d+1)%n;P.deck=[...Array(52).keys()];for(let i=51;i>0;i--){const j=Math.floor(rnd()*(i+1));[P.deck[i],P.deck[j]]=[P.deck[j],P.deck[i]];}
     P.board=[];P.pl.forEach(p=>{p.hole=[];p.bet=0;p.tot=0;p.fold=false;p.allin=false;p.acted=false;p.la='';p.won=0;p.sc=0;p.drew=-1;});
     for(let k=0;k<(hd?2:5);k++)for(let j=1;j<=n;j++)P.pl[(P.d+j)%n].hole.push(P.deck.pop());
@@ -7640,7 +7640,7 @@ function pkRun(v,buy,back){
       P.msg=['','フロップ','ターン','リバー'][P.street];P.pl.forEach(p=>{if(!p.fold&&!p.allin)p.la='';});P.cur=nextFrom(P.d);P.ph='bet';P.wait=24;sfx('ok');return;}
     if(P.street===0){P.street=1;P.ph='draw';P.dq=[];for(let j=1;j<=n;j++){const q=(P.d+j)%n;if(!P.pl[q].fold)P.dq.push(q);}P.msg='ドロー（カード 交換）';P.disc=[0,0,0,0,0];P.dsel=0;P.wait=16;return;}
     show();}
-  function award(){const w=live()[0],a=pot();w.st+=a;w.won=a;P.ph='end';P.reveal=false;P.msg=`${w.n}の 勝ち！ ポット ${fmt(a)}枚`;P.msg2='（ほかの 全員が フォールド）';P.sel=0;sfx(w.me?'lvup':'cancel');G.pkHold=me.st;save();}
+  function award(){const w=live()[0],a=pot();w.st+=a;w.won=a;P.ph='end';P.reveal=false;P.msg=`${w.n}の 勝ち！ ポット ${fmt(a)}枚`;P.msg2='（ほかの 全員が フォールド）';P.sel=0;sfx(w.me?'lvup':'cancel');if(!free)G.pkHold=me.st;save();}
   function show(){while(hd&&P.board.length<5)P.board.push(P.deck.pop());P.reveal=true;
     live().forEach(p=>{p.sc=hd?pkBest(p.hole.concat(P.board)):pkEval5(p.hole);});
     const lv=[...new Set(live().map(p=>p.tot))].sort((a,b)=>a-b);let prev=0,last=null;
@@ -7650,8 +7650,8 @@ function pkRun(v,buy,back){
     const ws=P.pl.filter(p=>p.won>0).sort((a,b)=>b.won-a.won);
     P.msg=ws.map(p=>`${p.n}`).join('・')+(ws.length>1?' が 分け合った！':'の 勝ち！')+` ${pkName(ws[0].sc)}`;
     P.msg2=me.fold?'':me.won>0?`あなたは ${fmt(me.won)}枚 獲得！（${pkName(me.sc)}）`:`あなたの 手：${pkName(me.sc)}`;
-    P.ph='end';P.sel=0;P.t=0;sfx(me.won>0?'lvup':'cancel');G.pkHold=me.st;save();}
-  function leave(){const d=me.st-buy;G.chips+=me.st;G.pkHold=0;save();pop();
+    P.ph='end';P.sel=0;P.t=0;sfx(me.won>0?'lvup':'cancel');if(!free)G.pkHold=me.st;save();}
+  function leave(){const d=me.st-buy;if(free){mgS().pkc+=me.st;mgBest('pk_'+v,d);}else{G.chips+=me.st;G.pkHold=0;}save();pop();
     dialog([`${P.hands}ハンド 遊んで 席を 立った。`,d>=0?`チップ ${fmt(me.st)}枚を 持ち帰った。（＋${fmt(d)}枚）`:`チップ ${fmt(me.st)}枚を 持ち帰った。（${fmt(d)}枚）`],back);}
   const raiseOpts=()=>{const tc=P.curBet-me.bet,pt=pot(),mn=P.curBet+P.minRaise,mx=me.bet+me.st;if(mx<=mn)return[];
     const c=[mn,P.curBet+Math.round((pt+tc)*.5),P.curBet+pt+tc,P.curBet+2*(pt+tc)].filter(x=>x>=mn&&x<mx);return[...new Set(c)].sort((a,b)=>a-b);};
@@ -7680,7 +7680,7 @@ function pkRun(v,buy,back){
         if(I.A&&b[P.sel]&&!b[P.sel].dis){b[P.sel].go();P.ri=0;P.sel=1;P.msg2='';}return;}
       if(++P.t>=22)aiAct(P.cur);},
     drw(){R(0,0,W,H,'#08240e');for(let y=0;y<H;y+=8)R(0,y,W,1,'#0a2a12');
-      txt(hd?'テキサスホールデム':'5カードドロー',4,3,'#f8b800');txt(`SB/BB ${fmt(sb)}/${fmt(bb)}　#${P.hands}`,252,3,'#bcbcbc','right');
+      txt((hd?'テキサスホールデム':'5カードドロー')+(free?'（ネット）':''),4,3,'#f8b800');txt(`SB/BB ${fmt(sb)}/${fmt(bb)}　#${P.hands}`,252,3,'#bcbcbc','right');
       const seatX=[0,4,88,172];
       for(let i=1;i<n;i++){const p=P.pl[i],x=seatX[i],y=14,hi=P.ph==='bet'&&P.cur===i,wn=P.ph==='end'&&p.won>0;
         R(x,y,80,58,wn?'#f8b800':hi?'#7ee07e':'#3c3c3c');R(x+1,y+1,78,56,p.fold?'#141414':'#102838');
@@ -9794,7 +9794,7 @@ function slotSite(){const seen=i=>G.seen&&G.seen['v'+i];const H=VIL.map((v,i)=>i
 const doorLogo=(x,y,sz)=>{const w=sz,h=Math.round(sz*1.5);R(x-w/2,y-h/2,w,h,'#c87c3c');R(x-w/2+1,y-h/2+1,w-2,h-2,'#a05c28');R(x-w/2+2,y-h/2+2,w-4,Math.round(h*.35),'#a8e4fc');R(x+w/2-4,y+1,2,2,'#f8d878');};
 const mikanLogo=(x,y,r,c)=>{pc(x,y,r,c||'#f89820');if(r>=4){R(x-Math.round(r*.5),y-Math.round(r*.4),1,1,'#fcd8a0');}R(x,y-r-1,1,2,'#5c3410');R(x+1,y-r-2,Math.max(2,Math.round(r*.7)),Math.max(1,Math.round(r*.35)),'#2c9c3c');};
 function pcDesktop(f){const mac=!!AJ_F[f.k].hk,spec=f.k==='pcj'?(ajS().builds||[])[f.b]:PC_FIX[f.k];
-  const GM=[].concat(dnClear()?[{n:'電脳世界兄弟',ic:'dn',go:dnTitle}]:[]).concat([{n:'オセロ',ic:'oth',go:othelloScr},{n:'5五将棋',ic:'sho',go:shogiScr},{n:'一人麻雀',ic:'mj',go:mahjongScr},{n:'人生ゲーム',ic:'life',go:lifeScr},{n:'マインスイーパー',ic:'mine',go:mineScr},{n:'2048',ic:'g48',go:g2048Scr},{n:'ブロック崩し',ic:'brk',go:brkScr}]);
+  const GM=[].concat(dnClear()?[{n:'電脳世界兄弟',ic:'dn',go:dnTitle}]:[]).concat([{n:'オセロ',ic:'oth',go:othelloScr},{n:'5五将棋',ic:'sho',go:shogiScr},{n:'一人麻雀',ic:'mj',go:mahjongScr},{n:'人生ゲーム',ic:'life',go:lifeScr},{n:'マインスイーパー',ic:'mine',go:mineScr},{n:'2048',ic:'g48',go:g2048Scr},{n:'ブロック崩し',ic:'brk',go:brkScr},{n:'ホールデム',ic:'hdm',go:()=>pokerTable('holdem',()=>{},true)},{n:'5カードドロー',ic:'drw',go:()=>pokerTable('draw',()=>{},true)}]);
   msgS();const OF=[{n:'ライソ',ic:'line',go:lineApp,bd:msgLnUnread},{n:'メール',ic:'mail',go:mailApp,bd:msgMlUnread},{n:'モジワード',ic:'wd',go:()=>ofcApp('doc')},{n:'ヒョウセル',ic:'xl',go:()=>ofcApp('xls')},{n:'パワポン',ic:'pp',go:()=>ofcApp('ppt')}],LP=OF.concat(GM);
   const AP=[].concat(mac?[{n:'アプリ',ic:'lp',go:()=>lpScr(),bd:msgUnread}]:[]).concat(mac?[]:OF).concat(mac?[]:[{n:'ゲーム',ic:'lp',go:()=>lpScr(GM,'ゲーム')}]).concat(fkDone()?[{n:'アマゾソ',ic:'amz',go:()=>netGo(amzScr)}]:[]).concat([{n:'スロ攻略ナビ',ic:'slot',go:()=>netGo(slotSite)},{n:'スピードテスト',ic:'net',go:speedTest}]).concat([{n:'ベンチマーク',ic:'bench',go:()=>benchScr(spec)}])
     .concat(f.k==='pcj'?[{n:'システム情報',ic:'chip',go:()=>dialog([PCP.slice(0,4).map(([n,k])=>`${n}：${pcPartName(spec,k)}`).join('\n'),PCP.slice(4).map(([n,k])=>`${n}：${pcPartName(spec,k)}`).join('\n'),`消費電力 目安 ${pcNeedW(spec)}W／電源 ${pcCapW(spec)}W`+(spec.gpuN===2?'\n（'+pcX(spec,'gpu').mg+'… あまり 速くならない）':'')])}]:[{n:'システム情報',ic:'chip',go:()=>dialog([`${spec.name}`,mac?'hackOS　N1 チップ搭載\n統合メモリで AIも 得意':'勝手口 OS　ゲーミング仕様'])}])
@@ -9817,6 +9817,7 @@ function pcDesktop(f){const mac=!!AJ_F[f.k].hk,spec=f.k==='pcj'?(ajS().builds||[
     else if(k==='life'){R(x+1,y+1,18,18,'#2c8c3c');pc(x+10,y+10,7,'#f8f8f8');for(let i=0;i<4;i++)R(x+9,y+3+i*2,2,1,['#e83828','#2c7cf8','#f8c800','#2cb848'][i]);pc(x+10,y+10,2,'#3c3c3c');R(x+3,y+15,14,3,'#f8d878');}
     else if(k==='mine'){R(x+1,y+1,18,18,'#8c8ca8');R(x+2,y+2,8,8,'#d8d8e0');txt('1',x+6,y+2,'#2c5cf8','center');pc(x+13,y+13,4,'#101010');R(x+12,y+7,1,2,'#101010');}
     else if(k==='g48'){R(x+1,y+1,18,18,'#edc22e');txt('2048',x+10,y+6,'#fcfcfc','center',17);}
+    else if(k==='hdm'||k==='drw'){R(x+1,y+1,18,18,k==='hdm'?'#0c4c9c':'#6c1c6c');R(x+3,y+4,8,11,'#fcfcfc');R(x+9,y+5,8,11,'#fcfcfc');txt('A',x+6,y+4,'#000','center');txt(k==='hdm'?'♥':'♠',x+13,y+8,k==='hdm'?'#d82800':'#000','center');}
     else if(k==='brk'){R(x+1,y+1,18,18,'#101028');for(let i=0;i<3;i++)R(x+3+i*5,y+3,4,3,['#e83828','#f8a800','#2cb848'][i]);R(x+3,y+8,4,3,'#2c7cf8');pc(x+11,y+12,1,'#fcfcfc');R(x+6,y+16,8,2,'#c8c8e0');}
     else if(k==='lp'){R(x+1,y+1,18,18,'#2c2c3c');const C=['#f84838','#f8b800','#58c858','#38a8f8','#a858f8','#f878b8','#fcfcfc','#68e8d8','#f89820'];for(let i=0;i<9;i++)R(x+3+(i%3)*5,y+3+Math.floor(i/3)*5,4,4,C[i]);}
     else if(k==='pow'){pc(x+10,y+11,6,'#d82800');pc(x+10,y+11,4,mac?'#e8e8f0':'#3c6cb8');R(x+9,y+3,3,8,'#d82800');}};
