@@ -956,7 +956,7 @@ const NOGACHA=['w_rootboom','w_bh1yen','w_kusanagi_ep','w_godshintai','w_gaius',
 const hasSkW=(cid,w)=>{const c=G&&G.chars[cid];return !!c&&[baseW(c.wpn),baseW(c.wpn2)].includes(w);};
 const hasTgPhone=id=>{const c=G&&G.chars[id];return !!c&&id==='tagaba'&&[baseW(c.wpn),baseW(c.wpn2)].includes('w_tgphone');};
 const WSK={w_rootboom:'ws_rootboom',w_bh1yen:'ws_bh1yen',w_jisho:'ws_jisho',w_jihyo:'ws_jihyo',w_ryuck:'ws_ryuck',w_renge:'ws_kaedama',w_tebasaki:'ws_tebabomb',w_misogun:'ws_misodanmaku',w_kinbat:'ws_kinbat',w_kinsho:'ws_kinsho',w_shichishi:'ws_shichisei',w_eiria:'ws_eiria',w_misono:'ws_misono',w_gamaguchi:'ws_gamaguchi',w_tgphone:'ws_tgphone',w_amakago:'ws_amakago',w_murasame:'ws_murasame',w_nuboko:'ws_nuboko',w_habakiri:'ws_habakiri',w_futsu:'ws_futsu',w_ikuyumi:'ws_ikuyumi',w_hikata:'ws_hikata',w_milktea:'ws_milktea',w_juzu:'ws_juzu',w_chukei:'ws_chukei',w_ame:'ws_ame',w_magatama:'ws_magatama',w_doji:'ws_doji',w_kanabo:'ws_kanabo',w_norito:'ws_norito',w_houou:'ws_houou',w_raijodo:'ws_raijodo',w_nyoi:'ws_nyoi',w_futonorito:'ws_futonorito',w_beatmic:'ws_beatmic',w_yakisnipe:'ws_yakisnipe',w_yata:'ws_yata',w_totsuka:'ws_totsuka',w_ryujin:'ws_ryujin',w_seishin:'ws_seishin',w_longinus:'ws_longinus',w_cassius:'ws_cassius',w_gaius:'ws_gaius',w_amanuboko:'ws_amanuboko',w_sakahoko:'ws_sakahoko'};
-const wSkills=id=>{const c=G&&G.chars[id];if(!c)return[];const L=[c.wpn,typeof twoSlot==='function'&&twoSlot(id)?c.wpn2:null].filter(Boolean).map(w=>WSK[baseW(w)]).filter(k=>k&&SK[k]);return[...new Set(L)];};
+const wSkills=id=>{const c=G&&G.chars[id];if(!c)return[];const L=[c.wpn,typeof twoSlot==='function'&&twoSlot(id)?c.wpn2:null,typeof isLegend==='function'&&isLegend(id)?c.wpn3:null].filter(Boolean).map(w=>WSK[baseW(w)]).filter(k=>k&&SK[k]);return[...new Set(L)];};
 const hasUmegae=id=>{const c=G&&G.chars[id];return !!c&&id==='michizane'&&[baseW(c.wpn),baseW(c.wpn2)].includes('w_umegae');};
 const chList=()=>Object.values(CH),wpList=()=>Object.values(WPD).filter(w=>!w.copy&&!NOGACHA.includes(baseW(w.id))&&!(['w_renge','w_tebasaki','w_misogun'].includes(baseW(w.id))&&!(G&&G.ai&&G.ai.clear)));
 
@@ -1375,7 +1375,7 @@ function blessMul(){return G.bless&&G.bless.left>0?1+G.bless.pct/100:1;}
 function wstat(id){const d=WPD[id],w=G.weapons[id];if(!d||!w)return{atk:0,mag:0};const p=(d.pow??WPOW[d.rar])*(1+(w.lv-1)*.06)*(1+w.dup*.1),t=WT[d.type];return{atk:Math.round(p*t.a),mag:Math.round(p*t.m)};}
 function partyBonus(){const mk=G.party.filter(id=>CH[id]&&CH[id].special==='miko');if(!mk.length||!G.party.some(id=>isKannushi(id)))return 1;return 1+Math.max(...mk.map(id=>.1+.04*CH[id].rar));}
 function cstat(id,m){
-  const d=CH[id],c=G.chars[id],lm=1+(c.lv-1)*.08,dm=1+c.dup*.1,bl=blessMul(),gb=(w,o)=>{const k=GOD_BOOST[w]&&isGod(id)?GOD_BOOST[w]:1;return{atk:o.atk*k,mag:o.mag*k};},w0=c.wpn&&WPD[c.wpn]?gb(c.wpn,wstat(c.wpn)):{atk:0,mag:0},w1=twoSlot(id)&&c.wpn2&&WPD[c.wpn2]?gb(c.wpn2,wstat(c.wpn2)):{atk:0,mag:0},WM=id==='takao'?1.2:1,w={atk:(w0.atk+w1.atk)*WM,mag:(w0.mag+w1.mag)*WM};
+  const d=CH[id],c=G.chars[id],lm=1+(c.lv-1)*.08,dm=1+c.dup*.1,bl=blessMul(),gb=(w,o)=>{const k=GOD_BOOST[w]&&isGod(id)?GOD_BOOST[w]:1;return{atk:o.atk*k,mag:o.mag*k};},w0=c.wpn&&WPD[c.wpn]?gb(c.wpn,wstat(c.wpn)):{atk:0,mag:0},w1=twoSlot(id)&&c.wpn2&&WPD[c.wpn2]?gb(c.wpn2,wstat(c.wpn2)):{atk:0,mag:0},w3=isLegend(id)&&c.wpn3&&WPD[c.wpn3]?gb(c.wpn3,wstat(c.wpn3)):{atk:0,mag:0},WM=id==='takao'?1.2:1,w={atk:(w0.atk+w1.atk+w3.atk)*WM,mag:(w0.mag+w1.mag+w3.mag)*WM};
   let atk=(d.atk*lm*dm+w.atk)*bl,mag=(d.mag*lm*dm+w.mag)*bl,def=d.def*lm*dm*bl,spd=d.spd*(1+(c.lv-1)*.012)*dm;
   const xm=isXR(id)?XR_MUL:1;if(xm>1){atk*=xm;mag*=xm;def*=xm;spd*=xm;}
   if(spearPair(id)){atk*=PAIR_MUL;mag*=PAIR_MUL;def*=PAIR_MUL;spd*=PAIR_MUL;}
@@ -1410,7 +1410,9 @@ function applyXR(){for(const id in CH){if((!xrCand(id)&&!xrNative(id))||id==='mo
 function addWeapon(id){const w=G.weapons[id];if(w){w.dup=Math.min(999,w.dup+1);return false;}G.weapons[id]={lv:1,exp:0,dup:0};return true;}
 const GOD_IDS=['kami','amaterasu','susanoo','tsukuyomi','okuninushi'];
 const isGod=id=>GOD_IDS.includes(id)||!!(CH[id]&&CH[id].special==='god');
-const baseTwo=id=>isGod(id)||id==='buddha'||id==='itsuku'||id==='legend_itsuku';
+/* ？？？（伝説）キャラ：専用武器も 問わず 3つまで 装備でき、ほかの キャラが 装備中の 武器も 共有できる */
+const isLegend=id=>!!(CH[id]&&RAR[CH[id].rar]&&RAR[CH[id].rar].n==='？？？');
+const baseTwo=id=>isLegend(id)||isGod(id)||id==='buddha'||id==='itsuku'||id==='legend_itsuku';
 const isSpear=w=>!!(w&&WPD[w]&&WPD[w].type==='聖槍');
 /* 聖槍を 持つと だれでも 2つめに もう1本の 聖槍を 持てる */
 const twoSlot=id=>baseTwo(id)||!!(G&&G.chars&&G.chars[id]&&(isSpear(G.chars[id].wpn)||isSpear(G.chars[id].wpn2)));
@@ -1447,13 +1449,13 @@ function wEffect(wid){const d=WPD[wid];if(!d)return[];const b=baseW(wid),L=[],t=
   if(b==='w_gaius')L.push('装備すると 全ステータス +200%','固有スキル「neonGenesis」（1戦に1回）：','\tHP・MP 1.5倍で 全回復＋敵全体に 超絶ダメージ','\t＋アディショナルインパクト','※ロンギヌス・カシウスとは 同じ編成に 入れられない');
   if(!L.length)L.push('特殊な 効果は ない');return L;}
 const XRW_LV=6000;/* XR武器は キャラLv6000以下では 装備できない */
-const xrwOk=(cid,wid)=>!(WPD[wid]&&WPD[wid].rar===6)||baseW(wid)==='w_bh1yen'||baseW(wid)==='w_rootboom'||baseW(wid)==='w_umegae'||baseW(wid)==='w_tgphone'||baseW(wid)==='w_kusanagi_ep'||['w_renge','w_tebasaki','w_misogun'].includes(baseW(wid))||baseW(wid)==='w_misono'||baseW(wid)==='w_gamaguchi'||baseW(wid)==='w_kinsho'||baseW(wid)==='w_ryuck'||!!(G.chars[cid]&&G.chars[cid].lv>XRW_LV);
+const xrwOk=(cid,wid)=>isLegend(cid)||!(WPD[wid]&&WPD[wid].rar===6)||baseW(wid)==='w_bh1yen'||baseW(wid)==='w_rootboom'||baseW(wid)==='w_umegae'||baseW(wid)==='w_tgphone'||baseW(wid)==='w_kusanagi_ep'||['w_renge','w_tebasaki','w_misogun'].includes(baseW(wid))||baseW(wid)==='w_misono'||baseW(wid)==='w_gamaguchi'||baseW(wid)==='w_kinsho'||baseW(wid)==='w_ryuck'||!!(G.chars[cid]&&G.chars[cid].lv>XRW_LV);
 const GOD_BOOST={w_amanuboko:2,w_sakahoko:2};/* 誰でも装備できるが 神が持つと さらに強い */
-function canEquip(cid,wid){const d=CH[cid],t=WPD[wid].type;if(t==='本'||t==='棒'||t==='果物'||t==='拳')return true;if(t==='祝詞')return /^kn\d/.test(cid);if(t==='聖槍'||t==='小判'||GOD_BOOST[wid])return true;if(t==='神宝')return isGod(cid);if(t==='仏具')return cid==='buddha';if(t==='飲料')return cid==='yarimasu';if(t==='マイク')return cid==='beatkun';if(t==='狙撃銃')return cid==='snipekun';if(t==='笏')return cid==='michizane';if(t==='スマホ')return cid==='tagaba';if(t==='会員カード')return cid==='tomoya';if(t==='がま口')return cid==='jouchan';if(t==='書')return cid==='shoin';if(t==='パソコン')return cid==='itsuku';if(t==='リュック')return cid==='umagami';if(t==='レンゲ')return cid==='sukun';if(t==='特異点')return cid==='phi';if(t==='√')return cid==='root';if(t==='手羽先刀')return cid==='masumida';if(t==='味噌銃')return cid==='toyokawa';return d.wt==='any'||t==='神器'||(Array.isArray(d.wt)&&d.wt.includes(t));}
+function canEquip(cid,wid){if(isLegend(cid))return true;const d=CH[cid],t=WPD[wid].type;if(t==='本'||t==='棒'||t==='果物'||t==='拳')return true;if(t==='祝詞')return /^kn\d/.test(cid);if(t==='聖槍'||t==='小判'||GOD_BOOST[wid])return true;if(t==='神宝')return isGod(cid);if(t==='仏具')return cid==='buddha';if(t==='飲料')return cid==='yarimasu';if(t==='マイク')return cid==='beatkun';if(t==='狙撃銃')return cid==='snipekun';if(t==='笏')return cid==='michizane';if(t==='スマホ')return cid==='tagaba';if(t==='会員カード')return cid==='tomoya';if(t==='がま口')return cid==='jouchan';if(t==='書')return cid==='shoin';if(t==='パソコン')return cid==='itsuku';if(t==='リュック')return cid==='umagami';if(t==='レンゲ')return cid==='sukun';if(t==='特異点')return cid==='phi';if(t==='√')return cid==='root';if(t==='手羽先刀')return cid==='masumida';if(t==='味噌銃')return cid==='toyokawa';return d.wt==='any'||t==='神器'||(Array.isArray(d.wt)&&d.wt.includes(t));}
 const ownedChars=()=>Object.keys(G.chars).filter(id=>CH[id]).sort((a,b)=>CH[b].rar-CH[a].rar||Object.keys(CH).indexOf(a)-Object.keys(CH).indexOf(b));
 const ownedWeapons=()=>Object.keys(G.weapons).filter(id=>WPD[id]).sort((a,b)=>WPD[b].rar-WPD[a].rar||Object.keys(WPD).indexOf(a)-Object.keys(WPD).indexOf(b));
-const wOwner=wid=>Object.keys(G.chars).find(c=>CH[c]&&(G.chars[c].wpn===wid||G.chars[c].wpn2===wid));
-const wNames=id=>{const c=G.chars[id],a=[c.wpn,twoSlot(id)?c.wpn2:null].filter(w=>w&&WPD[w]).map(w=>WPD[w].name);return a.length?a.join('・'):'';};
+const wOwner=wid=>Object.keys(G.chars).find(c=>CH[c]&&!isLegend(c)&&(G.chars[c].wpn===wid||G.chars[c].wpn2===wid));
+const wNames=id=>{const c=G.chars[id],a=[c.wpn,twoSlot(id)?c.wpn2:null,isLegend(id)?c.wpn3:null].filter(w=>w&&WPD[w]).map(w=>WPD[w].name);return a.length?a.join('・'):'';};
 /* セーブ：このブラウザ＋クラウド（claude.ai のアカウントごと） */
 let cloudRef=null,cloudData=null,cloudState='off',cloudTimer=0,cloudBusy=false,cloudAgain=false,cloudWarned=false;
 function localSave(){try{const s=localStorage.getItem(SKEY);return s?JSON.parse(s):null;}catch(e){return null;}}
@@ -1526,7 +1528,7 @@ function fixSave(){
   G.party=G.party.filter(id=>CH[id]&&G.chars[id]);
   if(typeof spearClash==='function'&&spearClash(G.party))G.party.forEach(id=>{const c=G.chars[id];if(baseW(c.wpn)==='w_gaius')c.wpn=null;if(baseW(c.wpn2)==='w_gaius')c.wpn2=null;});
   if(!G.party.length){const o=ownedChars();if(!o.length){addChar('yusha1');}G.party=[ownedChars()[0]];}
-  for(const id in G.chars){const c=G.chars[id];if(c.wpn&&!WPD[c.wpn])c.wpn=null;if(c.wpn&&!xrwOk(id,c.wpn))c.wpn=null;if(c.wpn2&&WPD[c.wpn2]&&!xrwOk(id,c.wpn2))c.wpn2=null;if(c.wpn2&&(!WPD[c.wpn2]||!twoSlot(id)))c.wpn2=null;}
+  for(const id in G.chars){const c=G.chars[id];if(c.wpn&&!WPD[c.wpn])c.wpn=null;if(c.wpn&&!xrwOk(id,c.wpn))c.wpn=null;if(c.wpn2&&WPD[c.wpn2]&&!xrwOk(id,c.wpn2))c.wpn2=null;if(c.wpn2&&(!WPD[c.wpn2]||!twoSlot(id)))c.wpn2=null;if(c.wpn3&&(!WPD[c.wpn3]||!isLegend(id)))c.wpn3=null;}
   if(!PASS[tileAt(G.pos.x,G.pos.y)]&&!aiPass(tileAt(G.pos.x,G.pos.y)))G.pos={x:VIL[0].x,y:VIL[0].y+1};
 }
 
@@ -2424,7 +2426,7 @@ function charDetail(id,after){
       txt(c.lv>=LVCAP()?'最大レベル':`次のLvまで ${fmt(need(c.lv)-c.exp)}`,70,58,'#bcbcbc','left',176);
       const L=[`HP ${fmt(c.hp)}/${fmt(s.hp)}`,`MP ${fmt(c.mp)}/${fmt(s.mp)}`,`攻撃 ${fmt(s.atk)}`,`魔力 ${fmt(s.mag)}`,`守備 ${fmt(s.def)}`,`素早さ ${fmt(s.spd)}`];
       L.forEach((l,k)=>txt(l,12+(k%2)*120,76+Math.floor(k/2)*12,'#fcfcfc','left',116));
-      txt('武器：'+(wNames(id)||'なし')+(spearPair(id)?'（双槍 全ステ+175%）':twoSlot(id)?'（2つまで）':''),12,114,spearPair(id)?rcol(6):'#fcfcfc','left',236);
+      txt('武器：'+(wNames(id)||'なし')+(spearPair(id)?'（双槍 全ステ+175%）':isLegend(id)?'（3つまで・共有可）':twoSlot(id)?'（2つまで）':''),12,114,spearPair(id)?rcol(6):'#fcfcfc','left',236);
       txt('装備：'+(d.wt==='any'?'すべて':d.wt.join('・'))+'（神器はだれでも'+(isGod(id)?'・神宝も':'')+(id==='buddha'?'・仏具も':id==='yarimasu'?'・飲料も':id==='beatkun'?'・マイクも':id==='snipekun'?'・狙撃銃も':'')+'）',12,126,'#bcbcbc','left',236);
       txt(id==='itsuku'||id==='legend_itsuku'?`スキル：${id==='itsuku'?'管理者権限':'伝説の権限（どの技も MP100）'}（全キャラの 固有スキル ${skillsOf(id).length}種）`:'スキル：'+skillsOf(id).map(k=>SK[k].name).join('・'),12,140,id==='itsuku'?rcol(7):isXR(id)?'#f8d878':'#fcfcfc','left',236);
       if(d.src!=='基本')txt('追加データ：'+d.src,12,153,'#7c7c7c','left',236);
@@ -2461,13 +2463,14 @@ function bookMenu(id,kind){
     drw(a){menuDraw(m,a);}});
 }
 function equipMenu(id,slot){
+  if(isLegend(id)&&slot==null){const c=G.chars[id],nm=w=>w&&WPD[w]?WPD[w].name:'なし';choice(`${CH[id].short}は 伝説の 力で\n専用武器も 問わず 3つまで 持てる。\n（ほかの キャラが 装備中でも 共有できる）\n1つめ：${nm(c.wpn)}\n2つめ：${nm(c.wpn2)}\n3つめ：${nm(c.wpn3)}`,['1つめを かえる','2つめを かえる','3つめを かえる'],k=>{if(k>=0)equipMenu(id,['wpn','wpn2','wpn3'][k]);},150);return;}
   if(twoSlot(id)&&slot==null){const c=G.chars[id],nm=w=>w&&WPD[w]?WPD[w].name:'なし';choice(`${CH[id].short}は 武器を 2つまで 持てる。\n1つめ：${nm(c.wpn)}\n2つめ：${nm(c.wpn2)}`,['1つめを かえる','2つめを かえる'],k=>{if(k>=0)equipMenu(id,k===0?'wpn':'wpn2');},120);return;}
   slot=slot||'wpn';
-  const list=()=>ownedWeapons().filter(w=>canEquip(id,w)&&(baseTwo(id)||slot==='wpn'||isSpear(w)||!isSpear(G.chars[id].wpn)));
-  const m=mkMenu([],{x:4,y:8,w:248,rows:12,title:`${CH[id].short}の 武器${twoSlot(id)?(slot==='wpn'?'（1つめ）':'（2つめ）'):''}`});
+  const list=()=>ownedWeapons().filter(w=>canEquip(id,w)&&(baseTwo(id)||slot==='wpn'||isSpear(w)||!isSpear(G.chars[id].wpn))&&!(isLegend(id)&&['wpn','wpn2','wpn3'].some(k=>k!==slot&&G.chars[id][k]===w)));
+  const m=mkMenu([],{x:4,y:8,w:248,rows:12,title:`${CH[id].short}の 武器${twoSlot(id)?(slot==='wpn'?'（1つめ）':slot==='wpn2'?'（2つめ）':'（3つめ）'):''}`});
   const refresh=()=>{m.items=[{t:'（はずす）'},...list().map(w=>{const s=wstat(w),o=wOwner(w);return{tag:RAR[WPD[w].rar].n,tcol:RAR[WPD[w].rar].c,t:WPD[w].name+(o&&o!==id?'＊':'')+(GOD_BOOST[w]?`（神なら${GOD_BOOST[w]}倍）`:WPD[w].type==='神宝'?'（神専用）':WPD[w].type==='仏具'?'（仏陀専用）':WPD[w].type==='飲料'?'（先輩専用）':WPD[w].type==='マイク'?'（ビート兄専用）':WPD[w].type==='狙撃銃'?'（狙撃弟専用）':WPD[w].type==='笏'?'（道真公専用）':WPD[w].type==='スマホ'?'（タガバソウ専用）':''),r:xrwOk(id,w)?`攻${fmt(s.atk)} 魔${fmt(s.mag)}`:`Lv${XRW_LV+1}〜`,dis:!xrwOk(id,w),col:G.chars[id][slot]===w?'#f8b800':null};})];};refresh();
   push({full:true,canBack:true,upd(){const r=menuUpd(m);if(r==='cancel'){pop();return;}if(r==null)return;
-      if(r===0)G.chars[id][slot]=null;else{const w=list()[r-1],o=wOwner(w);{const c=G.chars[id],sv=c[slot];c[slot]=w;const bad=spearClash(G.party.includes(id)?G.party:[id]);c[slot]=sv;if(bad){sfx('ng');toast(SPEAR_NG);return;}}if(!xrwOk(id,w)){sfx('ng');toast(`XR武器は キャラLv${XRW_LV+1}以上で 装備できる（今 Lv${G.chars[id].lv}）`);return;}if(o){if(G.chars[o].wpn===w)G.chars[o].wpn=null;if(G.chars[o].wpn2===w)G.chars[o].wpn2=null;}G.chars[id][slot]=w;}
+      if(r===0)G.chars[id][slot]=null;else{const w=list()[r-1],o=wOwner(w);{const c=G.chars[id],sv=c[slot];c[slot]=w;const bad=spearClash(G.party.includes(id)?G.party:[id]);c[slot]=sv;if(bad){sfx('ng');toast(SPEAR_NG);return;}}if(!xrwOk(id,w)){sfx('ng');toast(`XR武器は キャラLv${XRW_LV+1}以上で 装備できる（今 Lv${G.chars[id].lv}）`);return;}if(o&&!isLegend(id)){if(G.chars[o].wpn===w)G.chars[o].wpn=null;if(G.chars[o].wpn2===w)G.chars[o].wpn2=null;}G.chars[id][slot]=w;}
       if(!twoSlot(id))G.chars[id].wpn2=null;fixHp(id);save();pop();toast(spearPair(id)?'ロンギヌスと カシウス… 双槍が 共鳴した！ 全ステータス +175%':hasGaius(id)?'ガイウスの槍… 希望の 力！ 全ステータス +200%':'そうびを かえた');},
     drw(a){R(0,0,W,H,'#000');menuDraw(m,a);const r=m.sel;win(4,182,248,50);
       if(r>0){const w=list()[r-1];if(w){const o=wOwner(w),ef=wEffect(w);txt(`${WPD[w].type}　Lv${G.weapons[w].lv}　基礎Lv${G.weapons[w].dup+1}`,14,189,'#fcfcfc','left',228);txt(o?`${CH[o].short}が そうび中（＊）`:'だれも そうびしていない',14,202,'#bcbcbc','left',228);txt('効果：'+(ef.find(l=>!/^(XR武器|聖槍：|\t)/.test(l))||ef[0]).replace('\t','')+(ef.length>1?' …（くわしくは 武器の鍛錬で）':''),14,215,'#f8d878','left',228);}}
