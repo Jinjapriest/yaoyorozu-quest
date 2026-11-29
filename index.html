@@ -519,7 +519,7 @@ const RATES=[45,32,16,6,.9,.1];
 const rcol=r=>r===8?((frame>>2)%3===0?'#fcfcfc':(frame>>2)%3===1?'#fc74b4':'#f8d878'):r===7?((frame>>2)&1?'#f8d878':`hsl(${(frame*12)%360},100%,60%)`):r===6?((frame>>3)&1?'#fcfcfc':`hsl(${(frame*9)%360},100%,72%)`):r===5?`hsl(${(frame*6)%360},100%,66%)`:RAR[r].c;
 const WT={'特異点':{a:1.6,m:2.4},'本':{a:.9,m:1.9},'棒':{a:1.1,m:.3},'果物':{a:.9,m:.9},'拳':{a:1.25,m:0},'リュック':{a:1.7,m:1.1},'レンゲ':{a:.8,m:1.8},'手羽先刀':{a:2,m:.4},'味噌銃':{a:1.7,m:.8},'小判':{a:.6,m:.6},'パソコン':{a:2,m:2},'書':{a:.8,m:1.9},'祝詞':{a:.6,m:1.9},'会員カード':{a:1.45,m:1.1},'がま口':{a:1.1,m:1.5},'笏':{a:1.1,m:1.9},'スマホ':{a:1.2,m:1.8},'聖槍':{a:1.6,m:1.6},'神宝':{a:1.35,m:1.35},'仏具':{a:.9,m:1.6},'飲料':{a:1.5,m:1},'マイク':{a:.8,m:1.7},'狙撃銃':{a:1.7,m:.6},'片手剣':{a:1,m:.2},'両手剣':{a:1.35,m:0},'杖':{a:.3,m:1.2},'メイス':{a:.85,m:.6},'大幣':{a:.4,m:1.05},'扇':{a:.7,m:.75},'弓':{a:1.1,m:.3},'刀':{a:1.2,m:.1},'神器':{a:1.2,m:1.2}};
 const WPOW=[6,10,16,26,42,70];
-const HEADS=['helm','hair','witch','hood','eboshi','crown','bard','band','miko','cap','buddha','sun','storm','moon','okuni','gambler','samurai','afro','hostess','momo','maid','umagami','dknight','phi','dopa','idaten','novel','sukun','kbt_r','kbt_fox'];
+const HEADS=['helm','hair','witch','hood','eboshi','crown','bard','band','miko','cap','buddha','sun','storm','moon','okuni','gambler','samurai','afro','hostess','momo','maid','umagami','dknight','phi','root','dopa','idaten','novel','sukun','kbt_r','kbt_fox'];
 const BASE_SKILLS={
   hayabusa:{name:'はやぶさ斬り',mp:3,target:'enemy',kind:'phys',power:.75,hits:2,verb:'はなった'},
   kabuto:{name:'かぶと割り',mp:5,target:'enemy',kind:'phys',power:2.1,verb:'はなった'},
@@ -549,6 +549,7 @@ const BASE_SKILLS={
   kurou_yomi:{name:'黄泉還り',mp:24,target:'allies',kind:'heal',power:1.8,revive:true,verb:'唱えた'},
   phi_spiral:{name:'事象の地平線',mp:34,target:'enemies',kind:'mag',power:4.4,verb:'ひらいた'},
   phi_sing:{name:'技術的特異点（シンギュラリティ）',mp:50,target:'allies',kind:'sing',verb:'起動した'},
+  rt_fission:{name:'核分裂',mp:36,target:'enemies',kind:'mag',power:4.6,verb:'おこした'},rt_conden:{name:'凝縮',mp:30,target:'allies',kind:'buff',stat:'atk',amount:1.0,turns:4,verb:'おこした'},rt_sqrt:{name:'√（平方根）',mp:60,target:'enemies',kind:'sqrt',verb:'ひらいた'},
   phi_mugen:{name:'無限有限（ホーキング放射）',mp:28,target:'allies',kind:'heal',power:2.0,revive:true,verb:'放った'},
   tenkei:{name:'天恵',mp:14,target:'allies',kind:'heal',power:2.6,revive:true,verb:'さずけた'},
   beatbox:{name:'超絶ビートボックス',mp:14,target:'allies',kind:'song',power:1.2,amount:.6,turns:4,verb:'刻んだ'},
@@ -779,6 +780,7 @@ const BASE_PACK={
     {id:'sukun',name:'ラーメソ屋の スー君',short:'スー君',rarity:'XR',weight:1,weapon:'any',hp:150,mp:130,atk:30,mag:48,def:28,spd:34,skills:['su_atsuatsu','su_ramen'],look:{head:'sukun',hair:'#7c4c10',body:'#f87800',accent:'#fcfcfc',legs:'#1c2c7c',held:'レンゲ'}},
     {id:'masumida',name:'尾張の猛将 マスミダ',short:'マスミダ',rarity:'LR',weight:1,weapon:'any',hp:150,mp:70,atk:46,mag:18,def:30,spd:20,skills:['ms_tebasaki','ms_shachi'],look:{head:'kbt_r',hair:'#1c1c1c',body:'#d82800',accent:'#f8b800',legs:'#3c3c3c',held:'手羽先刀'}},
     {id:'toyokawa',name:'三河の稲荷将 トヨカワイナァリ',short:'イナァリ',rarity:'LR',weight:1,weapon:'any',hp:140,mp:90,atk:34,mag:40,def:30,spd:22,skills:['ti_kitsunebi','ti_misodan'],look:{head:'kbt_fox',hair:'#1c1c1c',body:'#a86030',accent:'#d82800',legs:'#5c3c1c',held:'味噌銃'}},
+    {id:'root',name:'分裂と凝縮の √さん',short:'√さん',rarity:'XXR',nogacha:1,weapon:'any',hp:707,mp:866,atk:141,mag:173,def:100,spd:100,skills:['rt_fission','rt_conden','rt_sqrt'],look:{head:'root',hair:'#000000',body:'#0c1c3c',accent:'#3cbcfc',legs:'#000000',held:'神器'}},
     {id:'phi',name:'無限有限の φさん（特異点）',short:'φさん',rarity:'XXR',nogacha:1,weapon:'any',hp:618,mp:618,atk:144,mag:161,def:100,spd:89,skills:['phi_spiral','phi_mugen','phi_sing'],look:{head:'phi',hair:'#000000',body:'#0c0818',accent:'#f87800',legs:'#000000',held:'特異点'}},
     {id:'kurouhane',name:'冥府騎士 クロウバネ',short:'クロウバネ',rarity:'XXR',nogacha:1,weapon:'any',hp:480,mp:420,atk:138,mag:112,def:96,spd:66,skills:['kurou_issen','kurou_yomi'],look:{head:'dknight',hair:'#14101c',body:'#24203c',accent:'#a800a8',legs:'#14101c',held:'両手剣'}},
     {id:'legend_itsuku',name:'伝説の開発者 タムライツク',short:'伝説ツク',rarity:'？？？',nogacha:1,weapon:'any',hp:780,mp:1000,atk:200,mag:200,def:150,spd:100,skills:[],look:{head:'hair',hair:'#141414',body:'#f8d878',accent:'#fc74b4',legs:'#fc74b4',held:'パソコン'}},
@@ -1417,7 +1419,9 @@ const baseW=k=>String(k||'').split('~')[0];
 function wcopyReg(){if(!G||!G.weapons)return;for(const k in G.weapons){if(!k.includes('~'))continue;const b=baseW(k),d=WPD[b];if(!d)continue;const n=+k.split('~')[1];
   WPD[k]=Object.assign({},d,{id:k,name:d.name+(WSUF[n]||'・'+n),copy:1,_base:{name:d.name}});if(GOD_BOOST[b])GOD_BOOST[k]=GOD_BOOST[b];}}
 function addCopy(id){let n=2;while(G.weapons[id+'~'+n])n++;const k=id+'~'+n;G.weapons[k]={lv:1,exp:0,dup:0};wcopyReg();return k;}
-let wQ=[],pullBulk=false;
+let wQ=[],pullBulk=false,pullTicket=false;
+/* XXR 分裂と凝縮の √さん：キャラガチャを チケットで 引いたときだけ 0.05%で 出る */
+const ROOT_P=.0005;
 const ngReady=id=>{const c=G&&G.chars[id];if(!c||!G.party.includes(id))return false;if(![baseW(c.wpn),baseW(c.wpn2)].includes('w_gaius'))return false;if(typeof BT!=='undefined'&&BT&&BT.ngUsed)return false;return true;};
 const spearPair=id=>{const c=G.chars[id];if(!c)return false;const a=[baseW(c.wpn),baseW(c.wpn2)];return a.includes('w_longinus')&&a.includes('w_cassius');};
 const PAIR_MUL=2.75,GAIUS_MUL=3;
@@ -1549,6 +1553,11 @@ function drawChar(id,x,y,f=0,sc=1){
     case 'novel':P(4,1,8,2,L.hair);P(3,2,1,4,L.hair);P(11,2,2,2,L.hair);P(6,1,1,1,'#000');
       P(5,4,2,1,'#3c3c3c');P(5,6,2,1,'#3c3c3c');P(8,4,3,1,'#3c3c3c');P(8,6,3,1,'#3c3c3c');P(4,5,1,1,'#3c3c3c');P(7,5,1,1,'#3c3c3c');P(11,5,1,1,'#3c3c3c');P(6,5,1,1,'#a4e4fc');P(9,5,1,1,'#a4e4fc');
       P(6,7,4,1,'#2c2c2c');P(4,8,2,5,L.acc);P(10,8,2,5,L.acc);P(7,8,2,1,'#fcfcfc');break;
+    case 'root':{const ph=(frame>>2)%24,sp=ph<12?Math.min(3,ph>>1):Math.max(0,3-((ph-12)>>1)),hot=ph<12?'#a4e4fc':'#fcfcfc';
+      P(4,2,8,7,'#0c1c3c');P(5,1,6,9,'#0c1c3c');
+      P(6-sp,4,3,3,'#3cbcfc');P(7+sp,4,3,3,'#3cbcfc');P(7-sp,5,1,1,hot);P(8+sp,5,1,1,hot);if(sp===0){P(6,3,4,5,'#a4e4fc');P(7,4,2,3,'#fcfcfc');}
+      for(let i=0;i<4;i++){const a=(frame*.12+i*1.57),r=6;P(8+Math.round(Math.cos(a)*r),5+Math.round(Math.sin(a)*r*.5),1,1,i%2?'#3cbcfc':'#fcfcfc');}
+      P(5,-6,1,2,'#fcd800');P(6,-5,1,3,'#fcd800');P(7,-8,1,6,'#fcd800');P(7,-8,5,1,'#fcd800');P(4,-6,1,1,'#fcd800');break;}
     case 'phi':{const ph=frame>>2,rg=(ph>>1)&1?'#fcfcfc':'#fce0a8',hot=['#fcfcfc','#fcd800','#f87800','#d82800','#880000'];
       P(5,2,6,7,'#000');P(4,3,8,5,'#000');
       P(5,1,6,1,rg);P(5,9,6,1,rg);P(4,2,1,1,rg);P(11,2,1,1,rg);P(4,8,1,1,rg);P(11,8,1,1,rg);P(3,3,1,5,rg);P(12,3,1,5,rg);
@@ -2521,7 +2530,7 @@ function rollRar(min){
   return k;
 }
 /* ガチャに 出ない キャラ（宝箱などで 入手） */
-const NOGACHA_C=['phi','michizane','itsuku','legend_itsuku','umagami'],noGachaC=id=>NOGACHA_C.includes(id)||(id==='tagaba'&&!(G&&G.ti&&G.ti.clear))||((id==='tomoya'||id==='jouchan')&&!(G&&G.sk&&G.sk.clear))||(['masumida','toyokawa','sukun'].includes(id)&&!(G&&G.ai&&G.ai.clear));
+const NOGACHA_C=['root','phi','michizane','itsuku','legend_itsuku','umagami'],noGachaC=id=>NOGACHA_C.includes(id)||(id==='tagaba'&&!(G&&G.ti&&G.ti.clear))||((id==='tomoya'||id==='jouchan')&&!(G&&G.sk&&G.sk.clear))||(['masumida','toyokawa','sukun'].includes(id)&&!(G&&G.ai&&G.ai.clear));
 function poolFor(b,rar){
   const all=(b.type==='weapon'?wpList():chList().filter(p=>!noGachaC(p.id))).filter(p=>p.rar===rar);
   return all;
@@ -2540,7 +2549,7 @@ function pull(b,n,minR=0){
     if(i%10===0)got=false;
     let fl=minR;if(n>=10&&i%10===9&&!got)fl=Math.max(fl,3);if(n>=100&&i===n-1&&!gotUR)fl=Math.max(fl,4);
     let rar=rollRar(fl);if(rar===5&&poolFor(b,6).length&&rnd()<(b.pickup.some(id=>{const d=(b.type==='weapon'?WPD:CH)[id];return d&&d.rar===6;})?.5:.1))rar=6;
-    const p=pickOne(b,rar);if(p.rar>=3)got=true;if(p.rar>=4)gotUR=true;
+    let p=pickOne(b,rar);if(pullTicket&&b.type!=='weapon'&&rnd()<ROOT_P){const q=chList().find(x=>x.id==='root');if(q)p=q;}if(p.rar>=3)got=true;if(p.rar>=4)gotUR=true;
     let isNew,cp=null;const mode=G.wdup||'ask';
     if(b.type==='weapon'&&p.rar>=4&&G.weapons[p.id]&&G.weapons[p.id].dup>=10&&mode!=='merge'&&!(pullBulk&&mode==='ask')){if(mode==='keep'){cp=addCopy(p.id);isNew=true;}else{wQ.push(p.id);isNew=false;}}
     else isNew=b.type==='weapon'?addWeapon(p.id):addChar(p.id);
@@ -2611,7 +2620,7 @@ function openGacha(){
           choice('どの チケットを 使いますか？',TK.map(([k,nm])=>({t:`${nm}（${fmt(G.items[k]||0)}枚）`,dis:!((G.items[k]||0)>0)})),k=>{if(k<0)return;
             const [key,nm,minR]=TK[k],have=G.items[key]||0,ns=[1,10,100,have];
             choice(`${nm}を 何枚 使いますか？\n（所持 ${fmt(have)}枚）`,ns.map((n,q)=>({t:q===3?`まとめて 全部 引く（${fmt(have)}枚）`:n===1?'1回 引く':n===10?'10連（10枚）':'100連（100枚）',dis:q===3?have<2:have<n})),j=>{if(j<0)return;
-              const n=ns[j];G.items[key]-=n;if(n>100){bulkPull(b,n,minR,nm);m.items=items();return;}go(n,minR);m.items=items();},120);},170);}
+              const n=ns[j];G.items[key]-=n;pullTicket=true;try{if(n>100){bulkPull(b,n,minR,nm);m.items=items();return;}go(n,minR);m.items=items();}finally{pullTicket=false;}},120);},170);}
         if(r===5)st='rates';
         if(r===4)xrUntil(b);
         m.items=items();
@@ -2948,6 +2957,9 @@ function pAct(i){
     const healAmt=p=>Math.round(st().mag*1.8*p*rm*(.95+rnd()*.1));
     switch(sk.k){
       case 'tthate':P_(()=>{if(!ok.v)return null;BT.taunt={i,t:3};m.db=Math.max(m.db||0,3);m.dv=Math.max(m.dv||0,.6);BT.shake=6;return `${nm}が 盾を かかげた！\n敵は ${nm}しか 攻撃できない（3ターン）\n${nm}の 守備力 +60%！`;});break;
+      case 'sqrt':P_(()=>{if(!ok.v)return null;const L=BT.en.filter(e=>e.alive&&e.hp>0);if(!L.length)return null;sfx('magic');BT.shake=10;
+        const out=L.map(e=>{const b=e.hp;e.hp=e.dboss||e.boss?Math.max(1,Math.floor(b*.75)):Math.max(1,Math.floor(Math.sqrt(b)));return `${e.name}の HP ${fmt(b)} → ${fmt(e.hp)}`;});
+        return '√ が 敵の 存在を 開平した！\n'+out.slice(0,3).join('\n');});break;
       case 'sing':P_(()=>{if(!ok.v)return null;if(m.sing)return '特異点は すでに 越えている…';if(BT.pt.some(t=>t.singT>0))return 'すでに 自己改良が 進んでいる…\n（そのときは 突然 やってくる）';m.singT=1+Math.floor(rnd()*5);sfx('magic');return `${CH[m.id].short}の 演算が 自己改良を はじめた…\nいつか 特異点に 到達する！`;});break;
       case 'krmz1':P_(()=>{if(!ok.v)return null;const mg=st().mag,use=mg*.3;m.mgMul=(m.mgMul||1)*.7;m.atAdd=(m.atAdd||0)+use*.5;return `魔力を ${fmt(Math.round(use))} 燃やした！\n${CH[m.id].short}の 攻撃力が ${fmt(Math.round(use*.5))} あがった！`;});break;
       case 'krmz2':P_(()=>{if(!ok.v)return null;const mg=st().mag,al=BT.pt.filter(t=>t!==m&&isAlive(t));G.chars[m.id].hp=0;al.forEach(t=>{t.mgAdd=(t.mgAdd||0)+mg*.5/Math.max(1,al.length);});return `「…帰国の 準備が できたでやんす」\n${CH[m.id].short}は 力を 使い果たして 倒れた…\n味方の 魔力が ${fmt(Math.round(mg*.5/Math.max(1,al.length)))}ずつ あがった！`;});break;
@@ -3153,6 +3165,7 @@ const XR_DESC={toku:'究極の トーク力で 場を 支配する。\n敵全体
 function skDesc(k,id){const s=SK[k];if(!s)return '';const tg={enemy:'敵1体',enemies:'敵全体',ally:'味方1体',allies:'味方全体',dead:'倒れた 味方1体'}[s.tg]||'';const pct=v=>Math.round(v*100)+'%';
   switch(s.k){
     case 'tthate':return '3ターンの 間 敵の 攻撃を\nすべて 自分に 引きつけ\n自分の 守備力を 60% あげる';
+    case 'sqrt':return '敵全体の HPを 平方根に する\n（ボスは 残りHPの 1/4を 削る）';
     case 'sing':return '発動すると ランダムな ターン後に\n特異点に 到達し みかた全員の 全ステータスが\nバトル終了まで 5倍に 急上昇する';
     case 'krmz1':return '魔力の 3割を 燃やし\nその 半分を 自分の 攻撃力に 上乗せする\n（戦闘中 ずっと／重ねがけ できる）';
     case 'krmz2':return '自分の HPが 0に なる かわりに\n自分の 魔力の 半分を\n味方全員に 分けて 底上げする';
