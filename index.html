@@ -40,6 +40,9 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px soli
 .askbox form{background:#000;border:3px solid #f8b800;padding:14px 16px;width:min(92%,380px);display:grid;gap:8px;font-family:inherit;color:#fcfcfc}
 .askbox h3{margin:0;font-size:15px;color:#f8b800}
 .askbox label{display:grid;gap:3px;font-size:13px;color:#bcbcbc}
+.askbox textarea{font:inherit;font-size:15px;line-height:1.5;padding:6px 8px;background:#101010;color:#fcfcfc;border:2px solid #7c7c7c;border-radius:0;resize:vertical;width:100%;box-sizing:border-box}
+.askbox textarea:focus{outline:none;border-color:#f8b800}
+.askbox form.wide{width:min(96%,560px)}
 .askbox input{font:inherit;font-size:16px;padding:6px 8px;background:#101010;color:#fcfcfc;border:2px solid #7c7c7c;border-radius:0}
 .askbox input:focus{outline:none;border-color:#f8b800}
 .askbox .err{color:#fc7460;font-size:12px;min-height:1em;margin:0}
@@ -5721,14 +5724,14 @@ function uraClear(){
 /* 文字入力（日本語も入る HTML の 入力欄を ゲーム画面の 上に 出す） */
 function askText(title,fields,cb,check){
   const host=document.querySelector('.cab');const box=document.createElement('div');box.className='askbox';
-  const f=document.createElement('form');f.innerHTML=`<h3></h3>`+fields.map((x,i)=>`<label><span></span><input name="f${i}" maxlength="${x.max||20}" autocomplete="off" spellcheck="false"></label>`).join('')+`<p class="err" role="status"></p><div class="btns"><button type="button">やめる</button><button type="submit">決定</button></div>`;
+  const f=document.createElement('form');if(fields.some(x=>x.area))f.className='wide';f.innerHTML=`<h3></h3>`+fields.map((x,i)=>`<label><span></span>${x.area?`<textarea name="f${i}" maxlength="${x.max||20}" rows="${x.rows||8}" autocomplete="off" spellcheck="false"></textarea>`:`<input name="f${i}" maxlength="${x.max||20}" autocomplete="off" spellcheck="false">`}</label>`).join('')+`<p class="err" role="status"></p><div class="btns"><button type="button">やめる</button><button type="submit">決定</button></div>`;
   f.querySelector('h3').textContent=title;f.querySelectorAll('label span').forEach((sp,i)=>sp.textContent=fields[i].label);
-  f.querySelectorAll('input').forEach((inp,i)=>{inp.value=fields[i].value||'';inp.placeholder=fields[i].placeholder||'';});
+  f.querySelectorAll('input,textarea').forEach((inp,i)=>{inp.value=fields[i].value||'';inp.placeholder=fields[i].placeholder||'';});
   box.appendChild(f);host.appendChild(box);const blocker={upd(){},drw(){R(0,0,W,H,'rgba(0,0,0,.4)');}};push(blocker);
   const close=()=>{box.remove();if(stack[stack.length-1]===blocker)pop();try{cv.focus();}catch(e){}};
   f.querySelector('button[type=button]').onclick=()=>{close();cb(null);};
-  f.onsubmit=e=>{e.preventDefault();const vals=[...f.querySelectorAll('input')].map(i=>i.value.trim());const err=check?check(vals):'';if(err){f.querySelector('.err').textContent=err;return;}close();cb(vals);};
-  setTimeout(()=>{try{f.querySelector('input').focus();}catch(e){}},50);
+  f.onsubmit=e=>{e.preventDefault();const vals=[...f.querySelectorAll('input,textarea')].map(i=>i.tagName==='TEXTAREA'?i.value.replace(/\s+$/,''):i.value.trim());const err=check?check(vals):'';if(err){f.querySelector('.err').textContent=err;return;}close();cb(vals);};
+  setTimeout(()=>{try{f.querySelector('input,textarea').focus();}catch(e){}},50);
 }
 const TOKENS=[{n:'ヤオヨロズトークン',sym:'YAO'},{n:'サカイミナト解放記念コイン',sym:'GRB'},{n:'コロシアムコイン',sym:'COLO'},{n:'イェソステーブル',sym:'YSOP'}];
 function tokenNameCheck(v){if(!v[0])return '通貨の 名前を 入れてください';if(v[0].length>16)return '名前は 16文字まで です';if(!/^[A-Za-z0-9]{2,5}$/.test(v[1]||''))return 'シンボルは 英数字 2〜5文字 です（例：YAO）';return '';}
@@ -9630,7 +9633,9 @@ function slotSite(){const seen=i=>G.seen&&G.seen['v'+i];const H=VIL.map((v,i)=>i
 const doorLogo=(x,y,sz)=>{const w=sz,h=Math.round(sz*1.5);R(x-w/2,y-h/2,w,h,'#c87c3c');R(x-w/2+1,y-h/2+1,w-2,h-2,'#a05c28');R(x-w/2+2,y-h/2+2,w-4,Math.round(h*.35),'#a8e4fc');R(x+w/2-4,y+1,2,2,'#f8d878');};
 const mikanLogo=(x,y,r,c)=>{pc(x,y,r,c||'#f89820');if(r>=4){R(x-Math.round(r*.5),y-Math.round(r*.4),1,1,'#fcd8a0');}R(x,y-r-1,1,2,'#5c3410');R(x+1,y-r-2,Math.max(2,Math.round(r*.7)),Math.max(1,Math.round(r*.35)),'#2c9c3c');};
 function pcDesktop(f){const mac=!!AJ_F[f.k].hk,spec=f.k==='pcj'?(ajS().builds||[])[f.b]:PC_FIX[f.k];
-  const AP=[].concat(dnClear()?[{n:'電脳世界兄弟',ic:'dn',go:dnTitle}]:[]).concat(fkDone()?[{n:'アマゾソ',ic:'amz',go:()=>netGo(amzScr)}]:[]).concat([{n:'スロ攻略ナビ',ic:'slot',go:()=>netGo(slotSite)},{n:'スピードテスト',ic:'net',go:speedTest},{n:'オセロ',ic:'oth',go:othelloScr},{n:'5五将棋',ic:'sho',go:shogiScr},{n:'一人麻雀',ic:'mj',go:mahjongScr},{n:'ベンチマーク',ic:'bench',go:()=>benchScr(spec)}])
+  const GM=[].concat(dnClear()?[{n:'電脳世界兄弟',ic:'dn',go:dnTitle}]:[]).concat([{n:'オセロ',ic:'oth',go:othelloScr},{n:'5五将棋',ic:'sho',go:shogiScr},{n:'一人麻雀',ic:'mj',go:mahjongScr}]);
+  const OF=[{n:'モジワード',ic:'wd',go:()=>ofcApp('doc')},{n:'ヒョウセル',ic:'xl',go:()=>ofcApp('xls')},{n:'パワポン',ic:'pp',go:()=>ofcApp('ppt')}],LP=OF.concat(GM);
+  const AP=[].concat(mac?[{n:'アプリ',ic:'lp',go:()=>lpScr()}]:dnClear()?[GM[0]]:[]).concat(mac?[]:OF).concat(fkDone()?[{n:'アマゾソ',ic:'amz',go:()=>netGo(amzScr)}]:[]).concat([{n:'スロ攻略ナビ',ic:'slot',go:()=>netGo(slotSite)},{n:'スピードテスト',ic:'net',go:speedTest}]).concat(mac?[]:GM.slice(dnClear()?1:0)).concat([{n:'ベンチマーク',ic:'bench',go:()=>benchScr(spec)}])
     .concat(f.k==='pcj'?[{n:'システム情報',ic:'chip',go:()=>dialog([PCP.slice(0,4).map(([n,k])=>`${n}：${pcPartName(spec,k)}`).join('\n'),PCP.slice(4).map(([n,k])=>`${n}：${pcPartName(spec,k)}`).join('\n'),`消費電力 目安 ${pcNeedW(spec)}W／電源 ${pcCapW(spec)}W`+(spec.gpuN===2?'\n（'+pcX(spec,'gpu').mg+'… あまり 速くならない）':'')])}]:[{n:'システム情報',ic:'chip',go:()=>dialog([`${spec.name}`,mac?'hackOS　N1 チップ搭載\n統合メモリで AIも 得意':'勝手口 OS　ゲーミング仕様'])}])
     .concat([{n:'ローカルLLM',ic:'llm',go:()=>llmScr(f,spec)},{n:mac?'システム終了':'シャットダウン',ic:'pow',go:null}]);
   let sel=0,t=0,boot=40,off=-1;f.on=9999;
@@ -9645,7 +9650,18 @@ function pcDesktop(f){const mac=!!AJ_F[f.k].hk,spec=f.k==='pcj'?(ajS().builds||[
     else if(k==='chip'){R(x+5,y+5,10,10,'#3c3c3c');R(x+7,y+7,6,6,'#a0a0b0');for(let i=0;i<4;i++){R(x+6+i*3,y+2,1,3,'#bcbcbc');R(x+6+i*3,y+15,1,3,'#bcbcbc');}}
     else if(k==='net'){R(x+2,y+2,16,16,'#101828');for(let i=0;i<3;i++){R(x+5+i*4,y+14-i*4,3,3+i*4,'#68ccfc');}}
     else if(k==='llm'){R(x+2,y+3,16,11,'#3c3c8c');R(x+4,y+14,3,3,'#3c3c8c');R(x+5,y+7,2,2,'#fcfcfc');R(x+9,y+7,2,2,'#fcfcfc');R(x+13,y+7,2,2,'#fcfcfc');}
+    else if(k==='wd'||k==='xl'||k==='pp'){const c={wd:'#2c5cc8',xl:'#1c8c4c',pp:'#d8542c'}[k];R(x+4,y+2,13,16,'#fcfcfc');R(x+12,y+2,5,5,'#c8c8d0');for(let i=0;i<4;i++)R(x+7,y+8+i*2,8,1,'#9c9cac');R(x+1,y+6,10,10,c);txt({wd:'W',xl:'X',pp:'P'}[k],x+6,y+7,'#fcfcfc','center');}
+    else if(k==='lp'){R(x+1,y+1,18,18,'#2c2c3c');const C=['#f84838','#f8b800','#58c858','#38a8f8','#a858f8','#f878b8','#fcfcfc','#68e8d8','#f89820'];for(let i=0;i<9;i++)R(x+3+(i%3)*5,y+3+Math.floor(i/3)*5,4,4,C[i]);}
     else if(k==='pow'){pc(x+10,y+11,6,'#d82800');pc(x+10,y+11,4,mac?'#e8e8f0':'#3c6cb8');R(x+9,y+3,3,8,'#d82800');}};
+  /* アプリ一覧（Launchpad風）：ゲーム類はここから起動 */
+  const lpScr=()=>{let ls=0,lt=0;const GM=LP;const COL=4,cw=56,ch=48,gx=128-COL*cw/2,gy=36;
+    push({full:true,upd(){lt++;const n=GM.length;if(I.B){sfx('cur');pop();return;}
+        if(I.pl)ls=(ls+n-1)%n;if(I.pr)ls=(ls+1)%n;if(I.pu&&ls-COL>=0)ls-=COL;if(I.pd&&ls+COL<n)ls+=COL;
+        if(I.A){sfx('cur');GM[ls].go();}},
+      drw(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#3c2c8c');g.addColorStop(.6,'#c85c8c');g.addColorStop(1,'#f8a050');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);R(0,0,W,H,'rgba(10,8,30,.55)');
+        R(64,10,128,14,'rgba(250,250,255,.25)');txt('アプリ',128,13,'#fcfcfc','center');
+        GM.forEach((a,i)=>{const x=gx+(i%COL)*cw,y=gy+Math.floor(i/COL)*ch;if(i===ls)R(x+4,y-3,cw-8,ch-4,'rgba(250,250,255,.3)');icon(a.ic,x+cw/2-10,y+(i===ls?-1:0));txt(a.n,x+cw/2,y+24,'#fcfcfc','center',cw-2);});
+        R(0,224,W,16,'rgba(0,0,0,.4)');txt('A：ひらく　B：もどる',128,228,'#fcfcfc','center');}});};
   push({full:true,upd(){t++;if(boot>0){boot--;if(boot===30)tone(mac?523:392,.4,'triangle',.1);if(boot===24&&mac)tone(659,.5,'triangle',.08);return;}
       if(off>=0){if(++off>40){pop();f.on=0;save();}return;}
       if(I.B){off=0;tone(330,.2,'triangle',.08);return;}
@@ -9702,6 +9718,187 @@ function llmScr(f,spec){const S=llmSpec(f,spec),LOG=[];let t=0,busy=null;
       else{['この パソコンの 中だけで 動く AIです。','ネットに つながなくても 使えます。','','メモリが 多く、 AI性能が 高いほど','大きくて かしこい モデルが 速く 動きます。'].forEach((l,i)=>txt(l,8,y+i*12,'#bcbcbc'));}
       R(0,220,W,20,'#1c1c3c');txt(busy?'B：止める':'A：質問する　B：とじる',128,226,'#fcfcfc','center');}});
   ask();}
+/* ---------- オフィスもどき：モジワード（文書）・ヒョウセル（表計算）・パワポン（スライド） ---------- */
+function ofcS(){if(!G.ofc)G.ofc={doc:[],xls:[],ppt:[]};return G.ofc;}
+async function ofcCopy(s){let ok=false;try{await navigator.clipboard.writeText(s);ok=true;}catch(e){}
+  if(!ok){try{const t=document.createElement('textarea');t.value=s;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove();}catch(e){}}
+  toast(ok?'クリップボードに コピーしました':'コピーできませんでした');}
+function ofcDown(name,s,type){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);toast(`「${name}」を 保存しました`);}catch(e){toast('保存できませんでした');}}
+const ofcEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ofcFn=s=>String(s).replace(/[\\/:*?"<>|]/g,'_')||'無題';
+/* 上の バー（アプリ名＋ファイル名） */
+function ofcBar(col,app,name){R(0,0,W,12,col);txt(app,4,2,'#fcfcfc','left',70);txt(name,252,2,'#fcfcfc','right',170);}
+function ofcFoot(s){R(0,228,W,12,'#202020');txt(s,128,230,'#fcfcfc','center',250);}
+const OFC={
+  doc:{n:'モジワード',col:'#2c5cc8',mk:()=>({body:''}),info:f=>`${f.body.replace(/\n/g,'').length}文字`,open:(f,b)=>docEd(f,b)},
+  xls:{n:'ヒョウセル',col:'#1c8c4c',mk:()=>({c:{}}),info:f=>`${Object.keys(f.c).length}セル`,open:(f,b)=>xlsEd(f,b)},
+  ppt:{n:'パワポン',col:'#d8542c',mk:()=>({s:[{t:'タイトル',b:'',th:0}]}),info:f=>`${f.s.length}枚`,open:(f,b)=>pptEd(f,b)}};
+function ofcApp(kind){const O=OFC[kind];
+  const go=()=>{const F=ofcS()[kind];
+    listPick(`${O.n}　ファイル`,[{t:'＋ 新規作成',r:''},...F.map(f=>({t:f.n,r:O.info(f)}))],k=>{
+      if(k===0){if(F.length>=12){dialog('ファイルは 12個まで です。\nいらない ファイルを 削除してください。',go);return;}
+        askText(`${O.n}　新しい ファイル`,[{label:'ファイル名',max:20,value:`無題${F.length+1}`}],v=>{if(!v||!v[0]){go();return;}const f=Object.assign({n:v[0],u:G.day},O.mk());F.unshift(f);save();O.open(f,go);});return;}
+      const f=F[k-1];
+      choice(f.n,['ひらく','名前を 変える','複製','削除','もどる'],r=>{
+        if(r===0){O.open(f,go);return;}
+        if(r===1){askText('名前を 変える',[{label:'ファイル名',max:20,value:f.n}],v=>{if(v&&v[0]){f.n=v[0];save();}go();});return;}
+        if(r===2){if(F.length>=12){dialog('ファイルは 12個まで です。',go);return;}const c=JSON.parse(JSON.stringify(f));c.n=(f.n+'のコピー').slice(0,20);F.splice(k,0,c);save();toast('複製しました');go();return;}
+        if(r===3){choice(`「${f.n}」を 削除しますか？\n（元に もどせません）`,['削除する','やめる'],j=>{if(j===0){F.splice(k-1,1);save();toast('削除しました');}go();},96);return;}
+        go();},120);},
+      s=>s===0?`新しい ファイルを 作る\n（${O.n}の ファイルは 12個まで）`:`${F[s-1].n}\n${O.info(F[s-1])}　${F[s-1].u}日目に 更新`);};
+  go();}
+
+/* ===== モジワード ===== */
+function docLines(body){const out=[];String(body).split('\n').forEach(p=>{
+    if(/^#\s?/.test(p)){wrapJ(p.replace(/^#\s?/,''),18).forEach(l=>out.push({s:l,h:1}));return;}
+    if(/^[-・]\s?/.test(p)){wrapJ(p.replace(/^[-・]\s?/,''),26).forEach((l,i)=>out.push({s:l,li:i===0?1:2}));return;}
+    if(/^>\s?/.test(p)){wrapJ(p.replace(/^>\s?/,''),28).forEach(l=>out.push({s:l,c:1}));return;}
+    wrapJ(p,28).forEach(l=>out.push({s:l}));});return out;}
+function docEd(f,back){let sc=0,L=docLines(f.body);const VIS=16;
+  const edit=()=>askText(`${f.n}　本文を 編集`,[{label:'本文（# 見出し　- 箇条書き　> 中央寄せ）',max:6000,area:true,rows:12,value:f.body}],v=>{if(!v)return;f.body=v[0];f.u=G.day;L=docLines(f.body);save();});
+  const html=()=>`<html><head><meta charset="utf-8"><title>${ofcEsc(f.n)}</title></head><body style="font-family:'游明朝',serif;font-size:11pt">`+String(f.body).split('\n').map(p=>/^#\s?/.test(p)?`<h2>${ofcEsc(p.replace(/^#\s?/,''))}</h2>`:/^[-・]\s?/.test(p)?`<p>・${ofcEsc(p.replace(/^[-・]\s?/,''))}</p>`:/^>\s?/.test(p)?`<p style="text-align:center">${ofcEsc(p.replace(/^>\s?/,''))}</p>`:`<p>${ofcEsc(p)||'&nbsp;'}</p>`).join('\n')+'</body></html>';
+  push({full:true,upd(){const mx=Math.max(0,L.length-VIS);
+      if(I.pd)sc=Math.min(mx,sc+1);if(I.pu)sc=Math.max(0,sc-1);if(I.pr)sc=Math.min(mx,sc+VIS);if(I.pl)sc=Math.max(0,sc-VIS);
+      if(I.B){pop();back();return;}if(I.A){sfx('cur');edit();return;}
+      if(I.menu){choice(f.n,['本文を 編集','書き方の ヘルプ','文字数を 数える','全文を コピー','テキストで 保存','Word形式で 保存','とじる'],r=>{
+        if(r===0)edit();
+        if(r===1)dialog(['【書き方】\n行の 先頭に つけると 書式が 変わる。','# 見出し　→ 大きな 見出し\n- 項目　　→ 箇条書き\n> 文字　　→ 中央寄せ','改行は そのまま 段落に なります。\n保存した ファイルは 本物の\nWordや メモ帳で ひらけます。']);
+        if(r===2){const b=String(f.body);dialog(`文字数：${b.replace(/\s/g,'').length}文字（空白を のぞく）\n空白込み：${b.replace(/\n/g,'').length}文字\n段落：${b?b.split('\n').filter(x=>x.trim()).length:0}\n原稿用紙：約${Math.ceil(b.replace(/\n/g,'').length/400)}枚`);}
+        if(r===3)ofcCopy(String(f.body).replace(/^#\s?|^>\s?/gm,'').replace(/^-\s?/gm,'・'));
+        if(r===4)ofcDown(ofcFn(f.n)+'.txt','﻿'+String(f.body).replace(/^#\s?|^>\s?/gm,'').replace(/^-\s?/gm,'・').replace(/\n/g,'\r\n'),'text/plain');
+        if(r===5)ofcDown(ofcFn(f.n)+'.doc','﻿'+html(),'application/msword');
+        if(r===6){pop();back();}},120);}},
+    drw(){R(0,0,W,H,'#9c9cac');ofcBar(OFC.doc.col,'モジワード',f.n);R(8,16,240,208,'#fcfcfc');
+      if(!L.length||!f.body)txt('A で 文章を 書きはじめる',128,100,'#9c9cac','center');
+      let y=22;L.slice(sc,sc+VIS).forEach(l=>{if(l.h){R(14,y+10,228,1,'#2c5cc8');txt(l.s,16,y,'#1c3c8c','left',226);txt(l.s,17,y,'#1c3c8c','left',226);}
+          else if(l.c)txt(l.s,128,y,'#202020','center',226);
+          else{if(l.li===1)txt('・',16,y,'#202020');txt(l.s,l.li?26:16,y,'#202020','left',l.li?216:226);}y+=12;});
+      if(L.length>VIS){const h=Math.max(8,Math.round(200*VIS/L.length)),py=18+Math.round((200-h)*sc/Math.max(1,L.length-VIS));R(244,py,2,h,'#9c9cac');}
+      ofcFoot('A：編集　↑↓：スクロール　MENU：保存など　B：とじる');}});}
+
+/* ===== ヒョウセル（表計算） ===== */
+const XC='ABCDEFGHIJKL',XR=60;
+const xlsRef=(c,r)=>XC[c]+(r+1);
+function xlsNorm(s){s=String(s).trim();if(/^[＝=]/.test(s))s=s.replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[　]/g,' ').toUpperCase().replace(/^=/,'=');
+  else if(/^[－-]?[０-９0-9,，．.]+$/.test(s))s=s.replace(/[０-９．，－]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));return s;}
+function xlsNum(v){if(v===''||v==null)return 0;if(typeof v==='number')return v;if(typeof v==='boolean')return v?1:0;if(String(v)[0]==='#')throw v;throw '#値!';}
+function xlsVal(C,ref,seen){const raw=C[ref];if(raw==null||raw==='')return '';
+  if(raw[0]!=='='){const t=raw.replace(/,/g,'');return /^-?\d*\.?\d+$/.test(t)?+t:raw;}
+  if(seen.has(ref))return '#循環';seen.add(ref);let v;try{v=xlsCalc(raw.slice(1),C,seen);if(typeof v==='number'&&!isFinite(v))v='#DIV/0!';}catch(e){v=typeof e==='string'&&e[0]==='#'?e:'#エラー';}seen.delete(ref);return v;}
+function xlsCalc(src,C,seen){const T=[];let i=0;
+  while(i<src.length){const ch=src[i];if(ch===' '){i++;continue;}
+    let m=src.slice(i).match(/^(\d+\.?\d*|\.\d+)/);if(m){T.push({k:'n',v:+m[1]});i+=m[1].length;continue;}
+    m=src.slice(i).match(/^"([^"]*)"/);if(m){T.push({k:'s',v:m[1]});i+=m[0].length;continue;}
+    m=src.slice(i).match(/^\$?([A-L])\$?(\d+)(?::\$?([A-L])\$?(\d+))?/);if(m&&!/^[A-Z]{2}/.test(src.slice(i).replace(/\$/g,''))){T.push(m[3]?{k:'rg',a:[XC.indexOf(m[1]),+m[2]-1],b:[XC.indexOf(m[3]),+m[4]-1]}:{k:'r',v:m[1]+m[2]});i+=m[0].length;continue;}
+    m=src.slice(i).match(/^[A-Z]+/);if(m){T.push({k:'f',v:m[0]});i+=m[0].length;continue;}
+    m=src.slice(i).match(/^(<=|>=|<>|[-+*/^(),<>=&%])/);if(m){T.push({k:'o',v:m[1]});i+=m[1].length;continue;}
+    throw '#エラー';}
+  let p=0;const pk=()=>T[p],eat=v=>{if(T[p]&&T[p].k==='o'&&T[p].v===v){p++;return true;}return false;};
+  const cell=r=>xlsVal(C,r,seen);
+  const flat=a=>{const o=[];a.forEach(x=>{if(x&&x.rg){for(let r=Math.min(x.a[1],x.b[1]);r<=Math.max(x.a[1],x.b[1]);r++)for(let c=Math.min(x.a[0],x.b[0]);c<=Math.max(x.a[0],x.b[0]);c++){const v=cell(xlsRef(c,r));if(typeof v==='string'&&v[0]==='#')throw v;o.push(v);}}else o.push(x);});return o;};
+  const nums=a=>flat(a).filter(v=>typeof v==='number');
+  const FN={SUM:a=>nums(a).reduce((s,x)=>s+x,0),AVERAGE:a=>{const n=nums(a);if(!n.length)throw '#DIV/0!';return n.reduce((s,x)=>s+x,0)/n.length;},
+    MAX:a=>{const n=nums(a);return n.length?Math.max(...n):0;},MIN:a=>{const n=nums(a);return n.length?Math.min(...n):0;},COUNT:a=>nums(a).length,COUNTA:a=>flat(a).filter(v=>v!=='').length,
+    ROUND:a=>{const d=Math.pow(10,xlsNum(a[1]||0));return Math.round(xlsNum(a[0])*d)/d;},ROUNDDOWN:a=>{const d=Math.pow(10,xlsNum(a[1]||0));return Math.trunc(xlsNum(a[0])*d)/d;},ROUNDUP:a=>{const d=Math.pow(10,xlsNum(a[1]||0)),x=xlsNum(a[0])*d;return (x<0?Math.floor(x):Math.ceil(x))/d;},
+    INT:a=>Math.floor(xlsNum(a[0])),ABS:a=>Math.abs(xlsNum(a[0])),IF:a=>(typeof a[0]==='string'?a[0]!=='':!!a[0])?(a[1]==null?true:a[1]):(a[2]==null?false:a[2]),
+    SUMIF:a=>{const r=flat([a[0]]),s=a[2]?flat([a[2]]):r,c=a[1];let t=0;r.forEach((v,i)=>{if(xlsMatch(v,c)&&typeof s[i]==='number')t+=s[i];});return t;},
+    COUNTIF:a=>flat([a[0]]).filter(v=>xlsMatch(v,a[1])).length,TODAY:()=>G.day};
+  const prim=()=>{const t=T[p++];if(!t)throw '#エラー';
+    if(t.k==='n'||t.k==='s')return t.v;if(t.k==='r')return cell(t.v);if(t.k==='rg')return {rg:1,a:t.a,b:t.b};
+    if(t.k==='f'){if(t.v==='TRUE')return true;if(t.v==='FALSE')return false;const f=FN[t.v];if(!f||!eat('('))throw '#名前?';const a=[];if(!eat(')')){do{a.push(cmp());}while(eat(','));if(!eat(')'))throw '#エラー';}return f(a);}
+    if(t.k==='o'&&t.v==='('){const v=cmp();if(!eat(')'))throw '#エラー';return v;}throw '#エラー';};
+  const pct=()=>{let v=prim();while(eat('%'))v=xlsNum(v)/100;return v;};
+  const un=()=>{if(eat('-'))return -xlsNum(un());if(eat('+'))return xlsNum(un());return pct();};
+  const pw=()=>{let v=un();while(eat('^'))v=Math.pow(xlsNum(v),xlsNum(un()));return v;};
+  const mul=()=>{let v=pw();for(;;){if(eat('*'))v=xlsNum(v)*xlsNum(pw());else if(eat('/')){const d=xlsNum(pw());if(d===0)throw '#DIV/0!';v=xlsNum(v)/d;}else return v;}};
+  const add=()=>{let v=mul();for(;;){if(eat('+'))v=xlsNum(v)+xlsNum(mul());else if(eat('-'))v=xlsNum(v)-xlsNum(mul());else return v;}};
+  const cat=()=>{let v=add();while(eat('&'))v=xlsTxt(v)+xlsTxt(add());return v;};
+  const cmp=()=>{const a=cat(),t=pk();if(t&&t.k==='o'&&['=','<>','<','>','<=','>='].includes(t.v)){p++;const b=cat(),x=a===''?0:a,y=b===''?0:b;
+      return {'=':x===y,'<>':x!==y,'<':x<y,'>':x>y,'<=':x<=y,'>=':x>=y}[t.v];}return a;};
+  const v=cmp();if(p<T.length)throw '#エラー';if(v&&v.rg)throw '#値!';return v;}
+function xlsMatch(v,c){const m=String(c).match(/^(<=|>=|<>|<|>|=)?(.*)$/),op=m[1]||'=',t=m[2],n=t!==''&&!isNaN(+t)?+t:t;
+  return {'=':v===n||String(v)===String(n),'<>':v!==n,'<':v<n,'>':v>n,'<=':v<=n,'>=':v>=n}[op];}
+function xlsTxt(v){if(v==='')return '';if(typeof v==='boolean')return v?'TRUE':'FALSE';if(typeof v==='number'){if(Math.abs(v)>=1e15)return v.toExponential(3);const r=Math.round(v*10000)/10000;return Number.isInteger(r)?r.toLocaleString('ja-JP'):r.toLocaleString('ja-JP',{maximumFractionDigits:4});}return String(v);}
+function xlsShift(raw,dc,dr){if(!raw||raw[0]!=='=')return raw;return raw.replace(/(\$?)([A-L])(\$?)(\d+)(?![A-Z(])/g,(m,a,c,b,r)=>{const nc=a?XC.indexOf(c):XC.indexOf(c)+dc,nr=b?+r:+r+dr;if(nc<0||nc>=XC.length||nr<1||nr>XR)return '#REF';return a+XC[nc]+b+nr;});}
+function xlsEd(f,back){const C=f.c,CW=32,RH=12,X0=18,Y0=46,VC=7,VR=15;let cx=0,cy=0,ox=0,oy=0,clip=null,cache=null;
+  const vals=()=>{if(cache)return cache;cache={};const seen=new Set();Object.keys(C).forEach(k=>{cache[k]=xlsVal(C,k,seen);});return cache;};
+  const set=(ref,v)=>{v=xlsNorm(v);if(v==='')delete C[ref];else C[ref]=v;cache=null;f.u=G.day;save();};
+  const edit=()=>{const ref=xlsRef(cx,cy);askText(`${ref} に 入力`,[{label:'数字・文字・式（=で はじめる）',max:120,value:C[ref]||'',placeholder:'例：1200　/　=A1*B1　/　=SUM(B1:B5)'}],v=>{if(!v)return;set(ref,v[0]);if(cy<XR-1)cy++;});};
+  const csv=()=>{const V=vals();let mr=-1,mc=-1;Object.keys(C).forEach(k=>{const c=XC.indexOf(k[0]),r=+k.slice(1)-1;mr=Math.max(mr,r);mc=Math.max(mc,c);});const o=[];
+    for(let r=0;r<=mr;r++){const row=[];for(let c=0;c<=mc;c++){const v=V[xlsRef(c,r)];let s=v===''||v==null?'':typeof v==='number'?String(Math.round(v*1e10)/1e10):typeof v==='boolean'?(v?'TRUE':'FALSE'):String(v);if(/[",\n]/.test(s))s='"'+s.replace(/"/g,'""')+'"';row.push(s);}o.push(row.join(','));}return o.join('\r\n');};
+  push({full:true,upd(){
+      if(I.pl)cx=Math.max(0,cx-1);if(I.pr)cx=Math.min(XC.length-1,cx+1);if(I.pu)cy=Math.max(0,cy-1);if(I.pd)cy=Math.min(XR-1,cy+1);
+      if(cx<ox)ox=cx;if(cx>=ox+VC)ox=cx-VC+1;if(cy<oy)oy=cy;if(cy>=oy+VR)oy=cy-VR+1;
+      if(I.B){pop();back();return;}if(I.A){sfx('cur');edit();return;}
+      if(I.menu){const ref=xlsRef(cx,cy);choice(`${ref}`,['入力・編集','セルを 消す','コピー','貼り付け'+(clip?'':'（なし）'),'下へ 連続コピー','式の ヘルプ','CSVで コピー','CSVで 保存','とじる'],r=>{
+        if(r===0)edit();if(r===1)set(ref,'');
+        if(r===2){clip={v:C[ref]||'',c:cx,r:cy};toast(`${ref} を コピーしました`);}
+        if(r===3&&clip)set(ref,xlsShift(clip.v,cx-clip.c,cy-clip.r));
+        if(r===4){askText(`${ref} を 下へ 連続コピー`,[{label:'何行 下まで？',max:2,value:'5'}],v=>{const n=Math.min(XR-1-cy,parseInt(xlsNorm(v&&v[0]||''))||0);for(let i=1;i<=n;i++)set(xlsRef(cx,cy+i),xlsShift(C[ref]||'',0,i));if(n>0)toast(`${n}行 コピーしました`);});}
+        if(r===5)dialog(['【式の 書き方】=で はじめる\n=A1+B1　足し算（- * / ^ も）\n=A1*10%　パーセント\n=A1&"円"　文字を つなげる','【関数】\nSUM 合計　AVERAGE 平均\nMAX 最大　MIN 最小\nCOUNT 数の 個数　COUNTA 入力の 個数','ROUND(A1,0) 四捨五入\nROUNDUP／ROUNDDOWN 切り上げ・切り捨て\nINT 整数　ABS 絶対値','IF(A1>=60,"合格","不合格")\nSUMIF(A1:A9,"食費",B1:B9)\nCOUNTIF(A1:A9,">100")\n範囲は A1:B5 のように 書く','コピー＆貼り付けで 式の セル番地が\nずれます（$A$1 なら 固定）。']);
+        if(r===6)ofcCopy(csv());if(r===7)ofcDown(ofcFn(f.n)+'.csv','﻿'+csv(),'text/csv');if(r===8){pop();back();}},120);}},
+    drw(){const V=vals(),ref=xlsRef(cx,cy);R(0,0,W,H,'#fcfcfc');ofcBar(OFC.xls.col,'ヒョウセル',f.n);
+      R(0,12,W,22,'#e8ece8');R(2,14,26,10,'#fcfcfc');txt(ref,15,15,'#202020','center');txt('fx',32,15,'#1c8c4c');txt(C[ref]||'',46,15,'#202020','left',206);
+      const v=V[ref];if(C[ref]&&C[ref][0]==='=')txt('＝ '+xlsTxt(v),252,25,typeof v==='string'&&v[0]==='#'?'#d82800':'#1c6c3c','right',200);
+      R(0,Y0-12,W,12,'#dce4dc');R(0,Y0,X0,VR*RH,'#dce4dc');
+      for(let c=0;c<VC;c++){const C0=ox+c;if(C0>=XC.length)break;const x=X0+c*CW;R(x,Y0-12,1,12+VR*RH,'#c8d0c8');txt(XC[C0],x+CW/2,Y0-10,C0===cx?'#1c8c4c':'#505850','center');}
+      for(let r=0;r<VR;r++){const R0=oy+r,y=Y0+r*RH;R(0,y,W,1,'#c8d0c8');txt(String(R0+1),X0/2,y+2,R0===cy?'#1c8c4c':'#505850','center',X0-2);
+        for(let c=0;c<VC;c++){const C0=ox+c;if(C0>=XC.length)break;const k=xlsRef(C0,R0),val=V[k];if(val===''||val==null)continue;const x=X0+c*CW;
+          const s=xlsTxt(val),num=typeof val==='number',err=typeof val==='string'&&val[0]==='#';
+          ctx.save();ctx.beginPath();ctx.rect(x+1,y+1,CW-2,RH-1);ctx.clip();txt(s,num?x+CW-2:x+2,y+2,err?'#d82800':num?'#202060':'#202020',num?'right':'left');ctx.restore();}}
+      R(0,Y0+VR*RH,W,1,'#c8d0c8');
+      if(cx>=ox&&cx<ox+VC){const x=X0+(cx-ox)*CW,y=Y0+(cy-oy)*RH;ctx.strokeStyle='#1c8c4c';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,CW-1,RH-1);R(x+CW-2,y+RH-2,3,3,'#1c8c4c');}
+      ofcFoot('A：入力　十字：移動　MENU：コピー・保存　B：とじる');}});}
+
+/* ===== パワポン（スライド） ===== */
+const PPT_TH=[{n:'シンプル',bg:'#fcfcfc',ac:'#d8542c',tc:'#202020',bc:'#3c3c3c'},{n:'ネイビー',bg:'#14204c',ac:'#f8b800',tc:'#fcfcfc',bc:'#d0d8f0'},{n:'森',bg:'#e8f4e0',ac:'#2c8c3c',tc:'#1c3c1c',bc:'#2c4c2c'},
+  {n:'夕焼け',bg:'#3c2c8c',ac:'#f8a050',tc:'#fcfcfc',bc:'#f0e0f0',g:'#c85c8c'},{n:'神社',bg:'#fcf8ec',ac:'#c81c1c',tc:'#3c1c1c',bc:'#4c3c2c'},{n:'ブラック',bg:'#101010',ac:'#58f898',tc:'#fcfcfc',bc:'#bcbcbc'}];
+function pptDraw(s,x,y,w,h,no){const T=PPT_TH[s.th||0];
+  if(T.g){const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,T.bg);g.addColorStop(1,T.g);ctx.fillStyle=g;ctx.fillRect(x,y,w,h);}else R(x,y,w,h,T.bg);
+  const body=String(s.b||'').split('\n').filter(l=>l.trim()),cpl=Math.max(8,Math.floor((w-28)/8));
+  if(!body.length){R(x,y+h/2+12,w,2,T.ac);const tl=wrapJ(s.t||'',Math.floor((w-16)/16)).slice(0,2);tl.forEach((l,i)=>big(l,x+w/2,y+h/2-6-(tl.length-1)*18+i*18,T.tc,'center',16));}
+  else{R(x,y,6,h,T.ac);const tl=wrapJ(s.t||'',Math.floor((w-24)/12)).slice(0,2);tl.forEach((l,i)=>{ctx.font='12px '+FONT;ctx.textAlign='left';ctx.textBaseline='top';ctx.fillStyle=T.tc;ctx.fillText(l,x+14,y+8+i*15,w-22);});
+    let yy=y+12+tl.length*15;R(x+14,yy-3,w-28,1,T.ac);
+    for(const l of body){const ind=/^\s/.test(l),t=l.trim().replace(/^[-・]\s?/,'');wrapJ(t,cpl-(ind?3:1)).forEach((q,i)=>{if(yy>y+h-14)return;if(i===0)txt(ind?'－':'■',x+(ind?26:14),yy,T.ac);txt(q,x+(ind?36:24),yy,T.bc,'left',w-(ind?44:32));yy+=11;});if(yy>y+h-14)break;}}
+  if(no)txt(no,x+w-4,y+h-10,T.ac,'right');}
+function pptShow(f,st){let i=st,t=0;push({full:true,upd(){t++;if(I.pr||I.A||I.pd){if(i<f.s.length-1){i++;sfx('cur');}else{pop();toast('スライドショー 終了');}}if(I.pl||I.pu)i=Math.max(0,i-1);if(I.B){pop();}},
+  drw(){R(0,0,W,H,'#000');pptDraw(f.s[i],0,24,W,192,`${i+1}/${f.s.length}`);if(t<90)txt('→/A：次へ　←：前へ　B：おわる',128,226,'#7c7c7c','center');}});}
+function pptEd(f,back){let si=0,fd=0;const S=()=>f.s[si];
+  const html=()=>{const sl=f.s.map((s,i)=>{const T=PPT_TH[s.th||0],body=String(s.b||'').split('\n').filter(l=>l.trim());
+      const bg=T.g?`linear-gradient(${T.bg},${T.g})`:T.bg;
+      return `<section style="background:${bg};color:${T.tc}">`+(body.length?`<div class="bar" style="background:${T.ac}"></div><h2 style="border-color:${T.ac}">${ofcEsc(s.t)}</h2><ul>`+body.map(l=>`<li class="${/^\s/.test(l)?'sub':''}" style="color:${T.bc};--ac:${T.ac}">${ofcEsc(l.trim().replace(/^[-・]\s?/,''))}</li>`).join('')+'</ul>':`<h1 style="border-color:${T.ac}">${ofcEsc(s.t)}</h1>`)+`<span class="no" style="color:${T.ac}">${i+1} / ${f.s.length}</span></section>`;}).join('\n');
+    return `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${ofcEsc(f.n)}</title><style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Hiragino Sans","Yu Gothic",sans-serif}
+section{display:none;position:absolute;inset:0;margin:auto;width:min(100vw,177.8vh);height:min(56.25vw,100vh);box-sizing:border-box;padding:6% 8%;overflow:hidden}
+section.on{display:block}.bar{position:absolute;left:0;top:0;bottom:0;width:2.5%}
+h1{position:absolute;left:8%;right:8%;top:38%;margin:0;text-align:center;font-size:min(6vw,10.7vh);border-bottom:.4vh solid;padding-bottom:3%}
+h2{margin:0 0 4%;font-size:min(4vw,7vh);border-bottom:.3vh solid;padding-bottom:2%}ul{list-style:none;padding:0;margin:0}
+li{font-size:min(2.6vw,4.6vh);margin:0 0 2.2%;padding-left:1.4em;position:relative}li::before{content:"■";color:var(--ac);position:absolute;left:0;font-size:.7em;top:.25em}
+li.sub{margin-left:1.6em;font-size:min(2.2vw,3.9vh)}li.sub::before{content:"－"}.no{position:absolute;right:3%;bottom:3%;font-size:min(1.4vw,2.5vh)}
+</style></head><body>${sl}<script>let i=0;const S=[...document.querySelectorAll('section')];const go=n=>{i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,k)=>s.classList.toggle('on',k===i));};go(0);
+addEventListener('keydown',e=>{if(['ArrowRight','ArrowDown',' ','Enter','PageDown'].includes(e.key))go(i+1);if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key))go(i-1);if(e.key==='f')document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();});
+addEventListener('click',e=>go(e.clientX<innerWidth/3?i-1:i+1));<\/script></body></html>`;};
+  const edit=k=>{const s=S();
+    if(k===0)askText(`スライド ${si+1}　タイトル`,[{label:'タイトル',max:40,value:s.t}],v=>{if(v){s.t=v[0];f.u=G.day;save();}});
+    if(k===1)askText(`スライド ${si+1}　本文`,[{label:'1行＝1項目（先頭に 空白で 一段 下げる／空なら 表紙）',max:800,area:true,rows:8,value:s.b}],v=>{if(v){s.b=v[0];f.u=G.day;save();}});
+    if(k===2){s.th=((s.th||0)+1)%PPT_TH.length;f.u=G.day;save();}};
+  push({full:true,upd(){if(I.pl&&si>0){si--;sfx('cur');}if(I.pr&&si<f.s.length-1){si++;sfx('cur');}if(I.pu)fd=(fd+2)%3;if(I.pd)fd=(fd+1)%3;
+      if(I.B){pop();back();return;}if(I.A){sfx('cur');edit(fd);return;}
+      if(I.menu){choice(`スライド ${si+1}/${f.s.length}`,['スライドショー','最初から 発表','スライドを 追加','スライドを 複製','スライドを 削除','前へ 移動','後ろへ 移動','デザインを 全部に','HTMLで 保存','とじる'],r=>{const A=f.s;
+        if(r===0)pptShow(f,si);if(r===1)pptShow(f,0);
+        if(r===2){if(A.length>=30){toast('スライドは 30枚まで');return;}A.splice(si+1,0,{t:'新しい スライド',b:'項目1\n項目2',th:S().th||0});si++;fd=0;save();}
+        if(r===3){if(A.length>=30){toast('スライドは 30枚まで');return;}A.splice(si+1,0,JSON.parse(JSON.stringify(S())));si++;save();}
+        if(r===4){if(A.length<=1){toast('最後の 1枚は 消せません');return;}choice(`スライド ${si+1}を 削除しますか？`,['削除する','やめる'],j=>{if(j===0){A.splice(si,1);si=Math.min(si,A.length-1);save();}},96);}
+        if(r===5&&si>0){[A[si-1],A[si]]=[A[si],A[si-1]];si--;save();}if(r===6&&si<A.length-1){[A[si+1],A[si]]=[A[si],A[si+1]];si++;save();}
+        if(r===7){A.forEach(s=>s.th=S().th||0);save();toast('全部の スライドに 適用しました');}
+        if(r===8)ofcDown(ofcFn(f.n)+'.html',html(),'text/html');if(r===9){pop();back();}},120);}},
+    drw(){const s=S();R(0,0,W,H,'#3c3c44');ofcBar(OFC.ppt.col,'パワポン',f.n);
+      R(15,15,226,128,'#000');pptDraw(s,16,16,224,126,'');
+      R(0,146,W,14,'#2c2c34');f.s.forEach((x,i)=>{const n=f.s.length,wd=Math.min(16,Math.floor(232/n)-2),xx=128-(n*(wd+2))/2+i*(wd+2);R(xx,150,wd,6,i===si?'#f8b800':'#7c7c88');});
+      txt(`◀ ${si+1} / ${f.s.length} ▶`,128,161,'#fcfcfc','center');
+      const rows=[['タイトル',s.t||'（なし）'],['本文',String(s.b||'').split('\n').filter(l=>l.trim()).length?String(s.b).split('\n').filter(l=>l.trim()).length+'項目：'+String(s.b).split('\n').find(l=>l.trim()).trim():'（なし → 表紙）'],['デザイン',`${PPT_TH[s.th||0].n}（A で 変える）`]];
+      rows.forEach(([a,b],i)=>{const y=174+i*17;if(i===fd)R(4,y-3,248,15,'#5c5c6c');txt(i===fd?'▶':'',8,y,'#f8b800');txt(a,18,y,'#f8d878');txt(b,74,y,'#fcfcfc','left',176);});
+      ofcFoot('A：編集　↑↓：項目　←→：スライド　MENU：発表・保存');}});}
 function pcGameMenu(){choice('どの ゲームで 遊ぶ？',['オセロ','将棋（5五将棋）','一人麻雀','やめる'],r=>{if(r===0)othelloScr();else if(r===1)shogiScr();else if(r===2)mahjongScr();},112);}
 /* ---------- ベンチマーク（演出のみ・スコアは 構成から 計算） ---------- */
 function benchCalc(b){const L=k=>b.P?(b.P[k]||0):pcPart(b,k)[2]*pcMul(b,k),fct=b.f||1,arm=b.arm||pcX(b,'cpu').arm;const cpu=Math.round((L('cpu')*120+L('mem')*60+L('cool')*80+L('ssd')*30+L('mb')*40)*fct),gpu=Math.round((L('gpu')*150+L('cpu')*20)*fct*(arm?.7:1));const ai=Math.round((L('gpu')*80+L('mem')*100+L('cpu')*20)*fct*(b.P?b.P.aim:(pcX(b,'gpu').ai||1)*((b.gpuN||1)===2?1.8:1))*(arm&&!b.P?.5:1));return{cpu,gpu,ai,tot:cpu+gpu,L};}
