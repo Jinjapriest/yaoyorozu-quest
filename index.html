@@ -4317,22 +4317,26 @@ function togaTreasure(n){const c=Math.round(20000*n*n*(1+rnd())),o={coins:c,tk:r
 function togaResolve(out){const Q=TG_R,S=togaS();if(!Q)return;Q.step++;Q.hist.push(out);
   if(Q.type!=null&&Q.type!==out){const n=Q.step-1,lost=Q.lv>0;const pg=[out==='t'?'宝箱が あった！':'まものの 気配… しかし 襲っては こなかった。'];
     if(out==='t')pg.push('手に入れた！\n'+togaTreasure(Q.step).join('\n'));
-    pg.push(`${Q.type==='t'?'宝箱':'まもの'}の 連続が 途切れた…（${n}連続）`,lost?'エクストラチャレンジは ここまで。\n（受け取った 報酬は そのまま）':'山の 霧が 晴れていく… 試練は 終わった。');sfx('cancel');togaEnd();dialog(pg);return;}
+    pg.push(`${Q.type==='t'?'宝箱':'まもの'}の 連続が 途切れた…（${n}連続）`,lost?'エクストラチャレンジ 失敗…\n神域に 預けた 報酬は すべて 失われた…':'山の 霧が 晴れていく… 試練は 終わった。');sfx('cancel');togaEnd();dialog(pg);return;}
   if(Q.type==null)Q.type=out;S.best=Math.max(S.best,Q.step);save();
   if(out==='t'){sfx('coin');dialog(['宝箱だ！','手に入れた！\n'+togaTreasure(Q.step).join('\n')],togaAfter);return;}
   dialog([`まものが あらわれた！（${Q.step}連続目）`],()=>{while(stack.length>1)pop();startBattle(false,null,{kind:'toga',step:Q.step,goal:TG_GOAL.includes(Q.step)});});}
+function togaPayAll(Q){const L=[];(Q.pend||[]).forEach(rw=>{togaGive(rw);L.push(...rw.t);});Q.pend=[];return L;}
 function togaAfter(){const Q=TG_R,S=togaS();if(!Q)return;
-  if(Q.step===TG_GOAL[Q.lv]){const rw=TG_REW[Q.lv];togaGive(rw);if(Q.lv===0)S.clr++;else if(Q.lv===1)S.ex1++;else S.ex2++;save();sfx('g5');
-    const nm=Q.type==='t'?'宝箱':'まもの',pg=[`！！ ${nm} ${Q.step}連続 ！！`,Q.lv===0?'砥鹿の 神域が 金色に かがやいた！\n神域の 大いなる 恵みを 授かった！':`エクストラチャレンジ 達成！！（1/${fmt(TG_ODDS[Q.lv])}）`,'手に入れた！\n'+rw.t.join('\n')];
-    if(Q.lv>=2){pg.push('…もう この山に 試練は 残っていない。\n神域の 主に 認められた！');togaEnd();dialog(pg);return;}
-    dialog(pg,()=>choice(`エクストラチャレンジに 挑みますか？\nあと ${TG_GOAL[Q.lv+1]-TG_GOAL[Q.lv]}回 ${nm}を 続けて 引けば\n${TG_REW[Q.lv+1].t[0]} ほか（1/${fmt(TG_ODDS[Q.lv+1])}）\n（失敗しても 今の 報酬は なくならない）`,['挑む','山を おりる'],k=>{if(k===0){Q.lv++;togaFork();}else{togaEnd();dialog('山を おりた。');}},150));return;}
+  if(Q.step===TG_GOAL[Q.lv]){const rw=TG_REW[Q.lv];(Q.pend=Q.pend||[]).push(rw);if(Q.lv===0)S.clr++;else if(Q.lv===1)S.ex1++;else S.ex2++;save();sfx('g5');
+    const nm=Q.type==='t'?'宝箱':'まもの',pg=[`！！ ${nm} ${Q.step}連続 ！！`,Q.lv===0?'砥鹿の 神域が 金色に かがやいた！\n神域の 大いなる 恵みが 授けられる！':`エクストラチャレンジ 達成！！（1/${fmt(TG_ODDS[Q.lv])}）`,`${Q.lv===0?'報酬':'報酬が 上乗せされた'}：\n${rw.t.join('\n')}`];
+    if(Q.lv>=2){const L=togaPayAll(Q);pg.push('手に入れた！\n'+L.slice(0,4).join('\n'));if(L.length>4)pg.push(L.slice(4).join('\n'));pg.push('…もう この山に 試練は 残っていない。\n神域の 主に 認められた！');togaEnd();dialog(pg);return;}
+    const n=TG_GOAL[Q.lv+1]-TG_GOAL[Q.lv];
+    dialog(pg,()=>choice(`エクストラチャレンジに 挑みますか？\nあと ${n}回 ${nm}を 続けて 引けば\n${TG_REW[Q.lv+1].t[0]} ほかを 上乗せ（1/${fmt(TG_ODDS[Q.lv+1])}）\n※失敗すると ここまでの 報酬は すべて 失う！`,['受け取って 山を おりる','すべて 賭けて 挑む'],k=>{
+      if(k===1){Q.lv++;sfx('magic');dialog(['報酬を すべて 神域に 預けた…','エクストラチャレンジ 開始！'],togaFork);}
+      else{const L=togaPayAll(Q);togaEnd();sfx('lvup');dialog(['手に入れた！\n'+L.slice(0,4).join('\n')].concat(L.length>4?[L.slice(4).join('\n')]:[],['山を おりた。']));}},160));return;}
   togaFork();}
 function togaEnemies(sp,en,ta){const n=sp.step,t=Math.min(12,Math.max(ta,5)+Math.floor(n/4));
   if(sp.goal){const g=mkEnemy(t,['砥鹿の 大神使','beast','#f8f8f0','#d82800']);g.w=60;g.h=60;for(const q of ['maxhp','hp'])g[q]=Math.round(g[q]*6);for(const q of ['atk','mag','def'])g[q]=Math.round(g[q]*1.5);g.magic=true;g.dboss=true;en.push(g);}
   else{const c=ri(1,3);for(let k=0;k<c;k++){const e=mkEnemy(t,ETIER[t][ri(0,2)]);e.name='神域の '+e.name;en.push(e);}}
   const f=1+n*.1;for(const e of en)for(const q of ['maxhp','hp','atk','mag','def'])e[q]=Math.max(1,Math.round(e[q]*f));}
 function togaWin(pages){dialog(pages,()=>{BT=null;G.pos={x:TOGA.ex,y:TOGA.ey};startField();save();togaAfter();});}
-function togaLose(){const n=BT.sp.step;dialog(['ぜんめつ してしまった…',`トガの試練 ${n}連続目の まものに 力つきた…`,'（試練の 中なので イェソは 減らない）'],()=>{fullHeal();BT=null;togaEnd();G.pos={x:TOGA.ex,y:TOGA.ey};startField();save();});}
+function togaLose(){const n=BT.sp.step,lost=TG_R&&TG_R.pend&&TG_R.pend.length;dialog(['ぜんめつ してしまった…',`トガの試練 ${n}連続目の まものに 力つきた…`,...(lost?['神域に 預けた 報酬は すべて 失われた…']:[]),'（試練の 中なので イェソは 減らない）'],()=>{fullHeal();BT=null;togaEnd();G.pos={x:TOGA.ex,y:TOGA.ey};startField();save();});}
 function togaFork(){const Q=TG_R;if(!Q)return;let sel=0,ph='pick',t=0,out=null,click=null;const goal=TG_GOAL[Q.lv],ex=Q.lv>0;
   const sc={full:true,ptr:true,upd(){t++;
       if(ph==='pick'){if(I.pl||I.pr){sel^=1;sfx('cur');}if(click!=null){if(click===sel)I.A=true;else{sel=click;sfx('cur');}click=null;}
@@ -4356,7 +4360,7 @@ function togaFork(){const Q=TG_R;if(!Q)return;let sel=0,ph='pick',t=0,out=null,c
         if(hi&&(ph==='pick'?(frame>>3)%2:1)){R(cx-30,cy-36,60,2,'#f8b800');R(cx-30,cy+26,60,2,'#f8b800');R(cx-30,cy-36,2,64,'#f8b800');R(cx+28,cy-36,2,64,'#f8b800');}
         txt(s?'右の道':'左の道',cx,cy+30,hi?'#f8b800':'#bcbcbc','center');region(cx-30,cy-36,60,72,()=>{click=s;});}
       win(4,4,248,34,ex?'#fc74b4':'#f8b800');big(ex?'★ トガの試練 EX ★':'トガの試練',128,8,ex?'#fc74b4':'#f8d878','center',13);
-      txt(`第${Q.step+1}分岐　目標 ${goal}連続${ex?`（1/${fmt(TG_ODDS[Q.lv])}）`:''}　${Q.type?`いま ${Q.type==='t'?'宝箱':'まもの'} ${Q.step}連続`:'最初の 分岐'}`,128,24,'#fcfcfc','center',240);
+      txt(`第${Q.step+1}分岐　目標 ${goal}連続${ex?`（1/${fmt(TG_ODDS[Q.lv])}・失敗で 全ロス）`:''}　${Q.type?`いま ${Q.type==='t'?'宝箱':'まもの'} ${Q.step}連続`:'最初の 分岐'}`,128,24,'#fcfcfc','center',240);
       for(let i=0;i<goal;i++){const x=128-goal*7+i*14,h=Q.hist[i];R(x,42,12,10,h?(h==='t'?'#f8b800':'#d82800'):'#3c3c3c');if(h)txt(h==='t'?'宝':'敵',x+6,43,'#000','center');}
       win(4,206,248,32);
       txt(ph==='pick'?'◀▶で 道を えらび Aで すすむ':Q.type==null||out===Q.type?(out==='t'?'宝箱の 道だった！':'まものの 道だった！'):'…連続が 途切れた',128,213,'#fcfcfc','center',240);
