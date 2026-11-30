@@ -552,6 +552,7 @@ const BASE_SKILLS={
   kurou_issen:{name:'黄泉への 一閃',mp:30,target:'enemies',kind:'phys',power:3.8,verb:'振るった'},
   kurou_yomi:{name:'黄泉還り',mp:24,target:'allies',kind:'heal',power:1.8,revive:true,verb:'唱えた'},
   phi_spiral:{name:'事象の地平線',mp:34,target:'enemies',kind:'mag',power:4.4,verb:'ひらいた'},
+  limitover:{name:'リミットオーバー',mp:1,target:'allies',kind:'limit',verb:'発動した'},
   phi_sing:{name:'技術的特異点（シンギュラリティ）',mp:50,target:'allies',kind:'sing',verb:'起動した'},
   rt_fission:{name:'核分裂',mp:36,target:'enemies',kind:'mag',power:4.6,verb:'おこした'},rt_conden:{name:'凝縮',mp:30,target:'allies',kind:'buff',stat:'atk',amount:1.0,turns:4,verb:'おこした'},rt_sqrt:{name:'√（平方根）',mp:60,target:'enemies',kind:'sqrt',verb:'ひらいた'},
   phi_mugen:{name:'無限有限（ホーキング放射）',mp:28,target:'allies',kind:'heal',power:2.0,revive:true,verb:'放った'},
@@ -1382,23 +1383,24 @@ function cstat(id,m){
   let atk=(d.atk*lm*dm+w.atk)*bl,mag=(d.mag*lm*dm+w.mag)*bl,def=d.def*lm*dm*bl,spd=d.spd*(1+(c.lv-1)*.012)*dm;
   const xm=isXR(id)?XR_MUL:1;if(xm>1){atk*=xm;mag*=xm;def*=xm;spd*=xm;}
   if(spearPair(id)){atk*=PAIR_MUL;mag*=PAIR_MUL;def*=PAIR_MUL;spd*=PAIR_MUL;}
-  const gm=(hasGaius(id)?GAIUS_MUL:1)*(id==='itsuku'&&hasSkW(id,'w_brokenpc')?3:1);if(gm>1){atk*=gm;mag*=gm;def*=gm;spd*=gm;}
+  const gm=(hasGaius(id)?GAIUS_MUL:1)*(id==='itsuku'&&hasSkW(id,'w_brokenpc')?3:1)*(id==='legend_itsuku'?10:1);if(gm>1){atk*=gm;mag*=gm;def*=gm;spd*=gm;}
   if(m){if(m.ab>0)atk*=1+m.av;if(m.db>0)def*=1+m.dv;if(m.mgMul)mag*=m.mgMul;if(m.atMul)atk*=m.atMul;if(m.mgAdd)mag+=m.mgAdd;if(m.atAdd)atk+=m.atAdd;if(m.sing){atk*=m.sing;mag*=m.sing;def*=m.sing;spd*=m.sing;}}
   const ml=G.meal&&G.meal.left>0?G.meal:null,ma=ml?ml.all:0;if(ml){atk*=1+ml.atk+ma;mag*=1+ma;def*=1+ma;}
   const shk=shocked()?(G.shockHard?1/100:1/3):1;atk*=shk;if(shocked()&&G.shockHard){mag*=shk;def*=shk;}
   const aj=(G.kaiho?[1,1.1,1.3][G.kaiho.rank]:1)*(G.ukaiho?[1,1.1,1.3][G.ukaiho.rank]:1)*(G.party.includes(id)?partyBonus():1)*(typeof honoBuf==='function'&&G.hono?honoBuf():1);atk*=aj;mag*=aj;def*=aj;
   const am=typeof armMul==='function'?armMul(id):{hp:1,mp:1,atk:1,mag:1,def:1,spd:1};atk*=am.atk;mag*=am.mag;def*=am.def;spd*=am.spd;
   const pm=spearPair(id)?PAIR_MUL:1,ngm=typeof BT!=='undefined'&&BT&&BT.ng&&G.party.includes(id)?1.5:1;
-  return{hp:Math.max(1,Math.round(d.hp*lm*dm*bl*(1+ma)*shk*aj*xm*pm*ngm*gm*am.hp)),mp:Math.round(d.mp*(1+(c.lv-1)*.015)*dm*xm*pm*ngm*gm*am.mp),atk:Math.round(atk),mag:Math.round(mag),def:Math.round(def),spd:Math.max(1,Math.round(spd))};
+  const lmx=m&&m.lim>0?100:1;
+  return{hp:Math.max(1,Math.round(d.hp*lm*dm*bl*(1+ma)*shk*aj*xm*pm*ngm*gm*am.hp*lmx)),mp:Math.round(d.mp*(1+(c.lv-1)*.015)*dm*xm*pm*ngm*gm*am.mp*lmx),atk:Math.round(atk),mag:Math.round(mag),def:Math.round(def),spd:Math.max(1,Math.round(spd))};
 }
 function fixHp(id){const s=cstat(id),c=G.chars[id];c.hp=clamp(c.hp,0,s.hp);c.mp=clamp(c.mp,0,s.mp);}
 function fullHeal(){for(const id of ownedChars()){const s=cstat(id);G.chars[id].hp=s.hp;G.chars[id].mp=s.mp;}}
 function addChar(id){const c=G.chars[id];if(c){const was=xrReady(id);c.dup=Math.min(999,c.dup+1);if(!was&&xrReady(id)){applyXR();xrNews.push(id);}return false;}G.chars[id]={lv:1,exp:0,dup:0,wpn:null,hp:1,mp:0};const s=cstat(id);G.chars[id].hp=s.hp;G.chars[id].mp=s.mp;return true;}
 /* XR：神と仏陀は 基礎Lv100で 全てを超越せし 存在に なる */
 const XRSK={aiki:'toku',yushi:'psyche',oyaji:'imashika',koume:'bottle',menchi:'henkao',takeshi:'shitsumon',tatekun:'absolute',mado:'tomouta',misuzu:'tairyo',manabu:'jiriki',mamoru:'ohirune',gitazamurai:'gzlive',violinokami:'okamicon',takao:'ranryo',tomoya:'kakuhyper',jouchan:'predplant',tagaba:'teiaiou',momo:'moekyun',izanagi:'kuniumi',izanami:'yomotsu',amaterasu:'ujigami',susanoo:'unabarising',tsukuyomi:'nightparry',okuninushi:'kunizukuri',buddha:'yuiga',umagami:'nantoka'};
-const XR_MPR=.6,skCost=(id,k)=>id==='legend_itsuku'&&SK[k]?100:SK[k]&&SK[k].k==='xr'?(XRSK[id]===k&&!isXR(id)?Math.min(cstat(id).mp,Math.ceil(cstat(id).mp*XR_MPR*1.5)):Math.ceil(cstat(id).mp*XR_MPR)):SK[k].mp;
+const XR_MPR=.6,skCost=(id,k)=>k==='limitover'?1:id==='legend_itsuku'&&SK[k]?100:SK[k]&&SK[k].k==='xr'?(XRSK[id]===k&&!isXR(id)?Math.min(cstat(id).mp,Math.ceil(cstat(id).mp*XR_MPR*1.5)):Math.ceil(cstat(id).mp*XR_MPR)):SK[k].mp;
 var ITSUKU_SK=null;const itsukuSk=()=>{if(ITSUKU_SK)return ITSUKU_SK;const S=new Set();for(const d of Object.values(CH)){if(d.id==='itsuku'||d.id==='legend_itsuku')continue;(d.sk||[]).forEach(k=>S.add(k));}Object.values(XRSK).forEach(k=>S.add(k));['shoranjo','chogeishi'].forEach(k=>S.add(k));return ITSUKU_SK=[...S].filter(k=>SK[k]);};
-const skillsOf=id=>{if(id==='itsuku'||id==='legend_itsuku'){const b=itsukuSk().slice();if(typeof wSkills==='function')wSkills(id).forEach(k=>{if(!b.includes(k))b.push(k);});return b;}const d=CH[id];let b=(id==='takao'&&isXR(id)?['shoranjo','chogeishi']:(d.sk||[])).filter(k=>SK[k]);if(XRSK[id]&&SK[XRSK[id]]&&(isXR(id)||(G&&G.chars&&G.chars[id])))b=b.concat([XRSK[id]]);if(typeof spearPair==='function'&&spearPair(id)&&!(typeof BT!=='undefined'&&BT&&BT.ngUsed))b=b.concat(['addimpact']);if(typeof ngReady==='function'&&ngReady(id))b=b.concat(['neongenesis']);if(typeof hasUmegae==='function'&&hasUmegae(id))b=b.concat(['sakatari']);if(typeof wSkills==='function')b=b.concat(wSkills(id).filter(k=>!b.includes(k)));if(id==='tagaba'&&SK.goddice){const inB=typeof BT!=='undefined'&&BT&&BT.pt;if(!inB||(!BT.gdUsed&&gdPinch()))b=b.concat(['goddice']);}return b;};
+const skillsOf=id=>{if(id==='itsuku'||id==='legend_itsuku'){const b=itsukuSk().slice();if(id==='legend_itsuku')b.unshift('limitover');if(typeof wSkills==='function')wSkills(id).forEach(k=>{if(!b.includes(k))b.push(k);});return b;}const d=CH[id];let b=(id==='takao'&&isXR(id)?['shoranjo','chogeishi']:(d.sk||[])).filter(k=>SK[k]);if(XRSK[id]&&SK[XRSK[id]]&&(isXR(id)||(G&&G.chars&&G.chars[id])))b=b.concat([XRSK[id]]);if(typeof spearPair==='function'&&spearPair(id)&&!(typeof BT!=='undefined'&&BT&&BT.ngUsed))b=b.concat(['addimpact']);if(typeof ngReady==='function'&&ngReady(id))b=b.concat(['neongenesis']);if(typeof hasUmegae==='function'&&hasUmegae(id))b=b.concat(['sakatari']);if(typeof wSkills==='function')b=b.concat(wSkills(id).filter(k=>!b.includes(k)));if(id==='tagaba'&&SK.goddice){const inB=typeof BT!=='undefined'&&BT&&BT.pt;if(!inB||(!BT.gdUsed&&gdPinch()))b=b.concat(['goddice']);}return b;};
 /* 味方が 負けそうか：半数以上が 戦闘不能、 または HP合計が 30%以下 */
 function gdPinch(){if(typeof BT==='undefined'||!BT||!BT.pt)return false;const n=BT.pt.length,dead=BT.pt.filter(t=>!isAlive(t)).length;let hp=0,mx=0;BT.pt.forEach(t=>{hp+=Math.max(0,G.chars[t.id].hp);mx+=cstat(t.id,t).hp;});return (n>1&&dead>=Math.ceil(n/2))||hp/Math.max(1,mx)<=.3;}
 let xrNews=[];const XR_MUL=2.4,XR_LV=100,XR_LVS={takao:40},xrCand=id=>!!CH[id]&&(id==='buddha'||id==='takao'||isGod(id));
@@ -3039,6 +3041,8 @@ function pAct(i){
       case 'sqrt':P_(()=>{if(!ok.v)return null;const L=BT.en.filter(e=>e.alive&&e.hp>0);if(!L.length)return null;sfx('magic');BT.shake=10;
         const out=L.map(e=>{const b=e.hp;e.hp=e.dboss||e.boss?Math.max(1,Math.floor(b*.75)):Math.max(1,Math.floor(Math.sqrt(b)));return `${e.name}の HP ${fmt(b)} → ${fmt(e.hp)}`;});
         return '√ が 敵の 存在を 開平した！\n'+out.slice(0,3).join('\n');});break;
+      case 'limit':P_(()=>{if(!ok.v)return null;BT.shake=16;sfx('g5');let rv=0;BT.pt.forEach(t=>{const cc=G.chars[t.id];if(!cc)return;if(cc.hp<=0)rv++;t.lim=5;const s2=cstat(t.id,t);cc.hp=s2.hp;cc.mp=s2.mp;t.dead=false;});
+        return `！！ リミットオーバー ！！\n${rv?`倒れた 仲間 ${rv}人が よみがえり `:''}全員が 全回復！\nHPと MPの 上限が 100倍に なった！（5ターン）`;});break;
       case 'sing':P_(()=>{if(!ok.v)return null;if(m.sing)return '特異点は すでに 越えている…';if(BT.pt.some(t=>t.singT>0))return 'すでに 自己改良が 進んでいる…\n（そのときは 突然 やってくる）';m.singT=1+Math.floor(rnd()*5);sfx('magic');return `${CH[m.id].short}の 演算が 自己改良を はじめた…\nいつか 特異点に 到達する！`;});break;
       case 'krmz1':P_(()=>{if(!ok.v)return null;const mg=st().mag,use=mg*.3;m.mgMul=(m.mgMul||1)*.7;m.atAdd=(m.atAdd||0)+use*.5;return `魔力を ${fmt(Math.round(use))} 燃やした！\n${CH[m.id].short}の 攻撃力が ${fmt(Math.round(use*.5))} あがった！`;});break;
       case 'krmz2':P_(()=>{if(!ok.v)return null;const mg=st().mag,al=BT.pt.filter(t=>t!==m&&isAlive(t));G.chars[m.id].hp=0;al.forEach(t=>{t.mgAdd=(t.mgAdd||0)+mg*.5/Math.max(1,al.length);});return `「…帰国の 準備が できたでやんす」\n${CH[m.id].short}は 力を 使い果たして 倒れた…\n味方の 魔力が ${fmt(Math.round(mg*.5/Math.max(1,al.length)))}ずつ あがった！`;});break;
@@ -3245,6 +3249,7 @@ function skDesc(k,id){const s=SK[k];if(!s)return '';const tg={enemy:'敵1体',en
   switch(s.k){
     case 'tthate':return '3ターンの 間 敵の 攻撃を\nすべて 自分に 引きつけ\n自分の 守備力を 60% あげる';
     case 'sqrt':return '敵全体の HPを 平方根に する\n（ボスは 残りHPの 1/4を 削る）';
+    case 'limit':return '倒れた 味方を 復活させ 全員を 全回復。\n5ターンの 間 みかた全員の\nHPと MPの 上限が 100倍に なる';
     case 'sing':return '発動すると ランダムな ターン後に\n特異点に 到達し みかた全員の 全ステータスが\nバトル終了まで 5倍に 急上昇する';
     case 'krmz1':return '魔力の 3割を 燃やし\nその 半分を 自分の 攻撃力に 上乗せする\n（戦闘中 ずっと／重ねがけ できる）';
     case 'krmz2':return '自分の HPが 0に なる かわりに\n自分の 魔力の 半分を\n味方全員に 分けて 底上げする';
@@ -3304,7 +3309,7 @@ function battleUpd(){
     if(BT.en.every(e=>!e.alive)){winBattle();return;}
     if(BT.pt.every(m=>!isAlive(m))){loseBattle();return;}
     if(BT.q.length){const a=BT.q.shift();if(a.flee)fleeAct();else if(a.p!=null){if(a.extra)pExtra(a.p);else pAct(a.p);}else eAct(a.e);}
-    else{BT.pt.forEach(m=>{if(m.singT>0&&--m.singT<=0&&!m.sing){BT.pt.forEach(t=>t.sing=5);BT.singNow=(BT.singNow||[]).concat(m);}if(m.ab>0)m.ab--;if(m.db>0)m.db--;if(m.extra>0)m.extra--;if(m.shT>0&&--m.shT<=0)m.shield=0;
+    else{BT.pt.forEach(m=>{if(m.lim>0&&--m.lim<=0){const cc=G.chars[m.id];if(cc){const s2=cstat(m.id,m);cc.hp=Math.min(cc.hp,s2.hp);cc.mp=Math.min(cc.mp,s2.mp);}toast(`${CH[m.id].short}の リミットオーバーが 切れた`);}if(m.singT>0&&--m.singT<=0&&!m.sing){BT.pt.forEach(t=>t.sing=5);BT.singNow=(BT.singNow||[]).concat(m);}if(m.ab>0)m.ab--;if(m.db>0)m.db--;if(m.extra>0)m.extra--;if(m.shT>0&&--m.shT<=0)m.shield=0;
         if(m.regen>0){m.regen--;if(isAlive(m))healM(m,Math.round(cstat(m.id,m).hp*.35*(m.regenM||1)));}});
       BT.en.forEach(e=>{if(e.stun>0)e.stun--;if(e.deb>0&&--e.deb<=0&&e._deb){Object.assign(e,e._deb);e._deb=null;}});
       if(BT.taunt&&--BT.taunt.t<=0)BT.taunt=null;toCmd();}
@@ -3334,10 +3339,25 @@ const battleScr={full:true,upd:battleUpd,drw(a){
       txt(`やくそう ×${G.items.herb}`,134,218,'#bcbcbc','left',112);}}
   }else{win(0,150,256,86);BT.log.forEach((l,k)=>txt(l,12,160+k*17,'#fcfcfc','left',232));}
   if(G.auto&&BT.ph!=='end')txtS('オート中（Bで解除）',246,134,'#f8b800','right');
-  if(BT.singFx){const F=BT.singFx;if(F.k==='horizon')drawHorizonFx(F.t);else if(F.k==='mugen')drawMugenFx(F.t);else if(F.k==='fission')drawFissionFx(F.t);else if(F.k==='conden')drawCondenFx(F.t);else if(F.k==='sqrt')drawSqrtFx(F.t,F.vals||[]);else drawSingFx(F.t,F.id);}
+  if(BT.singFx){const F=BT.singFx;if(F.k==='limit')drawLimitFx(F.t);else if(F.k==='horizon')drawHorizonFx(F.t);else if(F.k==='mugen')drawMugenFx(F.t);else if(F.k==='fission')drawFissionFx(F.t);else if(F.k==='conden')drawCondenFx(F.t);else if(F.k==='sqrt')drawSqrtFx(F.t,F.vals||[]);else drawSingFx(F.t,F.id);}
 }};
 /* φさん 専用演出：事象の地平線・無限有限 */
-const PHI_FX={phi_spiral:'horizon',phi_mugen:'mugen',rt_fission:'fission',rt_conden:'conden',rt_sqrt:'sqrt'};
+function drawLimitFx(t){const c=ctx,E=x=>Math.min(1,Math.max(0,x)),cx=128,cy=92;
+  c.globalAlpha=E(t/12)*.92;R(0,0,256,240,'#08000c');c.globalAlpha=1;
+  for(let k=0;k<32;k++){const a=k/32*Math.PI*2+t*.012,r0=(t*3+k*29)%150;R(Math.round(cx+Math.cos(a)*r0),Math.round(cy+Math.sin(a)*r0*.75),2,2,k%3===0?'#fc74b4':k%3===1?'#f8d878':'#68ccfc');}
+  const g=E((t-8)/52),over=t>=64,gx=48,gy=136,gw=160;
+  if(t>4){drawChar('legend_itsuku',112,154,(t>>3)&1,2);}
+  R(gx-2,gy-2,gw+4,12,over?`hsl(${(t*14)%360},100%,70%)`:'#fcfcfc');R(gx,gy,gw,8,'#000');R(gx,gy,Math.round(gw*g),8,over?`hsl(${(t*14+90)%360},100%,60%)`:'#f8b800');
+  txtS(over?'LIMIT  OVER':`LIMIT ${Math.round(g*100)}%`,cx,gy-12,over?'#fc74b4':'#fcfcfc','center');
+  if(over){const k=E((t-64)/18);c.strokeStyle='#fcfcfc';c.lineWidth=1;
+    for(let i=0;i<10;i++){const a=i/10*Math.PI*2;let x=gx+gw,y=gy+4;c.beginPath();c.moveTo(x,y);for(let q=0;q<5;q++){const j=((i*7+q*3)%5-2)*.35;x+=Math.cos(a+j)*16*k;y+=Math.sin(a+j)*16*k;c.lineTo(x,y);}c.stroke();}
+    for(let i=0;i<14;i++){const a=i*2.4,d=(t-64)*2.2*(0.6+(i%4)*.2);R(Math.round(gx+gw+Math.cos(a)*d),Math.round(gy+4+Math.sin(a)*d),3,3,i%2?'#f8b800':'#fcfcfc');}
+    const n=Math.min(100,Math.floor(1+Math.pow((t-64)/40,2)*100)),sh=t<112?((t*7)%5)-2:0;
+    big(`HP・MP ×${n}`,cx+sh,44,n>=100?'#f8d878':'#fcfcfc','center',n>=100?22:18);
+    if(t>96)txtS('倒れた 仲間も よみがえる！',cx,74,'#7ee07e','center');}
+  if(t>=112&&t<132){c.globalAlpha=1-(t-112)/20;R(0,0,256,240,'#fcfcfc');c.globalAlpha=1;}
+  if(t<20)txtS('伝説の 開発者が 上限を 書き換える…',cx,20,'#bcbcbc','center');}
+const PHI_FX={limitover:'limit',phi_spiral:'horizon',phi_mugen:'mugen',rt_fission:'fission',rt_conden:'conden',rt_sqrt:'sqrt'};
 function drawHorizonFx(t){const c=ctx,cx=128,cy=80,E=x=>Math.min(1,Math.max(0,x));
   c.globalAlpha=E(t/15)*.9;R(0,0,256,240,'#000');c.globalAlpha=1;
   // 光が 曲げられて 吸いこまれる
