@@ -1387,8 +1387,9 @@ function cstat(id,m){
   const ml=G.meal&&G.meal.left>0?G.meal:null,ma=ml?ml.all:0;if(ml){atk*=1+ml.atk+ma;mag*=1+ma;def*=1+ma;}
   const shk=shocked()?(G.shockHard?1/100:1/3):1;atk*=shk;if(shocked()&&G.shockHard){mag*=shk;def*=shk;}
   const aj=(G.kaiho?[1,1.1,1.3][G.kaiho.rank]:1)*(G.ukaiho?[1,1.1,1.3][G.ukaiho.rank]:1)*(G.party.includes(id)?partyBonus():1)*(typeof honoBuf==='function'&&G.hono?honoBuf():1);atk*=aj;mag*=aj;def*=aj;
+  const am=typeof armMul==='function'?armMul(id):{hp:1,mp:1,atk:1,mag:1,def:1,spd:1};atk*=am.atk;mag*=am.mag;def*=am.def;spd*=am.spd;
   const pm=spearPair(id)?PAIR_MUL:1,ngm=typeof BT!=='undefined'&&BT&&BT.ng&&G.party.includes(id)?1.5:1;
-  return{hp:Math.max(1,Math.round(d.hp*lm*dm*bl*(1+ma)*shk*aj*xm*pm*ngm*gm)),mp:Math.round(d.mp*(1+(c.lv-1)*.015)*dm*xm*pm*ngm*gm),atk:Math.round(atk),mag:Math.round(mag),def:Math.round(def),spd:Math.max(1,Math.round(spd))};
+  return{hp:Math.max(1,Math.round(d.hp*lm*dm*bl*(1+ma)*shk*aj*xm*pm*ngm*gm*am.hp)),mp:Math.round(d.mp*(1+(c.lv-1)*.015)*dm*xm*pm*ngm*gm*am.mp),atk:Math.round(atk),mag:Math.round(mag),def:Math.round(def),spd:Math.max(1,Math.round(spd))};
 }
 function fixHp(id){const s=cstat(id),c=G.chars[id];c.hp=clamp(c.hp,0,s.hp);c.mp=clamp(c.mp,0,s.mp);}
 function fullHeal(){for(const id of ownedChars()){const s=cstat(id);G.chars[id].hp=s.hp;G.chars[id].mp=s.mp;}}
@@ -1526,7 +1527,7 @@ function fixSave(){
   const d=Object.assign({coins:0,items:{herb:0,b:[0,0,0,0,0],o:[0,0,0,0,0],tk:0},chars:{},weapons:{},party:[],pos:{x:VIL[0].x,y:VIL[0].y+1},home:0,visited:{},bless:null,boss:0,auto:false,fast:false,steps:0,tut:0},newExtras());
   for(const k in d)if(G[k]==null)G[k]=d[k];
   if(!G.plv)G.plv=1;if(G.pexp==null)G.pexp=0;
-  if(G.items.tk==null)G.items.tk=0;if(G.items.srtk==null)G.items.srtk=0;if(G.items.urtk==null)G.items.urtk=0;if(!G.items.tok)G.items.tok=[0,0,0];while(G.items.b.length<5)G.items.b.push(0);while(G.items.o.length<5)G.items.o.push(0);applyRevived();applyGimOcc();VIL.forEach((v,i)=>{if(v.dict&&!v.dict.gim)setT(v.x,v.y,occupied(i)?T.DICT:T.CITY);});if(!G.mine&&garubaFree())G.mine=newMine();for(const k in d.bank)if(G.bank[k]==null)G.bank[k]=d.bank[k];
+  if(G.items.tk==null)G.items.tk=0;if(G.items.armtk==null)G.items.armtk=0;if(!G.armor)G.armor={};if(G.items.srtk==null)G.items.srtk=0;if(G.items.urtk==null)G.items.urtk=0;if(!G.items.tok)G.items.tok=[0,0,0];while(G.items.b.length<5)G.items.b.push(0);while(G.items.o.length<5)G.items.o.push(0);applyRevived();applyGimOcc();VIL.forEach((v,i)=>{if(v.dict&&!v.dict.gim)setT(v.x,v.y,occupied(i)?T.DICT:T.CITY);});if(!G.mine&&garubaFree())G.mine=newMine();for(const k in d.bank)if(G.bank[k]==null)G.bank[k]=d.bank[k];
   if(G.ukaiho&&G.ukaiho.rank>=2)G.cap3=1;wcopyReg();applyXR();wrapCoins();
   G.party=G.party.filter(id=>CH[id]&&G.chars[id]);
   if(typeof spearClash==='function'&&spearClash(G.party))G.party.forEach(id=>{const c=G.chars[id];if(baseW(c.wpn)==='w_gaius')c.wpn=null;if(baseW(c.wpn2)==='w_gaius')c.wpn2=null;});
@@ -2416,9 +2417,9 @@ function charListScr(){
   push({full:true,canBack:true,upd(){const r=menuUpd(m);if(r==='cancel'){pop();return;}if(r!=null)charDetail(ids()[r],refresh);},drw(a){R(0,0,W,H,'#000');menuDraw(m,a);}});
 }
 function charDetail(id,after){
-  const m=mkMenu(['経験値書を使う','武器をそうびする','スキルを見る','もどる'],{x:4,y:172,w:124});
-  push({full:true,canBack:true,upd(){const r=menuUpd(m);if(r==='cancel'||r===3){pop();after&&after();return;}
-      if(r===0)bookMenu(id,'char');if(r===1)equipMenu(id);if(r===2)skillView(id);},
+  const m=mkMenu(['経験値書を使う','武器をそうびする','鎧をそうびする','スキルを見る','もどる'],{x:4,y:172,w:124,rh:12});
+  push({full:true,canBack:true,upd(){const r=menuUpd(m);if(r==='cancel'||r===4){pop();after&&after();return;}
+      if(r===0)bookMenu(id,'char');if(r===1)equipMenu(id);if(r===2)armEquipMenu(id);if(r===3)skillView(id);},
     drw(a){
       R(0,0,W,H,'#000');win(0,4,256,166);const d=CH[id],c=G.chars[id],s=cstat(id);
       R(10,14,52,56,isXR(id)?`hsl(${(frame*3)%360},60%,30%)`:'#24188c');drawChar(id,12,20,(frame>>4)&1,3);
@@ -2432,7 +2433,8 @@ function charDetail(id,after){
       txt('武器：'+(wNames(id)||'なし')+(spearPair(id)?'（双槍 全ステ+175%）':isLegend(id)?'（3つまで・共有可）':twoSlot(id)?'（2つまで）':''),12,114,spearPair(id)?rcol(6):'#fcfcfc','left',236);
       txt('装備：'+(d.wt==='any'?'すべて':d.wt.join('・'))+'（神器はだれでも'+(isGod(id)?'・神宝も':'')+(id==='buddha'?'・仏具も':id==='yarimasu'?'・飲料も':id==='beatkun'?'・マイクも':id==='snipekun'?'・狙撃銃も':'')+'）',12,126,'#bcbcbc','left',236);
       txt(id==='itsuku'||id==='legend_itsuku'?`スキル：${id==='itsuku'?'管理者権限':'伝説の権限（どの技も MP100）'}（全キャラの 固有スキル ${skillsOf(id).length}種）`:'スキル：'+skillsOf(id).map(k=>SK[k].name).join('・'),12,140,id==='itsuku'?rcol(7):isXR(id)?'#f8d878':'#fcfcfc','left',236);
-      if(d.src!=='基本')txt('追加データ：'+d.src,12,153,'#7c7c7c','left',236);
+      {const an=armNames(id);txt('鎧：'+(an||'なし'),12,153,an?'#f8d878':'#7c7c7c','left',d.src!=='基本'?140:236);if(an){const am=armMul(id),bs=ARM_ST.filter(([k])=>am[k]>1).map(([k,n])=>n+'+'+Math.round((am[k]-1)*100)+'%');txt('鎧の 効果',132,176,'#bcbcbc');for(let q=0;q<bs.length;q+=2)txt(bs.slice(q,q+2).join(' '),132,188+q/2*11,'#f8d878','left',122);}}
+      if(d.src!=='基本')txt('追加：'+d.src,244,153,'#7c7c7c','right',96);
       menuDraw(m,a);
     }});
 }
@@ -2479,6 +2481,73 @@ function equipMenu(id,slot){
       if(r>0){const w=list()[r-1];if(w){const o=wOwner(w),ef=wEffect(w);txt(`${WPD[w].type}　Lv${G.weapons[w].lv}　基礎Lv${G.weapons[w].dup+1}`,14,189,'#fcfcfc','left',228);txt(o?`${CH[o].short}が そうび中（＊）`:'だれも そうびしていない',14,202,'#bcbcbc','left',228);txt('効果：'+(ef.find(l=>!/^(XR武器|聖槍：|\t)/.test(l))||ef[0]).replace('\t','')+(ef.length>1?' …（くわしくは 武器の鍛錬で）':''),14,215,'#f8d878','left',228);}}
       else txt('武器を はずします',14,198,'#bcbcbc');}});
 }
+/* ===================== 鎧：武器とは 別に 1つ そうびできる。 各ステータスが ％で 上がる ===================== */
+const ARM_L=[
+  ['a_nuno','布の服',0,'robe',{hp:5,def:5},['#c8b890','#a89870','#7c6c4c'],'旅人が よく着る 丈夫な 麻の 服。'],
+  ['a_kawa','革のよろい',0,'plate',{def:8,hp:3},['#a86c2c','#7c4c10','#5c3410'],'なめした 牛革を 重ねた よろい。'],
+  ['a_tabi','旅人のマント',0,'cape',{spd:8,hp:3},['#5c7c3c','#3c5c1c','#f8d878'],'風を はらんで 足どりが 軽くなる。'],
+  ['a_kusari','鎖かたびら',1,'plate',{def:15,hp:5},['#9c9cac','#6c6c7c','#4c4c5c'],'細かい 鉄の 輪を 編んだ 鎧。'],
+  ['a_hakue','白衣',1,'robe',{mp:15,mag:8},['#fcfcfc','#d8d8e0','#d82800'],'神職の 白い 装束。 心が 澄みわたる。'],
+  ['a_ashigaru','足軽の胴',1,'plate',{atk:10,def:8},['#3c3c3c','#7c4c10','#d82800'],'名もなき 兵の 胴丸。 数で 押す。'],
+  ['a_joue','浄衣',2,'robe',{mag:18,mp:18,def:4},['#f8f8f0','#c8c8b8','#3cbcfc'],'祭儀で まとう 清浄な 衣。'],
+  ['a_tetsu','鉄の大鎧',2,'o',{def:25,hp:15},['#5c5c6c','#3c3c4c','#bcbcbc'],'重いが どんな 一撃にも 耐える。'],
+  ['a_hayate','疾風の羽織',2,'cape',{spd:25,atk:8},['#3cbcfc','#2c7cb8','#fcfcfc'],'袖が 風を 切り 一歩 先に 動ける。'],
+  ['a_kariginu','狩衣',3,'robe',{mag:30,mp:25,def:10},['#f8d878','#c89c38','#24188c'],'平安の 貴族も 着た 優雅な 衣。'],
+  ['a_akaito','赤糸威大鎧',3,'o',{atk:30,def:30,hp:10},['#d82800','#a81000','#f8b800'],'赤い 糸で 札を 綴った 武将の 鎧。'],
+  ['a_ginro','銀狼の毛皮',3,'cape',{atk:22,spd:25,hp:12},['#d8d8e8','#9c9cb0','#5c5c7c'],'雪原の 銀狼の 毛皮。 牙の 鋭さが 宿る。'],
+  ['a_tengu','天狗の蓑',4,'feather',{spd:45,mag:25,def:15,mp:15},['#3c6c3c','#1c4c1c','#d82800'],'鞍馬の 天狗の 隠れ蓑。 身が 風に なる。'],
+  ['a_kishin','鬼神の甲冑',4,'o',{atk:55,def:40,hp:20},['#4c1c1c','#2c0c0c','#f8b800'],'鬼の 角を 打ちこんだ 漆黒の 甲冑。'],
+  ['a_ryurin','竜鱗の鎧',4,'plate',{hp:50,def:55,mag:15},['#1c8c6c','#0c5c4c','#7ee0c0'],'竜の 逆鱗を 綴った 鎧。 炎も 通さない。'],
+  ['a_yata','八咫の神衣',5,'robe',{hp:40,mp:40,atk:40,mag:60,def:40,spd:40},['#fcfcfc','#f8b800','#d82800'],'八咫烏が 織った 神の 衣。 導きの 光。'],
+  ['a_kongo','金剛の鎧',5,'o',{def:100,hp:80,atk:30},['#f8d878','#c89c38','#fcfcfc'],'金剛石より 固い。 何者も 砕けぬ。'],
+  ['a_hagoromo','天羽衣',6,'feather',{hp:100,mp:100,atk:100,mag:120,def:100,spd:150},['#fce0f8','#f878f8','#68ccfc'],'天女の 羽衣。 まとえば 天をも 舞う。'],
+  ['a_shuraou','修羅王の鎧',6,'o',{hp:120,atk:200,def:120,spd:60,mag:40,mp:40},['#7c0818','#3c0008','#f8b800'],'修羅の 底に 眠る 王の 鎧。 血が 滾る。'],
+  ['a_jinmu','神武の大鎧',6,'o',{hp:150,mp:120,atk:150,mag:150,def:150,spd:100},['#fcfcfc','#f8d878','#d82800'],'国を ひらいた 神の 大鎧。 すべてを 超える。']];
+const ARMD={};ARM_L.forEach(([id,n,r,k,s,c,d])=>{ARMD[id]={id,n,r,k,s,c,d};});
+const ARM_RATE=[40,28,16,9,5,1.7,.3];
+const ARM_ST=[['hp','HP'],['mp','MP'],['atk','攻撃'],['mag','魔力'],['def','守備'],['spd','素早さ']];
+const armS=()=>{if(!G.armor)G.armor={};if(G.items.armtk==null)G.items.armtk=0;return G.armor;};
+const armSlots=id=>isLegend(id)?['arm','arm2','arm3']:['arm'];
+function armMul(id){const c=G.chars[id],o={hp:1,mp:1,atk:1,mag:1,def:1,spd:1};if(!c)return o;armSlots(id).forEach(k=>{const a=ARMD[c[k]];if(a)for(const s in a.s)o[s]+=a.s[s]/100;});return o;}
+const armTxt=a=>ARM_ST.filter(([k])=>a.s[k]).map(([k,n])=>`${n}+${a.s[k]}%`).join(' ');
+const armWear=aid=>ownedChars().filter(id=>!isLegend(id)&&G.chars[id].arm===aid);
+const armNames=id=>armSlots(id).map(k=>G.chars[id][k]).filter(a=>ARMD[a]).map(a=>ARMD[a].n).join('・');
+function drawArmor(id,x,y,sc=1){const a=ARMD[id];if(!a)return;const [m,t,ac]=a.c,P=(px,py,w,h,col)=>R(x+px*sc,y+py*sc,w*sc,h*sc,col);
+  if(a.r>=5){const g=a.r>=6?`hsla(${(frame*4)%360},90%,70%,.35)`:'rgba(248,216,120,.3)';P(0,0,16,16,g);}
+  if(a.k==='robe'){P(4,2,8,13,m);P(2,3,3,8,m);P(11,3,3,8,m);P(1,9,3,3,t);P(12,9,3,3,t);P(7,2,2,13,t);P(4,14,8,1,t);P(6,2,1,4,ac);P(9,2,1,4,ac);}
+  else if(a.k==='cape'){P(3,2,10,13,m);P(2,4,1,10,m);P(13,4,1,10,m);P(4,14,8,1,t);P(5,1,6,3,t);P(7,3,2,2,ac);}
+  else if(a.k==='feather'){for(let i=0;i<6;i++){P(1+i,3+i,2,11-i,i%2?t:m);P(13-i,3+i,2,11-i,i%2?t:m);}P(6,2,4,12,m);P(6,2,4,2,t);P(7,6,2,2,ac);}
+  else{P(4,3,8,10,m);P(1,3,4,4,t);P(11,3,4,4,t);P(4,3,8,2,t);P(5,6,6,1,ac);P(5,8,6,1,ac);P(5,10,6,1,ac);P(3,12,10,3,m);P(3,12,10,1,t);P(6,1,4,2,t);
+    if(a.k==='o'){P(0,7,3,6,m);P(13,7,3,6,m);P(0,9,3,1,ac);P(13,9,3,1,ac);P(0,11,3,1,ac);P(13,11,3,1,ac);}}
+  if(a.r>=6&&(frame>>3)%4===0){P(2,1,1,1,'#fcfcfc');P(13,14,1,1,'#fcfcfc');}}
+function armPull(n){const A=armS(),res={};let best=0;const tot=ARM_RATE.reduce((s,v)=>s+v,0);
+  for(let i=0;i<n;i++){let r=rnd()*tot,k=0;while(k<6&&r>=ARM_RATE[k]){r-=ARM_RATE[k];k++;}const pool=ARM_L.filter(a=>a[2]===k),id=pool[Math.floor(rnd()*pool.length)][0];res[id]=(res[id]||0)+1;best=Math.max(best,k);}
+  const nw=Object.keys(res).filter(id=>!A[id]);for(const id in res)A[id]=(A[id]||0)+res[id];save();return{res,best,nw};}
+function armGacha(n,back){const {res,best,nw}=armPull(n),ids=Object.keys(res).sort((a,b)=>ARMD[b].r-ARMD[a].r);let t=0;sfx(best>=5?'g5':best>=3?'g3':'g0');
+  const m=mkMenu(ids.map(id=>({tag:RAR[ARMD[id].r].n,tcol:RAR[ARMD[id].r].c,t:ARMD[id].n+(nw.includes(id)?' NEW':''),r:'×'+fmt(res[id])})),{x:4,y:52,w:248,rows:8,title:''});
+  push({full:true,canBack:true,upd(){t++;const r=menuUpd(m);if(r==='cancel'&&t>10){pop();back&&back();}},
+    drw(a){const bg=best>=6?`hsl(${(t*4)%360},50%,18%)`:best>=5?'#3c2c08':best>=4?'#3c1408':'#08082c';R(0,0,W,H,bg);
+      big('鎧ガチャ',128,6,best>=5?'#f8d878':'#fcfcfc','center',12);txt(`${fmt(n)}回 引いた！　最高 ${RAR[best].n}`,128,26,RAR[best].c,'center');
+      txt(`種類 ${ids.length}　新しい鎧 ${nw.length}`,128,38,'#bcbcbc','center');menuDraw(m,a);
+      const id=ids[m.sel];if(id){const d=ARMD[id];win(0,170,256,66);R(8,178,36,36,'#24188c');drawArmor(id,10,180,2);txt(d.n,50,178,RAR[d.r].c,'left',200);txt(armTxt(d),50,192,'#f8d878','left',200);txt(d.d,50,206,'#bcbcbc','left',200);txt('Bで もどる',248,222,'#7c7c7c','right');}}});}
+function armEquipMenu(id,slot){const A=armS(),c=G.chars[id];
+  if(isLegend(id)&&slot==null){const nm=k=>ARMD[c[k]]?ARMD[c[k]].n:'なし';choice(`${CH[id].short}は 伝説の 力で 鎧も\n3つまで まとえる（共有可）\n1つめ：${nm('arm')}\n2つめ：${nm('arm2')}\n3つめ：${nm('arm3')}`,['1つめを かえる','2つめを かえる','3つめを かえる'],k=>{if(k>=0)armEquipMenu(id,['arm','arm2','arm3'][k]);},150);return;}
+  slot=slot||'arm';
+  const list=()=>ARM_L.map(a=>a[0]).filter(a=>A[a]>0&&!(isLegend(id)&&['arm','arm2','arm3'].some(k=>k!==slot&&c[k]===a))).sort((x,y)=>ARMD[y].r-ARMD[x].r);
+  const m=mkMenu([],{x:4,y:8,w:248,rows:11,title:`${CH[id].short}の 鎧（1人 1つまで）`});
+  const refresh=()=>{m.items=[{t:'（はずす）'},...list().map(a=>{const w=armWear(a),free=A[a]-w.length;return{tag:RAR[ARMD[a].r].n,tcol:RAR[ARMD[a].r].c,t:ARMD[a].n+(c[slot]===a?' (E)':''),r:`${free>0?'のこり'+fmt(free):'全員着用'}/${fmt(A[a])}`};})];};refresh();
+  push({full:true,canBack:true,upd(){const r=menuUpd(m);if(r==='cancel'){pop();return;}if(r==null)return;
+      if(r===0){c[slot]=null;}else{const a=list()[r-1];if(c[slot]!==a){if(!isLegend(id)){const w=armWear(a);if(w.length>=A[a]){const o=w[0];G.chars[o].arm=null;fixHp(o);toast(`${CH[o].short}から 鎧を 借りた`);}}c[slot]=a;}}
+      fixHp(id);save();pop();sfx('ok');toast(r===0?'鎧を はずした':`${ARMD[c[slot]].n}を まとった！`);},
+    drw(a){R(0,0,W,H,'#000');menuDraw(m,a);const r=m.sel;win(4,166,248,68);
+      if(r>0){const aid=list()[r-1];if(aid){const d=ARMD[aid],w=armWear(aid);R(12,174,36,36,'#24188c');drawArmor(aid,14,176,2);txt(d.n,56,173,RAR[d.r].c,'left',188);txt(armTxt(d),56,186,'#f8d878','left',188);txt(d.d,56,199,'#bcbcbc','left',188);
+        txt(w.length?'着用中：'+w.map(o=>CH[o].short).join('・'):'だれも 着ていない',56,212,'#7c7c7c','left',188);}}
+      else txt('鎧を はずします',14,180,'#bcbcbc');}});}
+function armBook(){const A=armS();const m=mkMenu(ARM_L.map(([id,n,r])=>({tag:RAR[r].n,tcol:RAR[r].c,t:A[id]?n:'？？？',r:A[id]?'×'+fmt(A[id]):'',col:A[id]?null:'#5c5c5c'})),{x:4,y:20,w:248,rows:10,title:`鎧図鑑 ${ARM_L.filter(a=>A[a[0]]).length}/${ARM_L.length}　チケット ${fmt(G.items.armtk)}枚`});
+  push({full:true,canBack:true,upd(){const r=menuUpd(m);if(r==='cancel'){pop();return;}},
+    drw(a){R(0,0,W,H,'#000');menuDraw(m,a);const it=ARM_L[m.sel];if(!it)return;const d=ARMD[it[0]];win(0,170,256,66);
+      if(!A[d.id]){txt('まだ 手に入れていない',128,196,'#7c7c7c','center');return;}R(8,178,36,36,'#24188c');drawArmor(d.id,10,180,2);txt(d.n,50,178,RAR[d.r].c,'left',200);txt(armTxt(d),50,192,'#f8d878','left',200);txt(d.d,50,206,'#bcbcbc','left',200);}});}
+function armTk(){armS();const n=10+Math.floor(rnd()*991);G.items.armtk+=n;return n;}
 function wEffectScr(wid){const d=WPD[wid],ef=wEffect(wid);
   push({full:true,canBack:true,upd(){if(I.A||I.B){pop();}},
     drw(){R(0,0,W,H,'#000');win(0,4,256,232);R(10,14,36,36,'#24188c');drawWIcon(wid,12,16,2);
@@ -2508,10 +2577,10 @@ function weaponDetail(wid,after){
 }
 function itemScr(){
   const m=mkMenu([],{x:4,y:20,w:200,rows:9,title:'どうぐ'});m.rows=9;
-  const refresh=()=>{m.items=[{t:'やくそう（HP40%回復）',r:'×'+fmt(G.items.herb),dis:G.items.herb<=0},
+  const refresh=()=>{armS();m.items=[{t:'やくそう（HP40%回復）',r:'×'+fmt(G.items.herb),dis:G.items.herb<=0},{t:'鎧図鑑を 見る',r:`チケ×${fmt(G.items.armtk)}`,col:'#f8d878'},
     {t:'ガチャチケット',r:'×'+fmt(G.items.tk),dis:true,col:'#bcbcbc'},{t:'SR以上確定チケット',r:'×'+fmt(G.items.srtk),dis:true,col:'#bcbcbc'},{t:'UR確定チケット',r:'×'+fmt(G.items.urtk||0),dis:true,col:'#bcbcbc'},...PRIZE.map((p,k)=>({t:p.n,r:'×'+fmt(G.items.tok[k]),dis:true,col:'#bcbcbc'})),
     ...[0,1,2,3,4].map(k=>({t:BKN(k),r:'×'+fmt(G.items.b[k]||0),dis:true,col:k===4?'#f8b800':'#bcbcbc'})),...[0,1,2,3,4].map(k=>({t:ORN(k),r:'×'+fmt(G.items.o[k]||0),dis:true,col:k===4?'#f8b800':'#bcbcbc'}))];};refresh();
-  push({full:true,canBack:true,upd(){const r=menuUpd(m);if(r==='cancel'){pop();return;}if(r!==0)return;
+  push({full:true,canBack:true,upd(){const r=menuUpd(m);if(r==='cancel'){pop();return;}if(r===1){armBook();return;}if(r!==0)return;
       choice('だれに 使いますか？',G.party.map(id=>CH[id].short),k=>{if(k<0)return;const id=G.party[k],s=cstat(id),c=G.chars[id];
         if(c.hp<=0){toast('たおれている 仲間には きかない');return;}G.items.herb--;c.hp=Math.min(s.hp,c.hp+Math.round(s.hp*.4));sfx('heal');toast(`${CH[id].short}の HPが 回復した`);refresh();save();});},
     drw(a){R(0,0,W,H,'#000');menuDraw(m,a);txt('経験値書・祝詞・鍛錬鉱は「キャラ育成」「武器の鍛錬」で使います',8,172,'#bcbcbc','left',240);}});
@@ -2608,7 +2677,7 @@ function openGacha(){
   banIdx=clamp(banIdx,0,GB.length-1);
   let st='menu',res=[],at=0,best=0,rp=0;const prevBgm=bgm;playBGM('gacha');
   const m=mkMenu([],{x:4,y:148,w:248,rows:6,rh:13});
-  const tkAll=()=>G.items.tk+G.items.srtk+(G.items.urtk||0)+(G.items.lrtk||0)+(G.items.xrtk||0);
+  const tkAll=()=>G.items.tk+G.items.srtk+(G.items.urtk||0)+(G.items.lrtk||0)+(G.items.xrtk||0)+(G.items.armtk||0);
   const gc=n=>Math.round(n*GACHA_PRICE*gachaDisc());const items=()=>[{t:'1回 引く',r:fmt(gc(1))+'イェソ',dis:G.coins<gc(1)},{t:'10連 引く（SSR以上1つ確定）',r:fmt(gc(10))+'イェソ',dis:G.coins<gc(10)},{t:'100連 引く（UR以上1つ確定）',r:fmt(gc(100))+'イェソ',dis:G.coins<gc(100)},{t:'チケットで 引く（まとめて 引くも）',r:`${fmt(tkAll())}枚`,dis:tkAll()<=0},{t:'XRが 出るまで 引く',r:fmt(gc(1))+'/回',dis:G.coins<gc(1)&&(G.items.tk||0)<=0},{t:'提供割合とラインナップ'},{t:'もどる'}];
   m.items=items();
   const close=()=>{pop();save();playBGM(prevBgm||'field');};
@@ -2626,11 +2695,11 @@ function openGacha(){
         if(r==='cancel'||r===6){close();return;}
         const go=(n,minR)=>{res=pull(b,n,minR);dqHit('gacha',n);best=Math.max(...res.map(x=>x.rar));st='anim';at=0;rp=0;save();};
         if(r===0||r===1||r===2){const n=[1,10,100][r];G.coins-=gc(n);go(n,0);}
-        if(r===3){const TK=[['tk','ガチャチケット',0],['srtk','SR以上確定チケット',2],['urtk','UR確定チケット',4],['lrtk','LR確定チケット',5],['xrtk','XR確定チケット',6]];
+        if(r===3){const TK=[['tk','ガチャチケット',0],['srtk','SR以上確定チケット',2],['urtk','UR確定チケット',4],['lrtk','LR確定チケット',5],['xrtk','XR確定チケット',6],['armtk','鎧ガチャチケット',-1]];
           choice('どの チケットを 使いますか？',TK.map(([k,nm])=>({t:`${nm}（${fmt(G.items[k]||0)}枚）`,dis:!((G.items[k]||0)>0)})),k=>{if(k<0)return;
             const [key,nm,minR]=TK[k],have=G.items[key]||0,ns=[1,10,100,have];
             choice(`${nm}を 何枚 使いますか？\n（所持 ${fmt(have)}枚）`,ns.map((n,q)=>({t:q===3?`まとめて 全部 引く（${fmt(have)}枚）`:n===1?'1回 引く':n===10?'10連（10枚）':'100連（100枚）',dis:q===3?have<2:have<n})),j=>{if(j<0)return;
-              const n=ns[j];G.items[key]-=n;pullTicket=true;try{if(n>100){bulkPull(b,n,minR,nm);m.items=items();return;}go(n,minR);m.items=items();}finally{pullTicket=false;}},120);},170);}
+              const n=ns[j];G.items[key]-=n;if(key==='armtk'){armGacha(n,()=>{m.items=items();});m.items=items();return;}pullTicket=true;try{if(n>100){bulkPull(b,n,minR,nm);m.items=items();return;}go(n,minR);m.items=items();}finally{pullTicket=false;}},120);},170);}
         if(r===5)st='rates';
         if(r===4)xrUntil(b);
         m.items=items();
@@ -4203,10 +4272,10 @@ function shuraEnter(o){const S=shuraS(),best=S.best[o.id]==null?-1:S.best[o.id],
 function shuraWin(pages){const sp=BT.sp,fl=sp.fl,S=shuraS(),o=SHURAS.find(q=>q.id===sp.cv);S.best[sp.cv]=Math.max(S.best[sp.cv]==null?-1:S.best[sp.cv],fl);save();
   const out=()=>{BT=null;if(o)G.pos={x:o.x,y:o.y+1};startField();save();};
   if(fl===11&&sp.boss==='kurou'){S.clr[sp.cv]=(S.clr[sp.cv]||0)+1;S.n++;S.kurou=(S.kurou||0)+1;const V=vgS();V.col=V.col||{};vgDB();
-    ['e_'+VG_KUROU[0],'e_'+VG_KUROU[1]].forEach(id=>{V.col[id]=(V.col[id]||0)+2;});G.items.urtk=(G.items.urtk||0)+3;const nw=addChar('kurouhane');sfx('g5');fullHeal();save();
-    pages.push('クロウバネ「…見事だ… この 剣… おまえに 託そう」','★ 幻の 修羅の 主を うちたおした！！',`XXR「冥府騎士 クロウバネ」が 仲間に なった！！`+(nw?'':`\n（かぶり：基礎Lv${G.chars.kurouhane.dup+1}に アップ）`),`ヴァンガルドの カードを 手に入れた！\n「${VG_KUROU[0]}」×2\n「${VG_KUROU[1]}」×2`,'UR確定チケット ×3 を 手に入れた！','修羅の洞窟を 踏破した！');dialog(pages,out);return;}
-  if(fl===11){const id=sp.boss,nw=addChar(id);S.clr[sp.cv]=(S.clr[sp.cv]||0)+1;S.n++;sfx('g5');G.items.found=(G.items.found||0)+1;fullHeal();save();
-    pages.push(`${CH[id].name}「…見事だ。 おまえに ついていこう」`,`XR「${CH[id].name}」が 仲間に なった！！`+(nw?'':`\n（かぶり：基礎Lv${G.chars[id].dup+1}に アップ）`),'修羅の洞窟を 踏破した！');dialog(pages,out);return;}
+    ['e_'+VG_KUROU[0],'e_'+VG_KUROU[1]].forEach(id=>{V.col[id]=(V.col[id]||0)+2;});G.items.urtk=(G.items.urtk||0)+3;const atn=armTk();const nw=addChar('kurouhane');sfx('g5');fullHeal();save();
+    pages.push('クロウバネ「…見事だ… この 剣… おまえに 託そう」','★ 幻の 修羅の 主を うちたおした！！',`XXR「冥府騎士 クロウバネ」が 仲間に なった！！`+(nw?'':`\n（かぶり：基礎Lv${G.chars.kurouhane.dup+1}に アップ）`),`ヴァンガルドの カードを 手に入れた！\n「${VG_KUROU[0]}」×2\n「${VG_KUROU[1]}」×2`,'UR確定チケット ×3 を 手に入れた！',`鎧ガチャチケット ×${fmt(atn)} を 手に入れた！\n（ガチャの「チケットで 引く」から 使える）`,'修羅の洞窟を 踏破した！');dialog(pages,out);return;}
+  if(fl===11){const id=sp.boss,nw=addChar(id),atn=armTk();S.clr[sp.cv]=(S.clr[sp.cv]||0)+1;S.n++;sfx('g5');G.items.found=(G.items.found||0)+1;fullHeal();save();
+    pages.push(`${CH[id].name}「…見事だ。 おまえに ついていこう」`,`XR「${CH[id].name}」が 仲間に なった！！`+(nw?'':`\n（かぶり：基礎Lv${G.chars[id].dup+1}に アップ）`),`鎧ガチャチケット ×${fmt(atn)} を 手に入れた！\n（ガチャの「チケットで 引く」から 使える）`,'修羅の洞窟を 踏破した！');dialog(pages,out);return;}
   const nx=fl+1,full=fl===3||fl===7||fl===10;
   G.party.forEach(id=>{const st=cstat(id),c=G.chars[id];if(full){c.hp=st.hp;c.mp=st.mp;}else if(c.hp>0){c.hp=Math.min(st.hp,c.hp+Math.round(st.hp*.15));c.mp=Math.min(st.mp,c.mp+Math.round(st.mp*.15));}});
   pages.push(full?(fl===10?'決戦の 前の 泉が わいている…\nHPと MPが 全回復した！':'澄んだ 泉を 見つけた。\nHPと MPが 全回復した！'):'少し 息を ととのえた。\n（HP・MP 15% 回復）');
