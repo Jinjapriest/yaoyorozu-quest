@@ -967,8 +967,8 @@ const chList=()=>Object.values(CH),wpList=()=>Object.values(WPD).filter(w=>!w.co
 
 /* ===================== マップ ===================== */
 const MW=190,OW=130,MH=200,MAINW=64,MH0=56;
-const T={SEA:0,GRASS:1,FOREST:2,MOUNT:3,WATER:4,ROAD:5,BRIDGE:6,VIL:7,SHR:8,CAVE:9,TOWN:10,HUT:11,CITY:12,RUIN:13,YAMA:14,DICT:15,SAND:16,MINE:17,OIL:18,COAL:19,WALL:20,GGATE:21,GSEAL:22,KQSPOT:23,KEIBAJO:24,CONV:25,LOVEH:26,STAD:27,AIDI:28,HWYH:29,HWYV:30,TUN:31,SHURA:32,SHIN:33,KABE:34,ATSUTA:35,ATSUTA_O:36,ASH:37,DEADF:38,AIBR:39,AIRPORT:40};
-const PASS=[0,1,1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,0,1,1,1,1,1,0,0,1,1,1,0,1];
+const T={SEA:0,GRASS:1,FOREST:2,MOUNT:3,WATER:4,ROAD:5,BRIDGE:6,VIL:7,SHR:8,CAVE:9,TOWN:10,HUT:11,CITY:12,RUIN:13,YAMA:14,DICT:15,SAND:16,MINE:17,OIL:18,COAL:19,WALL:20,GGATE:21,GSEAL:22,KQSPOT:23,KEIBAJO:24,CONV:25,LOVEH:26,STAD:27,AIDI:28,HWYH:29,HWYV:30,TUN:31,SHURA:32,SHIN:33,KABE:34,ATSUTA:35,ATSUTA_O:36,ASH:37,DEADF:38,AIBR:39,AIRPORT:40,TOGA:41};
+const PASS=[0,1,1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,0,1,1,1,1,1,0,0,1,1,1,0,1,1];
 const isTownT=t=>t===7||t===10||t===11||t===12||t===13||t===15;
 const RANKS=[
   {n:'無格社',bonus:5,dur:5,gift:10,v:0,lv:0},
@@ -1151,7 +1151,7 @@ const STADS=[],BB_TEAMS=[
   {id:'irons',n:'コクラ・アイアンズ',s:'アイアンズ',c:'コクラ',par:'koutetsu',lg:1,col:'#7c7c7c'},{id:'coals',n:'タク・コールズ',s:'コールズ',c:'炭都 タク',par:'hoppou',lg:1,col:'#3c3c3c'},
   {id:'gladiators',n:'ヨシノガリ・グラディエーターズ',s:'グラディエーターズ',c:'闘都 ヨシノガリ',par:'colokogyo',lg:1,col:'#d82800'},{id:'whites',n:'ナメガワ・ホワイツ',s:'ホワイツ',c:'ナメガワマチ',par:'kagura',lg:1,col:'#bcbcbc'}];
 const AIM=new Set(),AI_WALL={x:162,gy:190,bay:195,bx0:153,bx1:175,by:197},AIDI_H=[],ROADSIDE=[],CONV_N=['ローソソ','エイトトゥウェルブ','オヒトリマート'],LOVE_N=['ホテル 夢の城','ホテル 月の雫','ホテル アモーレ','ホテル プリンセス','ホテル 星降る夜'];
-const CENTRAIR={x:-1,y:-1},SHINS=[],SHURAS=[],SHURA_CONT=[{n:'出雲の 大陸',at:['ヒノミサキ','オクイズモ','ウンナン']},{n:'新大陸',at:['ムロト','フクベ','クラヨシ']},{n:'九州',at:['タラ','ヨブコ','カラツ']},{n:'マホロバの 大陸',at:['イイヤマ','アブ','セタ']},{n:'サキタマ',at:['チチブ','ギョウダ','ソウカ']}];
+const TOGA={x:-1,y:-1,ex:-1,ey:-1},CENTRAIR={x:-1,y:-1},SHINS=[],SHURAS=[],SHURA_CONT=[{n:'出雲の 大陸',at:['ヒノミサキ','オクイズモ','ウンナン']},{n:'新大陸',at:['ムロト','フクベ','クラヨシ']},{n:'九州',at:['タラ','ヨブコ','カラツ']},{n:'マホロバの 大陸',at:['イイヤマ','アブ','セタ']},{n:'サキタマ',at:['チチブ','ギョウダ','ソウカ']}];
 const TUNS=[],TUN_LINES=[{n:'山陰 地下線',c:'#3cbcfc',st:['イズモ','八雲市','ヤスギ','ヨナゴ','サカイミナト']},{n:'九州 地下線',c:'#f87800',st:['タク','イマリ','サガ','ヨシノガリ']},{n:'八百万 環状線',c:'#f8d800',ring:1,st:['イズモ','八雲市','ヨナゴ','マホロバ','グンマー','ナメガワマチ','コクラ','ヨシノガリ','サガ']}];
 function genMap(){
   const n1=mkNoise(11,9),n2=mkNoise(23,4),n3=mkNoise(37,6),n4=mkNoise(51,5);
@@ -1294,6 +1294,9 @@ function genMap(){
     for(let r=3;r<=9&&!done;r++)for(let dy=-r;dy<=r&&!done;dy++)for(let dx=-r;dx<=r&&!done;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=v.x+dx,y=v.y+dy,t=tileAt(x,y);
       if(t!==T.GRASS&&t!==T.FOREST&&t!==T.SAND)continue;if(ROADSIDE.some(o=>o.x===x&&o.y===y)||STADS.some(o=>o.x===x&&o.y===y)||AIDI_H.some(o=>o.x===x&&o.y===y)||TUNS.some(o=>o.x===x&&o.y===y)||SHURAS.some(o=>Math.abs(o.x-x)+Math.abs(o.y-y)<3))continue;
       setT(x,y,T.SHURA);SHURAS.push({x,y,ci,id:'s'+ci+'_'+k,n:`修羅の洞窟（${tn}）`});done=true;}}));
+  /* 11/30：トガの試練（トヨカワの 奥山の 砥鹿の 神域） */
+  {const v=VIL.find(q=>/トヨカワ/.test(q.name));TOGA.x=-1;if(v){let done=false;for(let r=1;r<=8&&!done;r++)for(let dy=-r;dy<=r&&!done;dy++)for(let dx=-r;dx<=r&&!done;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=v.x+dx,y=v.y+dy;if(tileAt(x,y)!==T.MOUNT)continue;
+      const nb=[[0,1],[1,0],[-1,0],[0,-1]].map(([a,b])=>[x+a,y+b]).find(([a,b])=>{const u=tileAt(a,b);return PASS[u]&&!isTownT(u)&&u!==T.SHURA&&u!==T.TUN;});if(!nb)continue;setT(x,y,T.TOGA);TOGA.x=x;TOGA.y=y;TOGA.ex=nb[0];TOGA.ey=nb[1];done=true;}}}
   }
   /* 11/26：トコナメ港の 西の 人工島に 中部国際空港 セントレア（イトシロ編の あとで 就航） */
   {const v=VIL.find(q=>q.name==='新大陸の玄関 トコナメ港');if(v){const ax=v.x-9,ay=v.y;
@@ -1347,6 +1350,8 @@ TILES[T.TUN]=[mkTile(P=>{grassBase(P);P(1,5,14,11,'#8c7c6c');P(2,4,12,1,'#8c7c6c
 TILES[T.AIRPORT]=[0,1].map(f=>mkTile(P=>{P(0,0,16,16,'#e0c890');P(0,12,16,4,'#5c5c5c');for(let x=1;x<16;x+=4)P(x,13,2,1,'#fcfcfc');
   P(1,4,14,8,'#bcbcbc');P(1,3,14,1,'#fcfcfc');for(let x=2;x<14;x+=3)P(x,6,2,3,'#3cbcfc');P(6,9,4,3,'#24188c');P(7,1,2,2,f?'#d82800':'#fcfcfc');P(8,0,1,2,'#7c7c7c');
   const px=f?3:9;P(px,13,6,1,'#fcfcfc');P(px+2,12,2,3,'#fcfcfc');P(px+5,12,1,2,'#0058f8');}));
+TILES[T.TOGA]=[0,1].map(f=>mkTile(P=>{grassBase(P);for(let r=0;r<11;r++){const w=4+r*1.2,x=8-Math.ceil(w/2);P(x,2+r,Math.ceil(w),1,r<3?'#fcfcfc':r%3===1?'#6c5c3c':'#7c6c4c');}
+  P(2,11,12,2,f?'#fc3c3c':'#d82800');P(1,10,14,1,'#000');P(4,13,2,3,'#d82800');P(10,13,2,3,'#d82800');P(7,13,2,2,f?'#f8d878':'#f8b800');}));
 TILES[T.SHURA]=[0,1].map(f=>mkTile(P=>{grassBase(P);for(let r=0;r<13;r++){const w=4+r,x=8-Math.ceil(w/2);P(x,3+r,w,1,r%4===1?'#4c3c3c':'#3c2c2c');}
   P(4,9,8,7,'#000');P(5,8,6,1,'#000');P(6,7,4,1,'#000');P(5,13,6,3,f?'#d82800':'#a81000');P(6,11,4,2,f?'#a81000':'#580000');P(7,10,2,1,'#fc7460');
   P(3,4,1,1,'#d82800');P(12,5,1,1,'#d82800');P(7,1,2,2,'#d82800');P(6,2,1,1,'#fcfcfc');P(9,2,1,1,'#fcfcfc');}));
@@ -1923,6 +1928,7 @@ function onStep(pv){const DV=carDrive(tileAt(G.pos.x,G.pos.y));timeAdd(DV?(DV.hw
   if(t===T.TUN){const o=TUNS.find(q=>q.x===x&&q.y===y);if(o){tunnelEnter(o);return;}}
   if(t===T.AIRPORT){enterCentrair();return;}
   if(t===T.SHURA){const o=SHURAS.find(q=>q.x===x&&q.y===y);if(o){shuraEnter(o);return;}}
+  if(t===T.TOGA){G.pos={x:TOGA.ex,y:TOGA.ey};togaEnter();return;}
   if(aidiOpen()&&aiCh()===0&&AIM.has(y*MW+x)&&!isTownT(t)){aiPrologue();return;}
   if(G.ajito&&G.ajito.x===x&&G.ajito.y===y&&ajOK()){ajEnter();return;}
   {const n=namidaPos();if(n.x===x&&n.y===y){namidaEv();return;}}
@@ -2952,6 +2958,7 @@ function startBattle(boss,rift=null,sp=null){
   else if(sp&&sp.kind==='yakuza'){const N=['鬼瓦組 組員','鬼瓦組 若頭','鬼瓦組 組長'];for(let k=0;k<3;k++){const e=mkEnemy(Math.max(9,tierAt(G.pos.x,G.pos.y)),['ヤクザ','oni','#000000',k===2?'#f8b800':'#d82800']);e.name=N[k];const m=k===2?3:k===1?1.8:1.2;for(const q of ['maxhp','hp'])e[q]=Math.round(e[q]*m*1.5);for(const q of ['atk','def'])e[q]=Math.round(e[q]*m);en.push(e);}}
   else if(sp&&sp.kind==='bouei'){const N=['防衛団員 リーダー','防衛団員 おにぎり','防衛団員 メガネ'];for(let k=0;k<3;k++){const e=mkEnemy(9,ETIER[9][k%3]);e.name=N[k];for(const q of ['maxhp','hp','atk','mag','def'])e[q]=Math.round(e[q]*(k?1:1.6));en.push(e);}}
   else if(sp&&sp.kind==='shura'){shuraEnemies(sp,en,ta);}
+  else if(sp&&sp.kind==='toga'){togaEnemies(sp,en,ta);}
   else if(sp&&(sp.kind==='crwild'||sp.kind==='crboss'))crEnemies(sp,ta,en);
   else if(sp&&sp.kind==='muhoub'){en.push(mkEnemy(ta,['自称天才無法者','oni','#fcfcfc','#3cbcfc']),mkEnemy(ta,['長兄無法者','oni','#5c3c1c','#d82800']));
     {const ps=G.party.map(id=>cstat(id)),av=f=>ps.reduce((a,c)=>a+f(c),0)/Math.max(1,ps.length),A=av(c=>Math.max(c.atk,c.mag)),D=av(c=>c.def),Hp=av(c=>c.hp);
@@ -3175,7 +3182,7 @@ function eAct(i){
 }
 function fleeAct(){
   BT.pend.push('\f');P_('みんなは にげだした！');
-  P_(()=>{if(BT.sp&&BT.sp.kind==='shura'&&BT.sp.fl===11)return 'しかし 修羅の 主からは にげられない！';if(BT.boss||(BT.sp&&(BT.sp.kind==='gimwild'||BT.sp.kind==='uorochi'||BT.sp.kind==='trial')))return 'しかし 総書記の残滓からは にげられない！';if(rnd()<.65){BT.fled=true;BT.q=[];return null;}return 'しかし まわりこまれて しまった！';});
+  P_(()=>{if(BT.sp&&BT.sp.kind==='toga')return 'しかし 神域の 試練からは にげられない！';if(BT.sp&&BT.sp.kind==='shura'&&BT.sp.fl===11)return 'しかし 修羅の 主からは にげられない！';if(BT.boss||(BT.sp&&(BT.sp.kind==='gimwild'||BT.sp.kind==='uorochi'||BT.sp.kind==='trial')))return 'しかし 総書記の残滓からは にげられない！';if(rnd()<.65){BT.fled=true;BT.q=[];return null;}return 'しかし まわりこまれて しまった！';});
 }
 const canCmd=m=>isAlive(m)&&!(m.stun>0);
 const nextAlive=i=>{for(let k=i+1;k<BT.pt.length;k++)if(canCmd(BT.pt[k]))return k;return -1;};
@@ -3524,6 +3531,7 @@ function winBattle(){
     dialog(pages,()=>{BT=null;startField();coloClear();});return;}
   if(BT.sp&&BT.sp.kind==='gunma'){gmWin(pages);return;}
   if(BT.sp&&BT.sp.kind==='shura'){shuraWin(pages);return;}
+  if(BT.sp&&BT.sp.kind==='toga'){togaWin(pages);return;}
   if(BT.sp&&BT.sp.kind==='tokoyo'){const w=BT.sp.wave;if(w<4){pages.push(`第${w}の試練を 突破した！\n（HP・MPは 回復しない）`,'つぎの 試練が はじまる…');dialog(pages,()=>{BT=null;startBattle(false,null,{kind:'tokoyo',wave:w+1});});return;}
     dialog(pages,()=>{BT=null;startField();tokoyoClear();});return;}
   if(BT.sp&&BT.sp.kind==='crboss'){crWin(pages);dialog(pages,returnField);return;}
@@ -3541,6 +3549,7 @@ function loseBattle(){
   if(BT.sp&&BT.sp.kind==='bouei'){dialog(['ぜんめつ してしまった…','防衛団員「へへーん！ 出直してこーい！」','（防衛団の 勝負では イェソは 減らない）'],()=>{fullHeal();returnField();});return;}
   G.townBack=null;
   if(BT.sp&&BT.sp.kind==='gimwild'){gimWildLose();return;}
+  if(BT.sp&&BT.sp.kind==='toga'){togaLose();return;}
   if(BT.sp&&BT.sp.kind==='shura'){const f=BT.sp.fl,o=SHURAS.find(q=>q.id===BT.sp.cv);dialog(['ぜんめつ してしまった…',`修羅の洞窟 第${f}階層で 力つきた…`,'（イェソが 半分に なる）'],()=>{noCount(()=>{G.coins=Math.floor(G.coins/2);});fullHeal();BT=null;if(o)G.pos={x:o.x,y:o.y+1};startField();save();});return;}
   dialog(['ぜんめつ してしまった…'],()=>{if(G.sk)skGuestOff();noCount(()=>{G.coins=Math.floor(G.coins/2);});fullHeal();const v=VIL[G.home];G.pos={x:v.x,y:v.y+1};save();BT=null;
     enterVillage(G.home,true);dialog(`…${v.shrine}の 御神徳により\nめを さました。\nイェソが はんぶんに なった。`);});
@@ -4290,6 +4299,69 @@ const SHURA_FL=['入口の 間','苔むす 回廊','骨の 坂','鬼火の 淵',
 const SHURA_P=[['修羅の 亡者','bones','#3c3c3c','#d82800'],['血まみれ鬼','oni','#880000','#fc7460'],['奈落の 獣','beast','#140000','#d82800'],['業火の 霊','spirit','#580000','#f87800'],['修羅蛇','snake','#3c0000','#d82800'],['血だまり','blob','#880000','#fc7460']];
 const shuraS=()=>G.shura||(G.shura={best:{},clr:{},n:0});
 const shuraPool=()=>chList().filter(p=>p.rar===6&&!noGachaC(p.id));
+/* ===================== トガの試練（トヨカワの 奥山・砥鹿の 神域）：2択の 分岐。 片方は 宝箱、 片方は まもの。
+   13回 続けて 同じ側（宝箱だけ or まものだけ）なら 超豪華報酬。 その後 エクストラ（15連続 1/16384・17連続 1/65536） ===================== */
+const togaS=()=>{if(!G.toga)G.toga={best:0,runs:0,clr:0,ex1:0,ex2:0};return G.toga;};
+let TG_R=null,TG_FORCE=null;
+const TG_GOAL=[13,15,17],TG_ODDS=[4096,16384,65536];
+const TG_REW=[{coins:1e14,tk:1e13,t:['100兆イェソ','ガチャチケット 10兆枚']},
+  {coins:1e16,tk:1e15,xrtk:1e4,t:['1京イェソ','ガチャチケット 1000兆枚','XR確定チケット 1万枚']},
+  {coins:1e18,tk:1e17,xrtk:1e6,armtk:1e6,t:['100京イェソ','ガチャチケット 10京枚','XR確定チケット 100万枚','鎧ガチャチケット 100万枚']}];
+function togaEnter(){const S=togaS();
+  dialog(['トヨカワの 奥山…\n砥鹿の 神域に 足を ふみいれた。','山道が 二つに 分かれている。\nかたほうには 宝箱、 もうかたほうには まものが ひそむ。','13回 続けて「宝箱だけ」か「まものだけ」を\n引きあてれば 神域の 大いなる 恵みが 授かる…\n（途中で 入れかわったら そこで 終わり）'],()=>{
+    choice(`トガの試練に 挑みますか？\n最高 ${S.best}連続　挑戦 ${fmt(S.runs)}回　達成 ${S.clr}回`,['挑む','やめる'],k=>{if(k!==0)return;S.runs++;save();TG_R={step:0,type:null,hist:[],lv:0};togaFork();},120);});}
+function togaEnd(){TG_R=null;save();}
+function togaGive(o){for(const k in o){if(k==='t')continue;if(k==='coins')noCount(()=>{G.coins+=o.coins;});else G.items[k]=(G.items[k]||0)+o[k];}save();}
+function togaTreasure(n){const c=Math.round(20000*n*n*(1+rnd())),o={coins:c,tk:ri(1,3)+Math.floor(n/4)},L=[`${fmt(c)}イェソ`,`ガチャチケット ×${o.tk}`];
+  if(n>=6&&rnd()<.5){o.urtk=1+Math.floor(n/6);L.push(`UR確定チケット ×${o.urtk}`);}if(n>=10&&rnd()<.3){o.armtk=10*n;L.push(`鎧ガチャチケット ×${o.armtk}`);}togaGive(o);return L;}
+function togaResolve(out){const Q=TG_R,S=togaS();if(!Q)return;Q.step++;Q.hist.push(out);
+  if(Q.type!=null&&Q.type!==out){const n=Q.step-1,lost=Q.lv>0;const pg=[out==='t'?'宝箱が あった！':'まものの 気配… しかし 襲っては こなかった。'];
+    if(out==='t')pg.push('手に入れた！\n'+togaTreasure(Q.step).join('\n'));
+    pg.push(`${Q.type==='t'?'宝箱':'まもの'}の 連続が 途切れた…（${n}連続）`,lost?'エクストラチャレンジは ここまで。\n（受け取った 報酬は そのまま）':'山の 霧が 晴れていく… 試練は 終わった。');sfx('cancel');togaEnd();dialog(pg);return;}
+  if(Q.type==null)Q.type=out;S.best=Math.max(S.best,Q.step);save();
+  if(out==='t'){sfx('coin');dialog(['宝箱だ！','手に入れた！\n'+togaTreasure(Q.step).join('\n')],togaAfter);return;}
+  dialog([`まものが あらわれた！（${Q.step}連続目）`],()=>{while(stack.length>1)pop();startBattle(false,null,{kind:'toga',step:Q.step,goal:TG_GOAL.includes(Q.step)});});}
+function togaAfter(){const Q=TG_R,S=togaS();if(!Q)return;
+  if(Q.step===TG_GOAL[Q.lv]){const rw=TG_REW[Q.lv];togaGive(rw);if(Q.lv===0)S.clr++;else if(Q.lv===1)S.ex1++;else S.ex2++;save();sfx('g5');
+    const nm=Q.type==='t'?'宝箱':'まもの',pg=[`！！ ${nm} ${Q.step}連続 ！！`,Q.lv===0?'砥鹿の 神域が 金色に かがやいた！\n神域の 大いなる 恵みを 授かった！':`エクストラチャレンジ 達成！！（1/${fmt(TG_ODDS[Q.lv])}）`,'手に入れた！\n'+rw.t.join('\n')];
+    if(Q.lv>=2){pg.push('…もう この山に 試練は 残っていない。\n神域の 主に 認められた！');togaEnd();dialog(pg);return;}
+    dialog(pg,()=>choice(`エクストラチャレンジに 挑みますか？\nあと 2回 ${nm}を 続けて 引けば\n${TG_REW[Q.lv+1].t[0]} ほか（1/${fmt(TG_ODDS[Q.lv+1])}）\n（失敗しても 今の 報酬は なくならない）`,['挑む','山を おりる'],k=>{if(k===0){Q.lv++;togaFork();}else{togaEnd();dialog('山を おりた。');}},150));return;}
+  togaFork();}
+function togaEnemies(sp,en,ta){const n=sp.step,t=Math.min(12,Math.max(ta,5)+Math.floor(n/4));
+  if(sp.goal){const g=mkEnemy(t,['砥鹿の 大神使','beast','#f8f8f0','#d82800']);g.w=60;g.h=60;for(const q of ['maxhp','hp'])g[q]=Math.round(g[q]*6);for(const q of ['atk','mag','def'])g[q]=Math.round(g[q]*1.5);g.magic=true;g.dboss=true;en.push(g);}
+  else{const c=ri(1,3);for(let k=0;k<c;k++){const e=mkEnemy(t,ETIER[t][ri(0,2)]);e.name='神域の '+e.name;en.push(e);}}
+  const f=1+n*.1;for(const e of en)for(const q of ['maxhp','hp','atk','mag','def'])e[q]=Math.max(1,Math.round(e[q]*f));}
+function togaWin(pages){dialog(pages,()=>{BT=null;G.pos={x:TOGA.ex,y:TOGA.ey};startField();save();togaAfter();});}
+function togaLose(){const n=BT.sp.step;dialog(['ぜんめつ してしまった…',`トガの試練 ${n}連続目の まものに 力つきた…`,'（試練の 中なので イェソは 減らない）'],()=>{fullHeal();BT=null;togaEnd();G.pos={x:TOGA.ex,y:TOGA.ey};startField();save();});}
+function togaFork(){const Q=TG_R;if(!Q)return;let sel=0,ph='pick',t=0,out=null,click=null;const goal=TG_GOAL[Q.lv],ex=Q.lv>0;
+  const sc={full:true,ptr:true,upd(){t++;
+      if(ph==='pick'){if(I.pl||I.pr){sel^=1;sfx('cur');}if(click!=null){if(click===sel)I.A=true;else{sel=click;sfx('cur');}click=null;}
+        if(I.A){out=TG_FORCE||(rnd()<.5?'t':'e');ph='reveal';t=0;sfx('ok');}return;}
+      if(ph==='reveal'&&t>50&&(I.A||I.B||click!=null)){click=null;pop();togaResolve(out);}click=null;},
+    drw(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,ex?'#2c0838':'#0c2c3c');g.addColorStop(1,'#08140c');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+      // 山なみ
+      for(let x=0;x<W;x+=2){const h=40+Math.sin(x*.035)*14+Math.sin(x*.11)*5;R(x,150-h,2,h+10,'#14281c');}
+      for(let x=0;x<W;x+=2){const h=24+Math.sin(x*.05+2)*10;R(x,168-h,2,h,'#1c3c24');}
+      // 分かれ道
+      ctx.fillStyle='#8c6c3c';ctx.beginPath();ctx.moveTo(108,206);ctx.lineTo(148,206);ctx.lineTo(136,160);ctx.lineTo(120,160);ctx.fill();
+      for(const s of [0,1]){const dx=s?1:-1;ctx.beginPath();ctx.moveTo(120+(s?8:0),162);ctx.lineTo(136-(s?0:8),162);ctx.lineTo(128+dx*76,96);ctx.lineTo(128+dx*58,96);ctx.fill();}
+      const showN=ph==='reveal'&&t>12;
+      for(const s of [0,1]){const cx=s?192:64,cy=86,hi=sel===s;
+        R(cx-22,cy-28,44,4,'#d82800');R(cx-26,cy-30,52,3,'#000');R(cx-24,cy-31,48,2,'#d82800');R(cx-18,cy-20,36,2,'#d82800');R(cx-16,cy-24,3,40,'#d82800');R(cx+13,cy-24,3,40,'#d82800');
+        if(ph==='pick'){R(cx-10,cy-16,20,26,'rgba(200,220,255,.15)');txt('？',cx,cy-6,'#bcbcbc','center');}
+        else if(showN){const o=s===sel?out:(out==='t'?'e':'t'),mine=s===sel;ctx.globalAlpha=mine?1:.45;
+          if(o==='t'){R(cx-11,cy-4,22,14,'#7c4c10');R(cx-11,cy-8,22,5,'#a86c2c');R(cx-11,cy-1,22,2,'#f8b800');R(cx-2,cy-2,4,5,'#f8d878');if(mine&&(t>>3)%2)for(let k=0;k<5;k++)R(cx-12+k*6,cy-14-((t+k*5)%10),2,2,'#f8d878');}
+          else{R(cx-9,cy-14,18,22,'#5c0c0c');R(cx-7,cy-18,3,5,'#5c0c0c');R(cx+4,cy-18,3,5,'#5c0c0c');R(cx-5,cy-8,3,3,'#fc3c3c');R(cx+2,cy-8,3,3,'#fc3c3c');R(cx-4,cy,8,2,'#fcfcfc');}
+          ctx.globalAlpha=1;txtS(o==='t'?'宝箱':'まもの',cx,cy+14,o==='t'?'#f8d878':'#fc7460','center');}
+        if(hi&&(ph==='pick'?(frame>>3)%2:1)){R(cx-30,cy-36,60,2,'#f8b800');R(cx-30,cy+26,60,2,'#f8b800');R(cx-30,cy-36,2,64,'#f8b800');R(cx+28,cy-36,2,64,'#f8b800');}
+        txt(s?'右の道':'左の道',cx,cy+30,hi?'#f8b800':'#bcbcbc','center');region(cx-30,cy-36,60,72,()=>{click=s;});}
+      win(4,4,248,34,ex?'#fc74b4':'#f8b800');big(ex?'★ トガの試練 EX ★':'トガの試練',128,8,ex?'#fc74b4':'#f8d878','center',13);
+      txt(`第${Q.step+1}分岐　目標 ${goal}連続${ex?`（1/${fmt(TG_ODDS[Q.lv])}）`:''}　${Q.type?`いま ${Q.type==='t'?'宝箱':'まもの'} ${Q.step}連続`:'最初の 分岐'}`,128,24,'#fcfcfc','center',240);
+      for(let i=0;i<goal;i++){const x=128-goal*7+i*14,h=Q.hist[i];R(x,42,12,10,h?(h==='t'?'#f8b800':'#d82800'):'#3c3c3c');if(h)txt(h==='t'?'宝':'敵',x+6,43,'#000','center');}
+      win(4,206,248,32);
+      txt(ph==='pick'?'◀▶で 道を えらび Aで すすむ':Q.type==null||out===Q.type?(out==='t'?'宝箱の 道だった！':'まものの 道だった！'):'…連続が 途切れた',128,213,'#fcfcfc','center',240);
+      txt(ph==='pick'?(Q.type?`次も ${Q.type==='t'?'宝箱':'まもの'}なら ${Q.step+1}連続`:'どちらを 引いても OK。 そこから 連続を めざす'):'Aで つぎへ',128,225,'#7c7c7c','center',240);}};
+  push(sc);}
 function shuraEnemies(sp,en,ta){const fl=sp.fl,t=Math.min(12,ta+Math.floor(fl/4));
   if(fl===11&&sp.boss==='kurou'){const g=mkEnemy(t,[VG_KUROU[1],'oni','#24203c','#a800a8']);g.shape='fknight4';g.w=84;g.h=88;g.magic=true;g.dboss=true;en.push(g);
     for(let k=0;k<2;k++){const e=mkEnemy(t,['蘇った 亡者','bones','#24203c','#a800a8']);en.push(e);}}
@@ -6073,7 +6145,7 @@ function warpScr(){
 /* 11/19：マップから えらぶ ワープ（町・競馬場・球場・オロチの山・修羅の洞窟） */
 let WARP_IMG=null;
 function warpImg(){if(WARP_IMG)return WARP_IMG;const c=document.createElement('canvas');c.width=MW;c.height=MH;const g=c.getContext('2d'),im=g.createImageData(MW,MH);
-  const COL={[T.AIRPORT]:[252,252,252],[T.TUN]:[40,40,40],[T.SHURA]:[200,0,0],[T.ASH]:[108,76,52],[T.DEADF]:[60,40,28],[T.AIBR]:[0,88,248],[T.KABE]:[124,124,124],[T.ATSUTA]:[0,72,24],[T.SHIN]:[248,184,0],[T.HWYH]:[80,80,90],[T.HWYV]:[80,80,90],[T.AIDI]:[150,170,140],[T.SEA]:[0,64,200],[T.WATER]:[60,150,252],[T.GRASS]:[88,200,84],[T.FOREST]:[0,110,0],[T.MOUNT]:[150,110,40],[T.YAMA]:[150,110,40],[T.SAND]:[230,210,140],[T.ROAD]:[200,160,90],[T.BRIDGE]:[160,100,40],[T.WALL]:[90,90,90],[T.GGATE]:[90,90,90]};
+  const COL={[T.TOGA]:[248,184,0],[T.AIRPORT]:[252,252,252],[T.TUN]:[40,40,40],[T.SHURA]:[200,0,0],[T.ASH]:[108,76,52],[T.DEADF]:[60,40,28],[T.AIBR]:[0,88,248],[T.KABE]:[124,124,124],[T.ATSUTA]:[0,72,24],[T.SHIN]:[248,184,0],[T.HWYH]:[80,80,90],[T.HWYV]:[80,80,90],[T.AIDI]:[150,170,140],[T.SEA]:[0,64,200],[T.WATER]:[60,150,252],[T.GRASS]:[88,200,84],[T.FOREST]:[0,110,0],[T.MOUNT]:[150,110,40],[T.YAMA]:[150,110,40],[T.SAND]:[230,210,140],[T.ROAD]:[200,160,90],[T.BRIDGE]:[160,100,40],[T.WALL]:[90,90,90],[T.GGATE]:[90,90,90]};
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const t=tileAt(x,y),q=COL[t]||(isTownT(t)?[252,252,252]:t===T.SHR?[216,40,0]:[88,200,84]),i=(y*MW+x)*4;im.data[i]=q[0];im.data[i+1]=q[1];im.data[i+2]=q[2];im.data[i+3]=255;}
   g.putImageData(im,0,0);return WARP_IMG=c;}
 function warpMap(seen,goTown){const trap=gmTrap(),P=[];
@@ -6081,13 +6153,14 @@ function warpMap(seen,goTown){const trap=gmTrap(),P=[];
   if(!trap){P.push({x:CAVE.x,y:CAVE.y,n:'オロチの山（八岐大蛇の 洞窟）',k:'spot',c:'#d82800',s:'蛇'});
     P.push({x:MJO.x,y:MJO.y,n:'中央競馬場',k:'spot',c:'#f8b800',s:'馬'});P.push({x:KJO.x,y:KJO.y,n:'コクラ競馬場',k:'spot',c:'#f8b800',s:'馬'});
     CHIHO.forEach(ck=>{if(ck.x!=null)P.push({x:ck.x,y:ck.y,n:`${ck.name}競馬場（地方）`,k:'spot',c:'#f8d878',s:'馬'});});
+    if(TOGA.x>=0)P.push({x:TOGA.x,y:TOGA.y,n:'トガの試練（砥鹿の 神域）',k:'spot',c:'#f8d878',s:'砥'});
     if(typeof SHURAS!=='undefined')SHURAS.forEach(o=>P.push({x:o.x,y:o.y,n:o.n,k:'spot',c:'#fc3c3c',s:'修'}));
     if(bbOK())STADS.forEach(o=>{const tm=stadTeam(o.vi);P.push({x:o.x,y:o.y,n:tm?`${tm.n} 球場`:`${VIL[o.vi].name.replace(/^.* /,'')} 球場`,k:'spot',c:'#7ee07e',s:'球'});});}
   else P.forEach((o,i)=>{});
   const L=P.filter(o=>!trap||inGun(o.x,o.y));if(!L.length){dialog('ワープできる 場所が ない。');return;}
   const sc=Math.min(240/MW,180/MH),ox=Math.round((W-MW*sc)/2),oy=26;let sel=Math.max(0,L.findIndex(o=>o.k==='town'&&Math.abs(o.x-G.pos.x)+Math.abs(o.y-G.pos.y)<6)),click=null,t=0;
   const go=o=>{while(stack.length>1)pop();sfx('magic');if(o.k==='town'){goTown(o.vi);return;}
-    let p={x:o.x,y:o.y+1};for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1],[1,1],[-1,1]]){const t2=tileAt(o.x+dx,o.y+dy);if(PASS[t2]&&!isTownT(t2)&&t2!==T.KEIBAJO&&t2!==T.STAD&&t2!==T.CAVE&&t2!==T.SHURA){p={x:o.x+dx,y:o.y+dy};break;}}
+    let p={x:o.x,y:o.y+1};for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1],[1,1],[-1,1]]){const t2=tileAt(o.x+dx,o.y+dy);if(PASS[t2]&&!isTownT(t2)&&t2!==T.KEIBAJO&&t2!==T.STAD&&t2!==T.CAVE&&t2!==T.SHURA&&t2!==T.TOGA){p={x:o.x+dx,y:o.y+dy};break;}}
     G.pos=p;save();startField();toast(`${o.n}へ ワープした`);};
   const near=(dx,dy)=>{const c=L[sel];let best=-1,bd=1e9;L.forEach((o,i)=>{if(i===sel)return;const ex=o.x-c.x,ey=o.y-c.y;if(dx&&Math.sign(ex)!==dx)return;if(dy&&Math.sign(ey)!==dy)return;const main=dx?Math.abs(ex):Math.abs(ey),side=dx?Math.abs(ey):Math.abs(ex);if(side>main*1.5+3)return;const d=main+side*2;if(d<bd){bd=d;best=i;}});if(best>=0){sel=best;sfx('cur');}};
   push({full:true,upd(){t++;if(click!=null){const c=click;click=null;if(c===sel){go(L[sel]);return;}sel=c;sfx('cur');}
