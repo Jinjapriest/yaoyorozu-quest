@@ -7512,8 +7512,36 @@ function godSlot(K){const red=!!K.ura,BAG={};let spin=0,hits=0,click=null,ph='id
       if(fx>0)big('GOD!!',128,Y0+60+(fx%6<3?0:2),red?'#fcfcfc':'#d82800','center',22);
       win(4,198,248,40);txt(msg,128,206,fx?'#f8d878':'#fcfcfc','center',240);txt(K.spins>1?`回転 ${spin}/${K.spins}　GOD ${hits}回`:'1回 勝負',128,220,'#bcbcbc','center');
       region(0,40,W,198,()=>{click=1;});}});}
-function lbCheck(){return !!lbCamp()||!!(G&&G.lbPick&&G.lbPick.length)||godDue()||scrDue();}
-function lbShow(){const C=lbCamp();if(!C){if(G.lbPick&&G.lbPick.length){dialog(['記念ボーナスの 受け取りが 残っている！'],lbPickRun);return;}if(godDue()){godShow();return;}if(scrDue())scrShow();return;}const LB=C.days,L=G[C.key];const i=L.n;L.n++;L.last=jstDay();LB[i].give();save();sfx('lvup');let t=0;
+/* ===================== 11/30（現実の 日付）は シゲチャンの 誕生日：バースデー スクラッチ（3×3から 3つ 削る） ===================== */
+const shigeToday=()=>{const D=new Date(Date.now()+9*3600000);return D.getUTCMonth()===10&&D.getUTCDate()===30;};
+const shigeDue=()=>!!G&&shigeToday()&&G.shigeDay!==jstDay();
+const SG_TK=[['tk','普通','ガチャチケット','#fcfcfc',35],['armtk','鎧','鎧ガチャチケット','#7ee07e',30],['urtk','UR','UR確定チケット','#fc7460',25],['xrtk','XR','XR確定チケット','#fc74b4',10]],SG_N=[10,20,30,50,100,150,200,300,500,1000];
+function sgTkIcon(k,x,y,sc=1){const d=SG_TK.find(q=>q[0]===k),P=(a,b,w,h,c)=>R(x+a*sc,y+b*sc,w*sc,h*sc,c);P(0,2,16,11,d[3]);P(1,3,14,9,k==='xrtk'?'#5c0058':k==='urtk'?'#7c1c00':k==='armtk'?'#1c4c1c':'#24188c');P(4,2,1,11,d[3]);for(let i=0;i<4;i++)P(4,3+i*2,1,1,'#000');P(7,5,6,1,d[3]);P(7,8,4,1,d[3]);}
+function shigeShow(){G.shigeDay=jstDay();save();
+  const pick=()=>{const tot=SG_TK.reduce((a,q)=>a+q[4],0);let r=Math.random()*tot,i=0;while(i<3&&r>=SG_TK[i][4]){r-=SG_TK[i][4];i++;}return{k:SG_TK[i][0],n:SG_N[Math.floor(Math.random()*SG_N.length)]};};
+  const cells=[...Array(9)].map(pick),open=[];let cur=4,done=false,t=0,click=null;
+  const give=()=>{const tot={};open.forEach(i=>{const c=cells[i];tot[c.k]=(tot[c.k]||0)+c.n;});for(const k in tot)G.items[k]=(G.items[k]||0)+tot[k];save();
+    return SG_TK.filter(q=>tot[q[0]]).map(q=>`${q[2]} ×${fmt(tot[q[0]])}`);};
+  const scr={full:true,ptr:true,upd(){t++;
+      if(done){if(t>50&&(I.A||I.B||click!==null)){click=null;pop();const L=give();sfx('lvup');dialog(['バースデー スクラッチ 終了！','手に入れた！\n'+L.join('\n'),'シゲチャン「へへっ… 喜んでもらえて よかったぜ」','シゲチャン「来年の 今日も 届けに 来るからな。\n…今度は 宅配便でな！」']);}click=null;return;}
+      if(I.pl)cur=(cur+8)%9;if(I.pr)cur=(cur+1)%9;if(I.pu)cur=(cur+6)%9;if(I.pd)cur=(cur+3)%9;
+      const sc=i=>{if(open.includes(i))return;open.push(i);sfx(cells[i].k==='xrtk'||cells[i].n>=500?'g3':'ok');if(open.length>=3){done=true;t=0;sfx('g5');}};
+      if(I.A)sc(cur);if(click!==null){cur=click;sc(click);click=null;}},
+    drw(){R(0,0,W,H,'#1c0c00');for(let k=0;k<30;k++){const x=(k*53+frame*(1+k%3))%W,y=(k*37+frame*(2+k%2))%H;R(x,y,2,2,['#fc7460','#f8d878','#7ee07e','#68ccfc','#fc74b4'][k%5]);}
+      win(4,4,248,34,'#f8b800');big('★ シゲチャン 誕生日 ★',128,9,'#f8d878','center',13);txt('11月30日　バースデー スクラッチ（3つ 削れる）',128,25,'#fcfcfc','center',240);
+      // ケーキ
+      R(4,58,34,14,'#fcf0d8');R(4,58,34,3,'#fc74b4');R(6,68,30,4,'#f8b800');for(let k=0;k<3;k++){R(11+k*10,52,2,6,'#68ccfc');if((frame>>3+k)%2)R(11+k*10,49,2,3,'#f8b800');}
+      const cs=50,gp=5,bw=3*cs+2*gp+10,bx=Math.round((W-bw)/2),by=44;R(bx,by,bw,bw,'#f8b800');R(bx+2,by+2,bw-4,bw-4,'#5c2c00');
+      for(let i=0;i<9;i++){const cx=bx+5+(i%3)*(cs+gp),cy=by+5+Math.floor(i/3)*(cs+gp),op=open.includes(i),rev=done&&!op&&t>20,c=cells[i],d=SG_TK.find(q=>q[0]===c.k);
+        R(cx,cy,cs,cs,op?d[3]:'#fcfcfc');R(cx+2,cy+2,cs-4,cs-4,op?'#fcf0d8':rev?'#5c5c5c':'#a8a8a8');
+        if(!op&&!rev){for(let k=5;k<cs-5;k+=6)R(cx+k,cy+6+(k%4)*9,3,1,'#d8d8d8');txt('？',cx+cs/2,cy+cs/2-4,'#7c7c7c','center');}
+        else{ctx.globalAlpha=rev?.55:1;sgTkIcon(c.k,cx+cs/2-16,cy+6,2);txt(d[1],cx+cs/2,cy+31,op?'#000':'#fcfcfc','center',cs-4);txt('×'+fmt(c.n),cx+cs/2,cy+40,op?(c.n>=500?'#d82800':'#000'):'#fcfcfc','center',cs-4);ctx.globalAlpha=1;}
+        if(!done&&i===cur&&(frame>>3)%2){R(cx-2,cy-2,cs+4,2,'#fcfcfc');R(cx-2,cy+cs,cs+4,2,'#fcfcfc');R(cx-2,cy-2,2,cs+4,'#fcfcfc');R(cx+cs,cy-2,2,cs+4,'#fcfcfc');}
+        region(cx,cy,cs,cs,()=>{click=i;});}
+      win(4,218,248,20);txt(done?(t>20?'Aで 受け取る（灰色は 削らなかった マス）':'…'):`好きな マスを 削ろう！　あと ${3-open.length}か所`,128,224,'#fcfcfc','center',240);}};
+  dialog(['シゲチャン「おう、あんたか！\n今日は 11月30日… おれの 誕生日なんだ」','シゲチャン「荒野の 運び屋から あんたへ\n誕生日の 特別便を 届けに 来たぜ！」','「バースデー スクラッチ」を 受け取った！\n3×3の マスから 3つ 削ってくれ。\n書かれた チケットが ぜんぶ もらえるぞ！'],()=>push(scr));}
+function lbCheck(){return !!lbCamp()||!!(G&&G.lbPick&&G.lbPick.length)||shigeDue()||godDue()||scrDue();}
+function lbShow(){const C=lbCamp();if(!C){if(G.lbPick&&G.lbPick.length){dialog(['記念ボーナスの 受け取りが 残っている！'],lbPickRun);return;}if(shigeDue()){shigeShow();return;}if(godDue()){godShow();return;}if(scrDue())scrShow();return;}const LB=C.days,L=G[C.key];const i=L.n;L.n++;L.last=jstDay();LB[i].give();save();sfx('lvup');let t=0;
   push({upd(){t++;if(t>30&&(I.A||I.B)){pop();dialog([`${C.title} ログインボーナス ${i+1}日目！`,`${LB[i].t}を 手に入れた！`,...(i===0&&C.key==='lb'?['仮想通貨高騰券は 銀行の「仮想通貨」で 使えます。\n使うと 2日間（ゲーム内）仮想通貨が 高騰！']:[]),...(i<LB.length-1?[`明日も ログインしてね！（全${LB.length}日）`]:[`${LB.length>1?LB.length+'日間 ':''}ありがとう！ これからも 八百万クエストを\nよろしく おねがいします！`])],()=>{if(G.lbPick&&G.lbPick.length)lbPickRun();});}},
     drw(){R(0,0,W,H,'rgba(0,0,0,.75)');win(8,22,240,188,'#f8b800');big(C.title,128,34,'#f8b800','center',14);txt(`ログインボーナス（${LB.length}日間）`,128,52,'#fcfcfc','center');const NB=LB.length,r1=Math.min(4,NB),r2=NB-r1;
       for(let k=0;k<NB;k++){const x=k<r1?128-r1*28+3+k*56:128-r2*28+3+(k-r1)*56,y=k<r1?(NB>4?68:100):134,got=k<=i,now=k===i,c=k===NB-1?'#f8d878':'#3cbcfc';
