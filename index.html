@@ -4307,9 +4307,11 @@ const TG_GOAL=[14,15,17],TG_ODDS=[8192,16384,65536];
 const TG_REW=[{coins:1e14,tk:1e13,t:['100兆イェソ','ガチャチケット 10兆枚']},
   {coins:1e16,tk:1e15,xrtk:1e4,t:['1京イェソ','ガチャチケット 1000兆枚','XR確定チケット 1万枚']},
   {coins:1e18,tk:1e17,xrtk:1e6,armtk:1e6,t:['100京イェソ','ガチャチケット 10京枚','XR確定チケット 100万枚','鎧ガチャチケット 100万枚']}];
-function togaEnter(){const S=togaS();
-  dialog(['トヨカワの 奥山…\n砥鹿の 神域に 足を ふみいれた。','山道が 二つに 分かれている。\nかたほうには 宝箱、 もうかたほうには まものが ひそむ。','14回 続けて「宝箱だけ」か「まものだけ」を\n引きあてれば 神域の 大いなる 恵みが 授かる…\n（途中で 入れかわったら そこで 終わり）'],()=>{
-    choice(`トガの試練に 挑みますか？\n最高 ${S.best}連続　挑戦 ${fmt(S.runs)}回　達成 ${S.clr}回`,['挑む','やめる'],k=>{if(k!==0)return;S.runs++;save();TG_R={step:0,type:null,hist:[],lv:0};togaFork();},120);});}
+const TOGA_CD=14,togaLeft=()=>{const S=togaS();return S.lastJ==null?0:Math.max(0,S.lastJ+TOGA_CD-jstDay());};
+function togaEnter(){const S=togaS(),lf=togaLeft();
+  if(lf>0){const D=new Date((S.lastJ+TOGA_CD)*86400000);dialog(['砥鹿の 神域は 深い 霧に 閉ざされている…',`次に 試練が ひらくのは ${D.getUTCMonth()+1}月${D.getUTCDate()}日（あと ${lf}日）\n（トガの試練は 現実の 2週間に 1回）`]);return;}
+  dialog(['トヨカワの 奥山…\n砥鹿の 神域に 足を ふみいれた。','山道が 二つに 分かれている。\nかたほうには 宝箱、 もうかたほうには まものが ひそむ。','14回 続けて「宝箱だけ」か「まものだけ」を\n引きあてれば 神域の 大いなる 恵みが 授かる…\n（途中で 入れかわったら そこで 終わり）','試練に 挑めるのは 現実の 2週間に 1回だけ。\n心して 挑め…'],()=>{
+    choice(`トガの試練に 挑みますか？\n最高 ${S.best}連続　挑戦 ${fmt(S.runs)}回　達成 ${S.clr}回`,['挑む','やめる'],k=>{if(k!==0)return;S.runs++;S.lastJ=jstDay();save();TG_R={step:0,type:null,hist:[],lv:0};togaFork();},120);});}
 function togaEnd(){TG_R=null;save();}
 function togaGive(o){for(const k in o){if(k==='t')continue;if(k==='coins')noCount(()=>{G.coins+=o.coins;});else G.items[k]=(G.items[k]||0)+o[k];}save();}
 function togaTreasure(n){const c=Math.round(20000*n*n*(1+rnd())),o={coins:c,tk:ri(1,3)+Math.floor(n/4)},L=[`${fmt(c)}イェソ`,`ガチャチケット ×${o.tk}`];
