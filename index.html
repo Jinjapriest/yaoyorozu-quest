@@ -3326,9 +3326,10 @@ const battleScr={full:true,upd:battleUpd,drw(a){
   ctx.restore();
   win(0,0,256,46);
   BT.pt.forEach((m,i)=>{const nw=BT.pt.length>4,cw=nw?42:63,x=2+i*cw,c=G.chars[m.id],d=CH[m.id],s=cstat(m.id,m),dead=c.hp<=0,lowhp=c.hp<s.hp*.3;
-    const col=dead?'#d82800':lowhp?'#f8b800':'#fcfcfc';
-    if(BT.ph==='cmd'&&BT.ai===i&&!G.auto){R(x+3,4,cw-5,38,'#24188c');}
-    txt(d.short,x+(nw?4:6),7,col,'left',cw-(nw?6:9));txt('H'+fmt(c.hp),x+(nw?4:6),19,col,'left',cw-(nw?6:9));txt('M'+fmt(c.mp),x+(nw?4:6),30,'#fcfcfc','left',nw?cw-6:34);if(!nw)txt('L'+c.lv,x+60,30,'#bcbcbc','right');
+    const lim=m.lim>0,hu=(frame*6+i*50)%360,col=lim?`hsl(${hu},100%,72%)`:dead?'#d82800':lowhp?'#f8b800':'#fcfcfc';
+    if(lim){for(let k=0;k<cw-5;k++)R(x+3+k,4,1,38,`hsl(${(hu+k*8)%360},90%,${BT.ph==='cmd'&&BT.ai===i&&!G.auto?40:22}%)`);R(x+3,4,cw-5,1,`hsl(${(hu+180)%360},100%,70%)`);R(x+3,41,cw-5,1,`hsl(${(hu+180)%360},100%,70%)`);}
+    else if(BT.ph==='cmd'&&BT.ai===i&&!G.auto){R(x+3,4,cw-5,38,'#24188c');}
+    txt(d.short,x+(nw?4:6),7,col,'left',cw-(nw?6:9));txt('H'+fmt(c.hp),x+(nw?4:6),19,lim?`hsl(${(hu+60)%360},100%,75%)`:col,'left',cw-(nw?6:9));txt('M'+fmt(c.mp),x+(nw?4:6),30,lim?`hsl(${(hu+120)%360},100%,75%)`:'#fcfcfc','left',nw?cw-6:34);if(lim)txt('∞'+m.lim,x+cw-3,30,'#fcfcfc','right');if(!nw&&!(m.lim>0))txt('L'+c.lv,x+60,30,'#bcbcbc','right');
     if(m.ab>0||m.db>0)txt('↑',x+cw-3,7,'#7ee07e','right');if(m.shield>0)txt('◆',x+cw-13,7,'#3cbcfc','right');});
   if(BT.ph==='cmd'&&!G.auto){
     menuDraw(BT.cm,a&&!BT.sub);
