@@ -2967,7 +2967,7 @@ function startBattle(boss,rift=null,sp=null){
   if(!boss&&!sp&&aidiOpen()&&AIM.has(G.pos.y*MW+G.pos.x)){const pr=aiRestored()?.25:.6;en.forEach(e=>{if(rnd()<pr){e.name='荒野の 無法者';e.muhou=1;}});}/* 焼け野原の アイヂには 無法者が うろつく */
   const cnt={};en.forEach(e=>cnt[e.name]=(cnt[e.name]||0)+1);const seen={};
   en.forEach(e=>{if(cnt[e.name]>1){seen[e.name]=(seen[e.name]||0)+1;e.label=e.name+'ABCD'[seen[e.name]-1];}else e.label=e.name;});
-  if(!boss&&!sp&&rift==null)en.forEach(e=>{for(const q of ['maxhp','hp','atk','mag'])e[q]=Math.max(1,Math.round(e[q]*.85));e.def=Math.max(1,Math.round(e.def*.9));});/* 野良の 敵：少し 弱く */
+  if(!boss&&!sp&&rift==null)en.forEach(e=>{for(const q of ['maxhp','hp'])e[q]=Math.max(1,Math.round(e[q]*.6));for(const q of ['atk','mag'])e[q]=Math.max(1,Math.round(e[q]*.65));e.def=Math.max(1,Math.round(e.def*.75));});/* 野良の 敵：弱め（HP-40% 攻撃・魔力-35% 守備-25%） */
   en.forEach(e=>{if(/の 複製$/.test(e.name||'')&&sp&&sp.st==='sk_nizu2'){e.atk*=1.75;e.mag*=1.75;}});
   en.forEach(e=>{const oc=OC_OF(e.name||'');if(oc){e.shape=oc;if(oc==='nizu_y'){e.passive=1;e.def=Math.round(e.def*3);e.cap=.06;}if(oc==='nizu'&&e.dboss){e.multi=2;e.nz=1;e.atk*=1.6;e.mag*=1.6;}if(oc==='nizu_g'){e.multi=2;e.nz=3;e.cap=.08;e.atk*=1.1;e.mag*=1.1;}const sz={choukei:[76,96],tensai:[44,68],muhou:[44,62],tanouwe:[60,92],fknight:[44,64],fknight4:[84,88],kobushide_r:[70,80],nizu:[44,52],nizu_y:[84,72],nizu_g:[74,90],gargos:[72,92],wadatsumi:[90,84],wadatsumi_s:[66,62],shiro4:[40,74]}[oc]||[36,56];e.w=sz[0];e.h=sz[1];}});
   const tw=en.reduce((s,e)=>s+e.w,0)+(en.length-1)*8;let x=128-tw/2;en.forEach(e=>{e.x=Math.round(x+e.w/2);e.y=boss?140:138;x+=e.w+8;});
