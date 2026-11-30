@@ -552,7 +552,7 @@ const BASE_SKILLS={
   kurou_issen:{name:'黄泉への 一閃',mp:30,target:'enemies',kind:'phys',power:3.8,verb:'振るった'},
   kurou_yomi:{name:'黄泉還り',mp:24,target:'allies',kind:'heal',power:1.8,revive:true,verb:'唱えた'},
   phi_spiral:{name:'事象の地平線',mp:34,target:'enemies',kind:'mag',power:4.4,verb:'ひらいた'},
-  ittou:{name:'一刀羅刹',mp:100,target:'enemy',kind:'rasetsu',verb:'放った'},
+  ittou:{name:'一刀羅刹',mp:100,target:'enemies',kind:'rasetsu',verb:'放った'},
   limitover:{name:'リミットオーバー',mp:1,target:'allies',kind:'limit',verb:'発動した'},
   phi_sing:{name:'技術的特異点（シンギュラリティ）',mp:50,target:'allies',kind:'sing',verb:'起動した'},
   rt_fission:{name:'核分裂',mp:36,target:'enemies',kind:'mag',power:4.6,verb:'おこした'},rt_conden:{name:'凝縮',mp:30,target:'allies',kind:'buff',stat:'atk',amount:1.0,turns:4,verb:'おこした'},rt_sqrt:{name:'√（平方根）',mp:60,target:'enemies',kind:'sqrt',verb:'ひらいた'},
@@ -3043,8 +3043,8 @@ function pAct(i){
         const out=L.map(e=>{const b=e.hp;e.hp=e.dboss||e.boss?Math.max(1,Math.floor(b*.75)):Math.max(1,Math.floor(Math.sqrt(b)));return `${e.name}の HP ${fmt(b)} → ${fmt(e.hp)}`;});
         return '√ が 敵の 存在を 開平した！\n'+out.slice(0,3).join('\n');});break;
       case 'rasetsu':{const nb=[m.ab>0,m.db>0,!!m.sing,m.lim>0,(m.mgMul||1)>1,(m.atMul||1)>1,(m.atAdd||0)>0,(m.mgAdd||0)>0,m.regen>0,m.shield>0].filter(Boolean).length,bm=1+nb*.5,f=(1+cost/200)*bm*rm;BT.rsInfo={mp:cost,nb};
-        P_(()=>{if(!ok.v)return null;const e=liveEn(cmd.t);if(!e)return null;BT.shake=14;sfx('hit');return '一の太刀！\n'+dmgEnemy(e,phys(st().atk,e.def,f));});
-        P_(()=>{if(!ok.v)return null;const e=liveEn(cmd.t);if(!e)return null;BT.shake=18;sfx('magic');return '二の太刀！\n'+dmgEnemy(e,magd(st().mag,e.def,f));});
+        P_(()=>{if(!ok.v)return null;BT.shake=14;sfx('hit');NOW(aliveEn().map(e=>()=>e.alive?dmgEnemy(e,phys(st().atk,e.def,f)):null));return '一の太刀！ 敵全体を 斬り裂く！';});
+        P_(()=>{if(!ok.v||!aliveEn().length)return null;BT.shake=18;sfx('magic');NOW(aliveEn().map(e=>()=>e.alive?dmgEnemy(e,magd(st().mag,e.def,f)):null));return '二の太刀！ 魔の 刃が 敵全体を 薙ぐ！';});
         P_(()=>ok.v?`（MP ${fmt(cost)}を 注ぎこんだ${nb?`・バフ ${nb}つ 上乗せ ×${bm}`:''}）`:null);break;}
       case 'limit':P_(()=>{if(!ok.v)return null;BT.shake=16;sfx('g5');let rv=0;BT.pt.forEach(t=>{const cc=G.chars[t.id];if(!cc)return;if(cc.hp<=0)rv++;t.lim=5;const s2=cstat(t.id,t);cc.hp=s2.hp;cc.mp=s2.mp;t.dead=false;});
         return `！！ リミットオーバー ！！\n${rv?`倒れた 仲間 ${rv}人が よみがえり `:''}全員が 全回復！\nHPと MPの 上限が 100倍に なった！（5ターン）`;});break;
@@ -3254,7 +3254,7 @@ function skDesc(k,id){const s=SK[k];if(!s)return '';const tg={enemy:'敵1体',en
   switch(s.k){
     case 'tthate':return '3ターンの 間 敵の 攻撃を\nすべて 自分に 引きつけ\n自分の 守備力を 60% あげる';
     case 'sqrt':return '敵全体の HPを 平方根に する\n（ボスは 残りHPの 1/4を 削る）';
-    case 'rasetsu':return '自分の MPを 100だけ 残して すべて 刃に 込め\n敵1体に 物理と 魔法の 二太刀を 浴びせる。\n使った MPが 多いほど・バフが 多いほど 強い';
+    case 'rasetsu':return '自分の MPを 100だけ 残して すべて 刃に 込め\n敵全体に 物理と 魔法の 二太刀を 浴びせる。\n使った MPが 多いほど・バフが 多いほど 強い';
     case 'limit':return '倒れた 味方を 復活させ 全員を 全回復。\n5ターンの 間 みかた全員の\nHPと MPの 上限が 100倍に なる';
     case 'sing':return '発動すると ランダムな ターン後に\n特異点に 到達し みかた全員の 全ステータスが\nバトル終了まで 5倍に 急上昇する';
     case 'krmz1':return '魔力の 3割を 燃やし\nその 半分を 自分の 攻撃力に 上乗せする\n（戦闘中 ずっと／重ねがけ できる）';
