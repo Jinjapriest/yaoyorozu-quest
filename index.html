@@ -552,6 +552,7 @@ const BASE_SKILLS={
   kurou_issen:{name:'黄泉への 一閃',mp:30,target:'enemies',kind:'phys',power:3.8,verb:'振るった'},
   kurou_yomi:{name:'黄泉還り',mp:24,target:'allies',kind:'heal',power:1.8,revive:true,verb:'唱えた'},
   phi_spiral:{name:'事象の地平線',mp:34,target:'enemies',kind:'mag',power:4.4,verb:'ひらいた'},
+  ittou:{name:'一刀羅刹',mp:100,target:'enemy',kind:'rasetsu',verb:'放った'},
   limitover:{name:'リミットオーバー',mp:1,target:'allies',kind:'limit',verb:'発動した'},
   phi_sing:{name:'技術的特異点（シンギュラリティ）',mp:50,target:'allies',kind:'sing',verb:'起動した'},
   rt_fission:{name:'核分裂',mp:36,target:'enemies',kind:'mag',power:4.6,verb:'おこした'},rt_conden:{name:'凝縮',mp:30,target:'allies',kind:'buff',stat:'atk',amount:1.0,turns:4,verb:'おこした'},rt_sqrt:{name:'√（平方根）',mp:60,target:'enemies',kind:'sqrt',verb:'ひらいた'},
@@ -1398,9 +1399,9 @@ function fullHeal(){for(const id of ownedChars()){const s=cstat(id);G.chars[id].
 function addChar(id){const c=G.chars[id];if(c){const was=xrReady(id);c.dup=Math.min(999,c.dup+1);if(!was&&xrReady(id)){applyXR();xrNews.push(id);}return false;}G.chars[id]={lv:1,exp:0,dup:0,wpn:null,hp:1,mp:0};const s=cstat(id);G.chars[id].hp=s.hp;G.chars[id].mp=s.mp;return true;}
 /* XR：神と仏陀は 基礎Lv100で 全てを超越せし 存在に なる */
 const XRSK={aiki:'toku',yushi:'psyche',oyaji:'imashika',koume:'bottle',menchi:'henkao',takeshi:'shitsumon',tatekun:'absolute',mado:'tomouta',misuzu:'tairyo',manabu:'jiriki',mamoru:'ohirune',gitazamurai:'gzlive',violinokami:'okamicon',takao:'ranryo',tomoya:'kakuhyper',jouchan:'predplant',tagaba:'teiaiou',momo:'moekyun',izanagi:'kuniumi',izanami:'yomotsu',amaterasu:'ujigami',susanoo:'unabarising',tsukuyomi:'nightparry',okuninushi:'kunizukuri',buddha:'yuiga',umagami:'nantoka'};
-const XR_MPR=.6,skCost=(id,k)=>k==='limitover'?1:id==='legend_itsuku'&&SK[k]?100:SK[k]&&SK[k].k==='xr'?(XRSK[id]===k&&!isXR(id)?Math.min(cstat(id).mp,Math.ceil(cstat(id).mp*XR_MPR*1.5)):Math.ceil(cstat(id).mp*XR_MPR)):SK[k].mp;
+const XR_MPR=.6,skCost=(id,k)=>k==='ittou'?(G.chars[id]&&G.chars[id].mp>100?G.chars[id].mp-100:101):k==='limitover'?1:id==='legend_itsuku'&&SK[k]?100:SK[k]&&SK[k].k==='xr'?(XRSK[id]===k&&!isXR(id)?Math.min(cstat(id).mp,Math.ceil(cstat(id).mp*XR_MPR*1.5)):Math.ceil(cstat(id).mp*XR_MPR)):SK[k].mp;
 var ITSUKU_SK=null;const itsukuSk=()=>{if(ITSUKU_SK)return ITSUKU_SK;const S=new Set();for(const d of Object.values(CH)){if(d.id==='itsuku'||d.id==='legend_itsuku')continue;(d.sk||[]).forEach(k=>S.add(k));}Object.values(XRSK).forEach(k=>S.add(k));['shoranjo','chogeishi'].forEach(k=>S.add(k));return ITSUKU_SK=[...S].filter(k=>SK[k]);};
-const skillsOf=id=>{if(id==='itsuku'||id==='legend_itsuku'){const b=itsukuSk().slice();if(id==='legend_itsuku'){const xs=[];Object.values(CH).forEach(d=>{if(!d._base&&RAR[d.rar]&&RAR[d.rar].n==='XXR')(d.sk||[]).forEach(k=>{if(SK[k])xs.push(k);});});['w_bh1yen','w_rootboom','w_godshintai'].forEach(w=>{if(WSK[w]&&SK[WSK[w]])xs.push(WSK[w]);});const top=['limitover',...new Set(xs)];for(let i=b.length-1;i>=0;i--)if(top.includes(b[i]))b.splice(i,1);b.unshift(...top);}if(typeof wSkills==='function')wSkills(id).forEach(k=>{if(!b.includes(k))b.push(k);});return b;}const d=CH[id];let b=(id==='takao'&&isXR(id)?['shoranjo','chogeishi']:(d.sk||[])).filter(k=>SK[k]);if(XRSK[id]&&SK[XRSK[id]]&&(isXR(id)||(G&&G.chars&&G.chars[id])))b=b.concat([XRSK[id]]);if(typeof spearPair==='function'&&spearPair(id)&&!(typeof BT!=='undefined'&&BT&&BT.ngUsed))b=b.concat(['addimpact']);if(typeof ngReady==='function'&&ngReady(id))b=b.concat(['neongenesis']);if(typeof hasUmegae==='function'&&hasUmegae(id))b=b.concat(['sakatari']);if(typeof wSkills==='function')b=b.concat(wSkills(id).filter(k=>!b.includes(k)));if(id==='tagaba'&&SK.goddice){const inB=typeof BT!=='undefined'&&BT&&BT.pt;if(!inB||(!BT.gdUsed&&gdPinch()))b=b.concat(['goddice']);}return b;};
+const skillsOf=id=>{if(id==='itsuku'||id==='legend_itsuku'){const b=itsukuSk().slice();if(id==='legend_itsuku'){const xs=[];Object.values(CH).forEach(d=>{if(!d._base&&RAR[d.rar]&&RAR[d.rar].n==='XXR')(d.sk||[]).forEach(k=>{if(SK[k])xs.push(k);});});['w_bh1yen','w_rootboom','w_godshintai'].forEach(w=>{if(WSK[w]&&SK[WSK[w]])xs.push(WSK[w]);});const top=['limitover','ittou',...new Set(xs)];for(let i=b.length-1;i>=0;i--)if(top.includes(b[i]))b.splice(i,1);b.unshift(...top);}if(typeof wSkills==='function')wSkills(id).forEach(k=>{if(!b.includes(k))b.push(k);});return b;}const d=CH[id];let b=(id==='takao'&&isXR(id)?['shoranjo','chogeishi']:(d.sk||[])).filter(k=>SK[k]);if(XRSK[id]&&SK[XRSK[id]]&&(isXR(id)||(G&&G.chars&&G.chars[id])))b=b.concat([XRSK[id]]);if(typeof spearPair==='function'&&spearPair(id)&&!(typeof BT!=='undefined'&&BT&&BT.ngUsed))b=b.concat(['addimpact']);if(typeof ngReady==='function'&&ngReady(id))b=b.concat(['neongenesis']);if(typeof hasUmegae==='function'&&hasUmegae(id))b=b.concat(['sakatari']);if(typeof wSkills==='function')b=b.concat(wSkills(id).filter(k=>!b.includes(k)));if(id==='tagaba'&&SK.goddice){const inB=typeof BT!=='undefined'&&BT&&BT.pt;if(!inB||(!BT.gdUsed&&gdPinch()))b=b.concat(['goddice']);}return b;};
 /* 味方が 負けそうか：半数以上が 戦闘不能、 または HP合計が 30%以下 */
 function gdPinch(){if(typeof BT==='undefined'||!BT||!BT.pt)return false;const n=BT.pt.length,dead=BT.pt.filter(t=>!isAlive(t)).length;let hp=0,mx=0;BT.pt.forEach(t=>{hp+=Math.max(0,G.chars[t.id].hp);mx+=cstat(t.id,t).hp;});return (n>1&&dead>=Math.ceil(n/2))||hp/Math.max(1,mx)<=.3;}
 let xrNews=[];const XR_MUL=2.4,XR_LV=100,XR_LVS={takao:40},xrCand=id=>!!CH[id]&&(id==='buddha'||id==='takao'||isGod(id));
@@ -3041,6 +3042,10 @@ function pAct(i){
       case 'sqrt':P_(()=>{if(!ok.v)return null;const L=BT.en.filter(e=>e.alive&&e.hp>0);if(!L.length)return null;sfx('magic');BT.shake=10;
         const out=L.map(e=>{const b=e.hp;e.hp=e.dboss||e.boss?Math.max(1,Math.floor(b*.75)):Math.max(1,Math.floor(Math.sqrt(b)));return `${e.name}の HP ${fmt(b)} → ${fmt(e.hp)}`;});
         return '√ が 敵の 存在を 開平した！\n'+out.slice(0,3).join('\n');});break;
+      case 'rasetsu':{const nb=[m.ab>0,m.db>0,!!m.sing,m.lim>0,(m.mgMul||1)>1,(m.atMul||1)>1,(m.atAdd||0)>0,(m.mgAdd||0)>0,m.regen>0,m.shield>0].filter(Boolean).length,bm=1+nb*.5,f=(1+cost/200)*bm*rm;BT.rsInfo={mp:cost,nb};
+        P_(()=>{if(!ok.v)return null;const e=liveEn(cmd.t);if(!e)return null;BT.shake=14;sfx('hit');return '一の太刀！\n'+dmgEnemy(e,phys(st().atk,e.def,f));});
+        P_(()=>{if(!ok.v)return null;const e=liveEn(cmd.t);if(!e)return null;BT.shake=18;sfx('magic');return '二の太刀！\n'+dmgEnemy(e,magd(st().mag,e.def,f));});
+        P_(()=>ok.v?`（MP ${fmt(cost)}を 注ぎこんだ${nb?`・バフ ${nb}つ 上乗せ ×${bm}`:''}）`:null);break;}
       case 'limit':P_(()=>{if(!ok.v)return null;BT.shake=16;sfx('g5');let rv=0;BT.pt.forEach(t=>{const cc=G.chars[t.id];if(!cc)return;if(cc.hp<=0)rv++;t.lim=5;const s2=cstat(t.id,t);cc.hp=s2.hp;cc.mp=s2.mp;t.dead=false;});
         return `！！ リミットオーバー ！！\n${rv?`倒れた 仲間 ${rv}人が よみがえり `:''}全員が 全回復！\nHPと MPの 上限が 100倍に なった！（5ターン）`;});break;
       case 'sing':P_(()=>{if(!ok.v)return null;if(m.sing)return '特異点は すでに 越えている…';if(BT.pt.some(t=>t.singT>0))return 'すでに 自己改良が 進んでいる…\n（そのときは 突然 やってくる）';m.singT=1+Math.floor(rnd()*5);sfx('magic');return `${CH[m.id].short}の 演算が 自己改良を はじめた…\nいつか 特異点に 到達する！`;});break;
@@ -3249,6 +3254,7 @@ function skDesc(k,id){const s=SK[k];if(!s)return '';const tg={enemy:'敵1体',en
   switch(s.k){
     case 'tthate':return '3ターンの 間 敵の 攻撃を\nすべて 自分に 引きつけ\n自分の 守備力を 60% あげる';
     case 'sqrt':return '敵全体の HPを 平方根に する\n（ボスは 残りHPの 1/4を 削る）';
+    case 'rasetsu':return '自分の MPを 100だけ 残して すべて 刃に 込め\n敵1体に 物理と 魔法の 二太刀を 浴びせる。\n使った MPが 多いほど・バフが 多いほど 強い';
     case 'limit':return '倒れた 味方を 復活させ 全員を 全回復。\n5ターンの 間 みかた全員の\nHPと MPの 上限が 100倍に なる';
     case 'sing':return '発動すると ランダムな ターン後に\n特異点に 到達し みかた全員の 全ステータスが\nバトル終了まで 5倍に 急上昇する';
     case 'krmz1':return '魔力の 3割を 燃やし\nその 半分を 自分の 攻撃力に 上乗せする\n（戦闘中 ずっと／重ねがけ できる）';
@@ -3340,7 +3346,7 @@ const battleScr={full:true,upd:battleUpd,drw(a){
       txt(`やくそう ×${G.items.herb}`,134,218,'#bcbcbc','left',112);}}
   }else{win(0,150,256,86);BT.log.forEach((l,k)=>txt(l,12,160+k*17,'#fcfcfc','left',232));}
   if(G.auto&&BT.ph!=='end')txtS('オート中（Bで解除）',246,134,'#f8b800','right');
-  if(BT.singFx){const F=BT.singFx;if(F.k==='limit')drawLimitFx(F.t);else if(F.k==='horizon')drawHorizonFx(F.t);else if(F.k==='mugen')drawMugenFx(F.t);else if(F.k==='fission')drawFissionFx(F.t);else if(F.k==='conden')drawCondenFx(F.t);else if(F.k==='sqrt')drawSqrtFx(F.t,F.vals||[]);else drawSingFx(F.t,F.id);}
+  if(BT.singFx){const F=BT.singFx;if(F.k==='rasetsu')drawRasetsuFx(F.t);else if(F.k==='limit')drawLimitFx(F.t);else if(F.k==='horizon')drawHorizonFx(F.t);else if(F.k==='mugen')drawMugenFx(F.t);else if(F.k==='fission')drawFissionFx(F.t);else if(F.k==='conden')drawCondenFx(F.t);else if(F.k==='sqrt')drawSqrtFx(F.t,F.vals||[]);else drawSingFx(F.t,F.id);}
 }};
 /* φさん 専用演出：事象の地平線・無限有限 */
 function drawLimitFx(t){const c=ctx,E=x=>Math.min(1,Math.max(0,x)),cx=128,cy=92;
@@ -3358,7 +3364,19 @@ function drawLimitFx(t){const c=ctx,E=x=>Math.min(1,Math.max(0,x)),cx=128,cy=92;
     if(t>96)txtS('倒れた 仲間も よみがえる！',cx,74,'#7ee07e','center');}
   if(t>=112&&t<132){c.globalAlpha=1-(t-112)/20;R(0,0,256,240,'#fcfcfc');c.globalAlpha=1;}
   if(t<20)txtS('伝説の 開発者が 上限を 書き換える…',cx,20,'#bcbcbc','center');}
-const PHI_FX={limitover:'limit',phi_spiral:'horizon',phi_mugen:'mugen',rt_fission:'fission',rt_conden:'conden',rt_sqrt:'sqrt'};
+function drawRasetsuFx(t){const c=ctx,E=x=>Math.min(1,Math.max(0,x)),I_=BT.rsInfo||{mp:0,nb:0},cx=128,cy=96;
+  c.globalAlpha=E(t/10)*.93;R(0,0,256,240,'#140004');c.globalAlpha=1;
+  for(let k=0;k<26;k++){const a=k*2.39+t*.03,r0=Math.max(0,130-((t*3+k*23)%130));if(t<70)R(Math.round(cx+Math.cos(a)*r0),Math.round(cy+Math.sin(a)*r0*.7),2,2,k%2?'#3cbcfc':'#a800fc');}
+  if(t<40){const g=1-E(t/34);R(48,176,160,8,'#3c3c3c');R(48,176,Math.round(160*g),8,'#3cbcfc');txtS(`MP ${fmt(Math.round(I_.mp*E(t/34)))} を 刃へ…`,cx,160,'#a4e4fc','center');txtS('のこり MP 100',cx,190,'#7c7c7c','center');}
+  const bl=E((t-14)/30);if(t>=14&&t<76){const h=Math.round(150*bl),gl=`hsl(${(t*9)%360},100%,80%)`;R(cx-5,cy-70,10,h,'#000');R(cx-3,cy-70,6,h,'#dcdce8');R(cx-1,cy-70,2,h,gl);R(cx-12,cy+78-6,24,5,'#f8b800');R(cx-3,cy+83-6,6,18,'#5c1c1c');
+    if(bl>=1)big('一刀羅刹',cx+((t*5)%3)-1,24,'#fc3c3c','center',26);if(I_.nb&&t>50)txtS(`バフ ${I_.nb}つ を 上乗せ！`,cx,58,'#7ee07e','center');}
+  const sl=(t0,col,dir)=>{if(t<t0)return;const k=E((t-t0)/8),x0=dir>0?-10:266,x1=x0+dir*276*k;c.strokeStyle=col;c.lineWidth=t-t0<14?5:2;c.globalAlpha=1-E((t-t0-14)/40);c.beginPath();c.moveTo(x0,dir>0?30:30);c.lineTo(x1,30+190*k);c.stroke();c.lineWidth=1;c.strokeStyle='#fcfcfc';c.stroke();c.globalAlpha=1;};
+  sl(76,'#fc3c3c',1);sl(100,'#a858f8',-1);
+  if(t>=76&&t<84){c.globalAlpha=1-(t-76)/8;R(0,0,256,240,'#fcfcfc');c.globalAlpha=1;}
+  if(t>=100&&t<108){c.globalAlpha=1-(t-100)/8;R(0,0,256,240,'#e0c8fc');c.globalAlpha=1;}
+  if(t>=84)txtS('一の太刀 ― 物理',cx-50,150,'#fc7460','center');if(t>=108)txtS('二の太刀 ― 魔法',cx+50,170,'#c8a8fc','center');
+  if(t>=120)big('羅 刹',cx,90,`hsl(${(t*6)%360},100%,70%)`,'center',30);}
+const PHI_FX={ittou:'rasetsu',limitover:'limit',phi_spiral:'horizon',phi_mugen:'mugen',rt_fission:'fission',rt_conden:'conden',rt_sqrt:'sqrt'};
 function drawHorizonFx(t){const c=ctx,cx=128,cy=80,E=x=>Math.min(1,Math.max(0,x));
   c.globalAlpha=E(t/15)*.9;R(0,0,256,240,'#000');c.globalAlpha=1;
   // 光が 曲げられて 吸いこまれる
