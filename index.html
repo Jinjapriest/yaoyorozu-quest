@@ -4300,15 +4300,15 @@ const SHURA_P=[['修羅の 亡者','bones','#3c3c3c','#d82800'],['血まみれ�
 const shuraS=()=>G.shura||(G.shura={best:{},clr:{},n:0});
 const shuraPool=()=>chList().filter(p=>p.rar===6&&!noGachaC(p.id));
 /* ===================== トガの試練（トヨカワの 奥山・砥鹿の 神域）：2択の 分岐。 片方は 宝箱、 片方は まもの。
-   13回 続けて 同じ側（宝箱だけ or まものだけ）なら 超豪華報酬。 その後 エクストラ（15連続 1/16384・17連続 1/65536） ===================== */
+   14回 続けて 同じ側（宝箱だけ or まものだけ）なら 超豪華報酬。 その後 エクストラ（15連続 1/16384・17連続 1/65536） ===================== */
 const togaS=()=>{if(!G.toga)G.toga={best:0,runs:0,clr:0,ex1:0,ex2:0};return G.toga;};
 let TG_R=null,TG_FORCE=null;
-const TG_GOAL=[13,15,17],TG_ODDS=[4096,16384,65536];
+const TG_GOAL=[14,15,17],TG_ODDS=[8192,16384,65536];
 const TG_REW=[{coins:1e14,tk:1e13,t:['100兆イェソ','ガチャチケット 10兆枚']},
   {coins:1e16,tk:1e15,xrtk:1e4,t:['1京イェソ','ガチャチケット 1000兆枚','XR確定チケット 1万枚']},
   {coins:1e18,tk:1e17,xrtk:1e6,armtk:1e6,t:['100京イェソ','ガチャチケット 10京枚','XR確定チケット 100万枚','鎧ガチャチケット 100万枚']}];
 function togaEnter(){const S=togaS();
-  dialog(['トヨカワの 奥山…\n砥鹿の 神域に 足を ふみいれた。','山道が 二つに 分かれている。\nかたほうには 宝箱、 もうかたほうには まものが ひそむ。','13回 続けて「宝箱だけ」か「まものだけ」を\n引きあてれば 神域の 大いなる 恵みが 授かる…\n（途中で 入れかわったら そこで 終わり）'],()=>{
+  dialog(['トヨカワの 奥山…\n砥鹿の 神域に 足を ふみいれた。','山道が 二つに 分かれている。\nかたほうには 宝箱、 もうかたほうには まものが ひそむ。','14回 続けて「宝箱だけ」か「まものだけ」を\n引きあてれば 神域の 大いなる 恵みが 授かる…\n（途中で 入れかわったら そこで 終わり）'],()=>{
     choice(`トガの試練に 挑みますか？\n最高 ${S.best}連続　挑戦 ${fmt(S.runs)}回　達成 ${S.clr}回`,['挑む','やめる'],k=>{if(k!==0)return;S.runs++;save();TG_R={step:0,type:null,hist:[],lv:0};togaFork();},120);});}
 function togaEnd(){TG_R=null;save();}
 function togaGive(o){for(const k in o){if(k==='t')continue;if(k==='coins')noCount(()=>{G.coins+=o.coins;});else G.items[k]=(G.items[k]||0)+o[k];}save();}
@@ -4325,7 +4325,7 @@ function togaAfter(){const Q=TG_R,S=togaS();if(!Q)return;
   if(Q.step===TG_GOAL[Q.lv]){const rw=TG_REW[Q.lv];togaGive(rw);if(Q.lv===0)S.clr++;else if(Q.lv===1)S.ex1++;else S.ex2++;save();sfx('g5');
     const nm=Q.type==='t'?'宝箱':'まもの',pg=[`！！ ${nm} ${Q.step}連続 ！！`,Q.lv===0?'砥鹿の 神域が 金色に かがやいた！\n神域の 大いなる 恵みを 授かった！':`エクストラチャレンジ 達成！！（1/${fmt(TG_ODDS[Q.lv])}）`,'手に入れた！\n'+rw.t.join('\n')];
     if(Q.lv>=2){pg.push('…もう この山に 試練は 残っていない。\n神域の 主に 認められた！');togaEnd();dialog(pg);return;}
-    dialog(pg,()=>choice(`エクストラチャレンジに 挑みますか？\nあと 2回 ${nm}を 続けて 引けば\n${TG_REW[Q.lv+1].t[0]} ほか（1/${fmt(TG_ODDS[Q.lv+1])}）\n（失敗しても 今の 報酬は なくならない）`,['挑む','山を おりる'],k=>{if(k===0){Q.lv++;togaFork();}else{togaEnd();dialog('山を おりた。');}},150));return;}
+    dialog(pg,()=>choice(`エクストラチャレンジに 挑みますか？\nあと ${TG_GOAL[Q.lv+1]-TG_GOAL[Q.lv]}回 ${nm}を 続けて 引けば\n${TG_REW[Q.lv+1].t[0]} ほか（1/${fmt(TG_ODDS[Q.lv+1])}）\n（失敗しても 今の 報酬は なくならない）`,['挑む','山を おりる'],k=>{if(k===0){Q.lv++;togaFork();}else{togaEnd();dialog('山を おりた。');}},150));return;}
   togaFork();}
 function togaEnemies(sp,en,ta){const n=sp.step,t=Math.min(12,Math.max(ta,5)+Math.floor(n/4));
   if(sp.goal){const g=mkEnemy(t,['砥鹿の 大神使','beast','#f8f8f0','#d82800']);g.w=60;g.h=60;for(const q of ['maxhp','hp'])g[q]=Math.round(g[q]*6);for(const q of ['atk','mag','def'])g[q]=Math.round(g[q]*1.5);g.magic=true;g.dboss=true;en.push(g);}
