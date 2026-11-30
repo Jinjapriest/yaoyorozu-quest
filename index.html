@@ -1387,8 +1387,8 @@ function blessMul(){return G.bless&&G.bless.left>0?1+G.bless.pct/100:1;}
 function wstat(id){const d=WPD[id],w=G.weapons[id];if(!d||!w)return{atk:0,mag:0};const p=(d.pow??WPOW[d.rar])*(1+(w.lv-1)*.06)*(1+w.dup*.1),t=WT[d.type];return{atk:Math.round(p*t.a),mag:Math.round(p*t.m)};}
 function partyBonus(){const mk=G.party.filter(id=>CH[id]&&CH[id].special==='miko');if(!mk.length||!G.party.some(id=>isKannushi(id)))return 1;return 1+Math.max(...mk.map(id=>.1+.04*CH[id].rar));}
 function cstat(id,m){
-  const d=CH[id],c=G.chars[id],lm=1+(c.lv-1)*.08,dm=1+c.dup*.1,bl=blessMul(),gb=(w,o)=>{const k=GOD_BOOST[w]&&isGod(id)?GOD_BOOST[w]:1;return{atk:o.atk*k,mag:o.mag*k};},w0=c.wpn&&WPD[c.wpn]?gb(c.wpn,wstat(c.wpn)):{atk:0,mag:0},w1=twoSlot(id)&&c.wpn2&&WPD[c.wpn2]?gb(c.wpn2,wstat(c.wpn2)):{atk:0,mag:0},w3=isLegend(id)&&c.wpn3&&WPD[c.wpn3]?gb(c.wpn3,wstat(c.wpn3)):{atk:0,mag:0},WM=id==='takao'?1.2:1,w={atk:(w0.atk+w1.atk+w3.atk)*WM,mag:(w0.mag+w1.mag+w3.mag)*WM};
-  let atk=(d.atk*lm*dm+w.atk)*bl,mag=(d.mag*lm*dm+w.mag)*bl,def=d.def*lm*dm*bl,spd=d.spd*(1+(c.lv-1)*.012)*dm;
+  const d=CH[id],c=G.chars[id],awm=awakeMul(c.lv),lm=(1+(c.lv-1)*.08)*awm,dm=1+c.dup*.1,bl=blessMul(),gb=(w,o)=>{const k=GOD_BOOST[w]&&isGod(id)?GOD_BOOST[w]:1;return{atk:o.atk*k,mag:o.mag*k};},w0=c.wpn&&WPD[c.wpn]?gb(c.wpn,wstat(c.wpn)):{atk:0,mag:0},w1=twoSlot(id)&&c.wpn2&&WPD[c.wpn2]?gb(c.wpn2,wstat(c.wpn2)):{atk:0,mag:0},w3=isLegend(id)&&c.wpn3&&WPD[c.wpn3]?gb(c.wpn3,wstat(c.wpn3)):{atk:0,mag:0},WM=id==='takao'?1.2:1,w={atk:(w0.atk+w1.atk+w3.atk)*WM,mag:(w0.mag+w1.mag+w3.mag)*WM};
+  let atk=(d.atk*lm*dm+w.atk)*bl,mag=(d.mag*lm*dm+w.mag)*bl,def=d.def*lm*dm*bl,spd=d.spd*(1+(c.lv-1)*.012)*awm*dm;
   const xm=isXR(id)?XR_MUL:1;if(xm>1){atk*=xm;mag*=xm;def*=xm;spd*=xm;}
   if(spearPair(id)){atk*=PAIR_MUL;mag*=PAIR_MUL;def*=PAIR_MUL;spd*=PAIR_MUL;}
   const gm=(hasGaius(id)?GAIUS_MUL:1)*(id==='itsuku'&&hasSkW(id,'w_brokenpc')?3:1)*(id==='legend_itsuku'?10:1);if(gm>1){atk*=gm;mag*=gm;def*=gm;spd*=gm;}
@@ -1399,7 +1399,7 @@ function cstat(id,m){
   const am=typeof armMul==='function'?armMul(id):{hp:1,mp:1,atk:1,mag:1,def:1,spd:1};atk*=am.atk;mag*=am.mag;def*=am.def;spd*=am.spd;
   const pm=spearPair(id)?PAIR_MUL:1,ngm=typeof BT!=='undefined'&&BT&&BT.ng&&G.party.includes(id)?1.5:1;
   const lmx=m&&m.lim>0?100:1;
-  return{hp:Math.max(1,Math.round(d.hp*lm*dm*bl*(1+ma)*shk*aj*xm*pm*ngm*gm*am.hp*lmx)),mp:Math.round(d.mp*(1+(c.lv-1)*.015)*dm*xm*pm*ngm*gm*am.mp*lmx),atk:Math.round(atk),mag:Math.round(mag),def:Math.round(def),spd:Math.max(1,Math.round(spd))};
+  return{hp:Math.max(1,Math.round(d.hp*lm*dm*bl*(1+ma)*shk*aj*xm*pm*ngm*gm*am.hp*lmx)),mp:Math.round(d.mp*(1+(c.lv-1)*.015)*awm*dm*xm*pm*ngm*gm*am.mp*lmx),atk:Math.round(atk),mag:Math.round(mag),def:Math.round(def),spd:Math.max(1,Math.round(spd))};
 }
 function fixHp(id){const s=cstat(id),c=G.chars[id];c.hp=clamp(c.hp,0,s.hp);c.mp=clamp(c.mp,0,s.mp);}
 function fullHeal(){for(const id of ownedChars()){const s=cstat(id);G.chars[id].hp=s.hp;G.chars[id].mp=s.mp;}}
@@ -1538,7 +1538,7 @@ function fixSave(){
   for(const k in d)if(G[k]==null)G[k]=d[k];
   if(!G.plv)G.plv=1;if(G.pexp==null)G.pexp=0;
   if(G.items.tk==null)G.items.tk=0;if(G.items.armtk==null)G.items.armtk=0;if(!G.armor)G.armor={};if(G.items.srtk==null)G.items.srtk=0;if(G.items.urtk==null)G.items.urtk=0;if(!G.items.tok)G.items.tok=[0,0,0];while(G.items.b.length<5)G.items.b.push(0);while(G.items.o.length<5)G.items.o.push(0);applyRevived();applyGimOcc();VIL.forEach((v,i)=>{if(v.dict&&!v.dict.gim)setT(v.x,v.y,occupied(i)?T.DICT:T.CITY);});if(!G.mine&&garubaFree())G.mine=newMine();for(const k in d.bank)if(G.bank[k]==null)G.bank[k]=d.bank[k];
-  if(G.ukaiho&&G.ukaiho.rank>=2)G.cap3=1;wcopyReg();applyXR();wrapCoins();
+  if(G.ukaiho&&G.ukaiho.rank>=2)G.cap3=1;if(G.shura&&G.shura.n>=3&&!G.awOrbGot){G.awOrbGot=1;G.items.awaketama=(G.items.awaketama||0)+1;}wcopyReg();applyXR();wrapCoins();
   G.party=G.party.filter(id=>CH[id]&&G.chars[id]);
   if(typeof spearClash==='function'&&spearClash(G.party))G.party.forEach(id=>{const c=G.chars[id];if(baseW(c.wpn)==='w_gaius')c.wpn=null;if(baseW(c.wpn2)==='w_gaius')c.wpn2=null;});
   if(!G.party.length){const o=ownedChars();if(!o.length){addChar('yusha1');}G.party=[ownedChars()[0]];}
@@ -2436,7 +2436,7 @@ function charDetail(id,after){
       R(10,14,52,56,isXR(id)?`hsl(${(frame*3)%360},60%,30%)`:'#24188c');drawChar(id,12,20,(frame>>4)&1,3);
       {const rr=crar(id);txt(RAR[rr].n+(RAR[rr].lab?'（'+RAR[rr].lab+'）':''),70,12,rcol(rr),'left',176);}
       txt(d.name,70,24,'#fcfcfc','left',176);
-      txt(`Lv ${fmt(c.lv)} / ${fmt(LVCAP())}`,70,38,'#f8b800');txt(`基礎Lv ${c.dup+1}`,244,38,'#7ee07e','right');
+      txt(`Lv ${fmt(c.lv)} / ${fmt(LVCAP())}`+(awakeMul(c.lv)>1?`　覚醒×${awakeMul(c.lv)}`:''),70,38,awakeMul(c.lv)>1?`hsl(${(frame*6)%360},100%,70%)`:'#f8b800','left',130);txt(`基礎Lv ${c.dup+1}`,244,38,'#7ee07e','right');
       const pr=c.lv>=LVCAP()?1:c.exp/need(c.lv);R(70,51,170,4,'#3c3c3c');R(70,51,Math.round(170*pr),4,'#3cbcfc');
       txt(c.lv>=LVCAP()?'最大レベル':`次のLvまで ${fmt(need(c.lv)-c.exp)}`,70,58,'#bcbcbc','left',176);
       const L=[`HP ${fmt(c.hp)}/${fmt(s.hp)}`,`MP ${fmt(c.mp)}/${fmt(s.mp)}`,`攻撃 ${fmt(s.atk)}`,`魔力 ${fmt(s.mag)}`,`守備 ${fmt(s.def)}`,`素早さ ${fmt(s.spd)}`];
@@ -2588,10 +2588,10 @@ function weaponDetail(wid,after){
 }
 function itemScr(){
   const m=mkMenu([],{x:4,y:20,w:200,rows:9,title:'どうぐ'});m.rows=9;
-  const refresh=()=>{armS();m.items=[{t:'やくそう（HP40%回復）',r:'×'+fmt(G.items.herb),dis:G.items.herb<=0},{t:'鎧図鑑を 見る',r:`チケ×${fmt(G.items.armtk)}`,col:'#f8d878'},
+  const refresh=()=>{armS();m.items=[{t:'やくそう（HP40%回復）',r:'×'+fmt(G.items.herb),dis:G.items.herb<=0},{t:'鎧図鑑を 見る',r:`チケ×${fmt(G.items.armtk)}`,col:'#f8d878'},{t:G.cap4?'覚醒の宝玉（使用済み）':'覚醒の宝玉（上限解放）',r:'×'+fmt(G.items.awaketama||0),dis:!(G.items.awaketama>0)||G.cap4,col:'#fc74b4'},
     {t:'ガチャチケット',r:'×'+fmt(G.items.tk),dis:true,col:'#bcbcbc'},{t:'SR以上確定チケット',r:'×'+fmt(G.items.srtk),dis:true,col:'#bcbcbc'},{t:'UR確定チケット',r:'×'+fmt(G.items.urtk||0),dis:true,col:'#bcbcbc'},...PRIZE.map((p,k)=>({t:p.n,r:'×'+fmt(G.items.tok[k]),dis:true,col:'#bcbcbc'})),
     ...[0,1,2,3,4].map(k=>({t:BKN(k),r:'×'+fmt(G.items.b[k]||0),dis:true,col:k===4?'#f8b800':'#bcbcbc'})),...[0,1,2,3,4].map(k=>({t:ORN(k),r:'×'+fmt(G.items.o[k]||0),dis:true,col:k===4?'#f8b800':'#bcbcbc'}))];};refresh();
-  push({full:true,canBack:true,upd(){const r=menuUpd(m);if(r==='cancel'){pop();return;}if(r===1){armBook();return;}if(r!==0)return;
+  push({full:true,canBack:true,upd(){const r=menuUpd(m);if(r==='cancel'){pop();return;}if(r===1){armBook();return;}if(r===2){awakeUse(refresh);return;}if(r!==0)return;
       choice('だれに 使いますか？',G.party.map(id=>CH[id].short),k=>{if(k<0)return;const id=G.party[k],s=cstat(id),c=G.chars[id];
         if(c.hp<=0){toast('たおれている 仲間には きかない');return;}G.items.herb--;c.hp=Math.min(s.hp,c.hp+Math.round(s.hp*.4));sfx('heal');toast(`${CH[id].short}の HPが 回復した`);refresh();save();});},
     drw(a){R(0,0,W,H,'#000');menuDraw(m,a);txt('経験値書・祝詞・鍛錬鉱は「キャラ育成」「武器の鍛錬」で使います',8,172,'#bcbcbc','left',240);}});
@@ -4093,7 +4093,13 @@ function fromSrc(q,cb){const B=G.bank;
 function toDest(amt,msg){if(amt<=0){dialog(msg);return;}
   choice(`${msg.split('\n')[0]}\n${fmt(amt)}イェソの 受け取り先は？`,['財布へ','普通預金へ'],k=>{if(k===1){G.bank.sav+=amt;save();dialog(msg+'\n→ 普通預金に 入金しました。');}else{G.coins+=amt;save();dialog(msg+'\n→ 財布に 入れました。');}},96);}
 const WLVCAP=19999;
-const LVCAP=()=>G&&G.cap3?39999:G&&G.cap2?19999:9999;
+const LVCAP=()=>G&&G.cap4?40001:G&&G.cap3?39999:G&&G.cap2?19999:9999;
+/* 覚醒レベル：Lv40000・40001は 基礎能力が 大幅に 上がる */
+const awakeMul=lv=>lv>=40001?10:lv>=40000?3:1;
+function awakeUse(after){if(!(G.items.awaketama>0)||G.cap4)return;if(!G.cap3){dialog(['覚醒の宝玉が 鈍く 光っている…','…まだ 力を 受け止めきれない。\n（レベル上限 39999の 解放後に 使える）']);return;}
+  choice('覚醒の宝玉を 使いますか？\n（キャラの レベル上限が 40001に なる）',['使う','やめる'],k=>{if(k!==0)return;G.items.awaketama--;G.cap4=1;save();sfx('g5');after&&after();
+    dialog(['覚醒の宝玉が 砕け散り… まばゆい 光が 体に 流れこむ！','キャラの レベル上限が\n39999 → 40001 に 上がった！','Lv40000で 基礎能力 3倍、\nLv40001で 基礎能力 10倍に 覚醒する！']);},110);}
+function shuraAwake(pages){const S=shuraS();if(!G.awOrbGot&&S.n>=3){G.awOrbGot=1;G.items.awaketama=(G.items.awaketama||0)+1;save();pages.push('★ 修羅の洞窟を 3回 踏破した！\n「覚醒の宝玉」を 手に入れた！','（どうぐから 使うと\nキャラの レベル上限が 40001に なる）');}}
 function addExp(o,amt,cap=9999){o.exp+=Math.round(amt);while(o.lv<cap&&o.exp>=need(o.lv)){o.exp-=need(o.lv);o.lv++;}if(o.lv>=cap)o.exp=0;}
 const expMul=()=>1+Math.floor((G.career||0)/15)*.1;
 
@@ -4401,9 +4407,9 @@ function shuraWin(pages){const sp=BT.sp,fl=sp.fl,S=shuraS(),o=SHURAS.find(q=>q.i
   const out=()=>{BT=null;if(o)G.pos={x:o.x,y:o.y+1};startField();save();};
   if(fl===11&&sp.boss==='kurou'){S.clr[sp.cv]=(S.clr[sp.cv]||0)+1;S.n++;S.kurou=(S.kurou||0)+1;const V=vgS();V.col=V.col||{};vgDB();
     ['e_'+VG_KUROU[0],'e_'+VG_KUROU[1]].forEach(id=>{V.col[id]=(V.col[id]||0)+2;});G.items.urtk=(G.items.urtk||0)+3;const atn=armTk();const nw=addChar('kurouhane');sfx('g5');fullHeal();save();
-    pages.push('クロウバネ「…見事だ… この 剣… おまえに 託そう」','★ 幻の 修羅の 主を うちたおした！！',`XXR「冥府騎士 クロウバネ」が 仲間に なった！！`+(nw?'':`\n（かぶり：基礎Lv${G.chars.kurouhane.dup+1}に アップ）`),`ヴァンガルドの カードを 手に入れた！\n「${VG_KUROU[0]}」×2\n「${VG_KUROU[1]}」×2`,'UR確定チケット ×3 を 手に入れた！',`鎧ガチャチケット ×${fmt(atn)} を 手に入れた！\n（ガチャの「チケットで 引く」から 使える）`,'修羅の洞窟を 踏破した！');dialog(pages,out);return;}
+    pages.push('クロウバネ「…見事だ… この 剣… おまえに 託そう」','★ 幻の 修羅の 主を うちたおした！！',`XXR「冥府騎士 クロウバネ」が 仲間に なった！！`+(nw?'':`\n（かぶり：基礎Lv${G.chars.kurouhane.dup+1}に アップ）`),`ヴァンガルドの カードを 手に入れた！\n「${VG_KUROU[0]}」×2\n「${VG_KUROU[1]}」×2`,'UR確定チケット ×3 を 手に入れた！',`鎧ガチャチケット ×${fmt(atn)} を 手に入れた！\n（ガチャの「チケットで 引く」から 使える）`,'修羅の洞窟を 踏破した！');shuraAwake(pages);dialog(pages,out);return;}
   if(fl===11){const id=sp.boss,nw=addChar(id),atn=armTk();S.clr[sp.cv]=(S.clr[sp.cv]||0)+1;S.n++;sfx('g5');G.items.found=(G.items.found||0)+1;fullHeal();save();
-    pages.push(`${CH[id].name}「…見事だ。 おまえに ついていこう」`,`XR「${CH[id].name}」が 仲間に なった！！`+(nw?'':`\n（かぶり：基礎Lv${G.chars[id].dup+1}に アップ）`),`鎧ガチャチケット ×${fmt(atn)} を 手に入れた！\n（ガチャの「チケットで 引く」から 使える）`,'修羅の洞窟を 踏破した！');dialog(pages,out);return;}
+    pages.push(`${CH[id].name}「…見事だ。 おまえに ついていこう」`,`XR「${CH[id].name}」が 仲間に なった！！`+(nw?'':`\n（かぶり：基礎Lv${G.chars[id].dup+1}に アップ）`),`鎧ガチャチケット ×${fmt(atn)} を 手に入れた！\n（ガチャの「チケットで 引く」から 使える）`,'修羅の洞窟を 踏破した！');shuraAwake(pages);dialog(pages,out);return;}
   const nx=fl+1,full=fl===3||fl===7||fl===10;
   G.party.forEach(id=>{const st=cstat(id),c=G.chars[id];if(full){c.hp=st.hp;c.mp=st.mp;}else if(c.hp>0){c.hp=Math.min(st.hp,c.hp+Math.round(st.hp*.15));c.mp=Math.min(st.mp,c.mp+Math.round(st.mp*.15));}});
   pages.push(full?(fl===10?'決戦の 前の 泉が わいている…\nHPと MPが 全回復した！':'澄んだ 泉を 見つけた。\nHPと MPが 全回復した！'):'少し 息を ととのえた。\n（HP・MP 15% 回復）');
