@@ -3610,6 +3610,10 @@ function buildTown(vi){
     if(Math.abs(x-cx)<1||npcs.some(p=>p.x===x&&p.y===y)||(C[y-2]&&C[y-2][x]&&C[y-2][x].t==='door'))continue;
     npcs.push({x,y,col:cols[Math.floor(r()*cols.length)],hair:ruin?'#d8d8d8':['#000000','#503000','#7c7c7c'][Math.floor(r()*3)],line:LN[npcs.length%LN.length]});}
   if(ruin)for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const c=C[y][x];if(c.t==='g'&&r()<.12)C[y][x]={t:'flower',weed:1};}
+  /* ナコヤの パチ屋：開店待ちの 列に もり田（ハナハナ専業） */
+  if(fac.includes('pachi')&&v.ai&&/ナコヤ/.test(v.name)&&aiRestored()){for(let y=0;y<h;y++)for(let x=0;x<w;x++){const c=C[y][x];if(c.t==='door'&&c.b.kind==='pachi'){
+    [[-1,'m'],[-2,'開店待ちの 客「…今日 ハナハナの 島 熱いらしいで」'],[-3,'開店待ちの 客「もり田さんの 後ろは 落ち着かんわ…」']].forEach(([dx,ln])=>{const gx=x+dx,gy=y+1;if(gx<1||gy>=h-1)return;
+      for(let i=npcs.length-1;i>=0;i--)if(npcs[i].x===gx&&npcs[i].y===gy)npcs.splice(i,1);npcs.push(ln==='m'?{x:gx,y:gy,morita:true,line:''}:{x:gx,y:gy,col:['#3c5c8c','#7c5c3c'][-dx-2],hair:'#3c2c1c',fix:true,line:ln});});}}}
   if(fac.includes('pachi')&&gamblerToday(vi)){for(let y=0;y<h;y++)for(let x=0;x<w;x++){const c=C[y][x];if(c.t==='door'&&c.b.kind==='pachi'){const gx=Math.min(w-2,x+2),gy=y+1;
     for(let i=npcs.length-1;i>=0;i--)if(npcs[i].x===gx&&npcs[i].y===gy)npcs.splice(i,1);npcs.push({x:gx,y:gy,col:'#3c3c3c',hair:'#000000',gambler:true,shin:shinToday(vi),ura:!shinToday(vi)&&uraToday(vi),line:''});}}}
   let top=0,H2=h;
@@ -3971,7 +3975,7 @@ function drawCell(c,sx,sy,city){
     case 'torii':ground();R(sx+2,sy+4,2,12,'#d82800');R(sx+12,sy+4,2,12,'#d82800');R(sx,sy+1,16,3,'#d82800');R(sx,sy,16,1,'#000');R(sx+2,sy+6,12,2,'#d82800');break;
   }
 }
-function drawNPC(n,x,y,f){if(n.chId){drawChar(n.chId,x,y-8,f,1);if(n.jin&&(frame>>5)&1)txtS('！',x+8,y-16,'#f8b800','center');return;}if(n.zan!=null){const b=f?1:0;pe(x+8,y+11-b,6,5,'#3c0c14');pc(x+8,y+5-b,4,'#3c0c14');R(x+4,y+4-b,8,2,'#d82800');R(x+6,y+4-b,4,1,'#fce0e0');R(x+3,y+14,2,2,'#5c0c1c');R(x+11,y+14,2,2,'#5c0c1c');if((frame>>4)&1)R(x+4,y+6-b,1,4,'#b01020');return;}if(n.gambler&&n.shin){drawShin(x,y,f);if((frame>>5)&1)txtS('！',x+8,y-10,'#f8b800','center');return;}if(n.gambler){const U=n.ura;R(x+4,y+1,8,3,U?'#fcfcfc':'#000');R(x+3,y+2,2,2,U?'#fcfcfc':'#000');R(x+11,y+2,2,2,U?'#fcfcfc':'#000');R(x+5,y+4,6,4,U?'#d8b0a8':'#fcbcb0');R(x+5,y+5,6,1,U?'#d82800':'#000');R(x+3,y+8,10,6,U?'#000':'#3c3c3c');R(x+7,y+8,2,4,U?'#940084':'#d82800');R(x+5,y+14,2,2,'#000');R(x+9,y+14,2,2,'#000');if((frame>>5)&1)txtS('！',x+8,y-10,'#f8b800','center');return;}R(x+5,y+3,6,5,'#fcbcb0');R(x+5,y+2,6,2,n.hair);R(x+6,y+5,1,1,'#000');R(x+9,y+5,1,1,'#000');R(x+4,y+8,8,5,n.col);R(x+4,y+11,8,1,'#000');
+function drawNPC(n,x,y,f){if(n.chId){drawChar(n.chId,x,y-8,f,1);if(n.jin&&(frame>>5)&1)txtS('！',x+8,y-16,'#f8b800','center');return;}if(n.zan!=null){const b=f?1:0;pe(x+8,y+11-b,6,5,'#3c0c14');pc(x+8,y+5-b,4,'#3c0c14');R(x+4,y+4-b,8,2,'#d82800');R(x+6,y+4-b,4,1,'#fce0e0');R(x+3,y+14,2,2,'#5c0c1c');R(x+11,y+14,2,2,'#5c0c1c');if((frame>>4)&1)R(x+4,y+6-b,1,4,'#b01020');return;}if(n.morita){drawMorita(x,y,f);if((frame>>5)&1)txtS('！',x+8,y-10,'#f8b800','center');return;}if(n.gambler&&n.shin){drawShin(x,y,f);if((frame>>5)&1)txtS('！',x+8,y-10,'#f8b800','center');return;}if(n.gambler){const U=n.ura;R(x+4,y+1,8,3,U?'#fcfcfc':'#000');R(x+3,y+2,2,2,U?'#fcfcfc':'#000');R(x+11,y+2,2,2,U?'#fcfcfc':'#000');R(x+5,y+4,6,4,U?'#d8b0a8':'#fcbcb0');R(x+5,y+5,6,1,U?'#d82800':'#000');R(x+3,y+8,10,6,U?'#000':'#3c3c3c');R(x+7,y+8,2,4,U?'#940084':'#d82800');R(x+5,y+14,2,2,'#000');R(x+9,y+14,2,2,'#000');if((frame>>5)&1)txtS('！',x+8,y-10,'#f8b800','center');return;}R(x+5,y+3,6,5,'#fcbcb0');R(x+5,y+2,6,2,n.hair);R(x+6,y+5,1,1,'#000');R(x+9,y+5,1,1,'#000');R(x+4,y+8,8,5,n.col);R(x+4,y+11,8,1,'#000');
   R(x+5,y+13+(f?0:1),2,3-(f?0:1),'#3c3c3c');R(x+9,y+13+(f?1:0),2,3-(f?1:0),'#3c3c3c');}
 const townScr={full:true,mv:null,bt:0,
   upd(){
@@ -3986,9 +3990,9 @@ const townScr={full:true,mv:null,bt:0,
     if(!dx&&!dy&&fieldPtr){const cam=townCam(),px=fieldPtr.x-(TW.px*16-cam.x+8),py=fieldPtr.y-(TW.py*16-cam.y+8);if(Math.abs(px)>8||Math.abs(py)>8){if(Math.abs(px)>Math.abs(py))dx=Math.sign(px);else dy=Math.sign(py);}}
     if(!dx&&!dy)return;
     const nx=TW.px+dx,ny=TW.py+dy,npc=TW.npcs.find(p=>p.x===nx&&p.y===ny),c=(TW.C[ny]||[])[nx];
-    if(npc){if(fresh){if(npc.cr){crNpc(npc);return;}if(npc.jin){aiFac(npc.jin);return;}if(npc.sp){spTalk(npc);return;}if(npc.debtor){debtorTalk(npc);return;}if(npc.loser){loserTalk(npc);return;}if(npc.trial){trialTalk(npc);return;}if(npc.zan!=null){skZanTalk(npc);return;}if(npc.kan){kanNpc(npc);return;}if(npc.yoso){yosoTalk();return;}if(npc.gambler){if(npc.shin)shinTalk();else if(npc.ura)uraTalk();else gamblerTalk();return;}const k=TW.npcs.indexOf(npc);dialog([npc.line,...jobProgress('talk',{vi:TW.vi,n:k})]);return;}
+    if(npc){if(fresh){if(npc.cr){crNpc(npc);return;}if(npc.jin){aiFac(npc.jin);return;}if(npc.sp){spTalk(npc);return;}if(npc.debtor){debtorTalk(npc);return;}if(npc.loser){loserTalk(npc);return;}if(npc.trial){trialTalk(npc);return;}if(npc.zan!=null){skZanTalk(npc);return;}if(npc.kan){kanNpc(npc);return;}if(npc.yoso){yosoTalk();return;}if(npc.morita){moritaTalk();return;}if(npc.gambler){if(npc.shin)shinTalk();else if(npc.ura)uraTalk();else gamblerTalk();return;}const k=TW.npcs.indexOf(npc);dialog([npc.line,...jobProgress('talk',{vi:TW.vi,n:k})]);return;}
       /* 方向キーを 押しつづけると 通行人と 入れかわって 通りぬける（道を ふさがれない ように） */
-      if(!(npc.debtor||npc.loser||npc.trial||npc.kan||npc.yoso||npc.gambler||npc.fix||npc.zan!=null)&&c&&TPASS.has(c.t)){npc.x=TW.px;npc.y=TW.py;this.mv={x1:nx,y1:ny,dx,dy,t:0};}return;}
+      if(!(npc.debtor||npc.loser||npc.trial||npc.kan||npc.yoso||npc.gambler||npc.morita||npc.fix||npc.zan!=null)&&c&&TPASS.has(c.t)){npc.x=TW.px;npc.y=TW.py;this.mv={x1:nx,y1:ny,dx,dy,t:0};}return;}
     if(!c)return;
     if(TPASS.has(c.t)){this.mv={x1:nx,y1:ny,dx,dy,t:0};return;}
     if(fresh&&c.t==='door'){if(ROOM_OK.has(c.b.kind)&&!(TW&&occupied(TW.vi))){enterRoom(c.b.kind);return;}openFac(c.b.kind);return;}
@@ -4646,6 +4650,21 @@ function aiPachiNpc(){if(!(TW&&VIL[TW.vi]&&VIL[TW.vi].ai&&aiTown()==='ナコヤ'
       if(k===1){dialog(['もり田「…期待値 あるなぁ」','もり田は ホクホク顔に なった。'],()=>pachiFac());return;}
       if(k===2){dialog(['もり田「あーくーまの タランチュラ、\n暗闇の エスティマァ！」','（ファイナンス渡邉が 憑依した ようだ……）'],()=>pachiFac());return;}
       dialog('もり田「……チッ」',()=>pachiFac());},110));return true;}
+/* もり田（ドット絵）：えんじの キャップ・あごマスク・白手袋・白袖の 紺Tシャツ */
+function drawMorita(x,y,f){const S='#f8c8a0';
+  R(x+4,y-1,8,3,'#8c1c2c');R(x+3,y+1,10,2,'#8c1c2c');R(x+3,y+2,2,1,'#24306c');R(x+11,y+2,4,1,'#6c1020');R(x+6,y,2,1,'#b03040');/* えんじの キャップ（つばは 右） */
+  R(x+4,y+3,8,5,S);R(x+3,y+4,1,2,S);R(x+12,y+4,1,2,S);R(x+5,y+4,2,1,'#000');R(x+9,y+4,2,1,'#000');R(x+6,y+6,4,1,'#6c1c1c');R(x+7,y+6,2,1,'#fcfcfc');/* にかっと 笑う */
+  R(x+5,y+8,6,2,'#e8eef4');R(x+5,y+9,6,1,'#c8d0d8');R(x+4,y+7,1,2,'#c8d0d8');R(x+11,y+7,1,2,'#c8d0d8');/* あごに かけた マスク */
+  R(x+3,y+10,10,4,'#1c2444');R(x+1,y+10,2,3,'#fcfcfc');R(x+13,y+10,2,3,'#fcfcfc');R(x+1,y+11,2,1,'#3c3c4c');R(x+13,y+11,2,1,'#3c3c4c');/* 紺T・白袖 */
+  R(x+5,y+11,5,1,'#d82800');R(x+6,y+13,3,1,'#d82800');R(x+10,y+10,1,4,'#3c3c3c');R(x+10,y+13,1,1,'#f8f0c8');/* 赤文字・ネックストラップ */
+  if(f){R(x+13,y+6,2,4,'#fcfcfc');R(x+12,y+7,1,2,'#fcfcfc');R(x+14,y+5,1,1,'#fcfcfc');}else{R(x+0,y+12,3,3,'#fcfcfc');}/* 白手袋（指パッチン） */
+  R(x+4,y+14,3,2,'#1c1c2c');R(x+9,y+14,3,2,'#1c1c2c');}
+function moritaTalk(){dialog(['開店待ちの 列の 先頭…','えんじの キャップに あごマスク、\n白手袋の 男が 腕を 組んで 立っている。','もり田「……今日は ハナハナの 角台、\nもらうけぇの」','もり田「…なんだ おまえ。\nお前 今日 何打つん？」'],()=>
+  choice('もり田「お前 今日 何打つん？」',['ゴーゴーピエロ','ハイビスカスフラッシュ','Super Biscus','（だまって 列に 並ぶ）'],k=>{
+    if(k===0){aiCrack(()=>dialog(['もり田「ざっっっけんな！ おめぇよぉ！\n南電子の 回しモンか！？ 期待値 無ぇなぁ！」']));return;}
+    if(k===1){dialog(['もり田「…期待値 あるなぁ」','もり田は 白手袋で 指を パチンと 鳴らした。']);return;}
+    if(k===2){dialog(['もり田「あーくーまの タランチュラ、\n暗闇の エスティマァ！」','（ファイナンス渡邉が 憑依した ようだ……）']);return;}
+    dialog(['もり田「……チッ」','（列の いちばん 後ろに 並んだ）']);},110));}
 function aiCrack(cb){let t=0;sfx('crit');push({full:true,upd(){t++;if(t>50){pop();cb&&cb();}},drw(){R(0,0,W,H,'#101018');ctx.strokeStyle='#fcfcfc';ctx.lineWidth=2;ctx.beginPath();const c=[[128,120]];
   [[40,20],[220,30],[10,200],[250,210],[128,236],[60,110],[200,120]].forEach(([a,b])=>{ctx.moveTo(128,120);ctx.lineTo((128+a)/2+((a*7)%13)-6,(120+b)/2+((b*5)%11)-5);ctx.lineTo(a,b);});ctx.stroke();big('パリーン！！',128,100,'#d82800','center',20);}});}
 
