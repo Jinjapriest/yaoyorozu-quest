@@ -7689,13 +7689,13 @@ function amidaShow(){G.amidaM=amidaKey();save();const D=new Date(Date.now()+9*36
       if(ph==='run'){prog+=2.2;if((t%6)===0)sfx('cur');if(prog>=pth.L){prog=pth.L;t=0;const o=rw[pth.end];if(o.t==='無し'&&Math.random()<.25){ph='frz';frz=null;return;}ph='hit';sfx(o.coins>=1e10?'g5':o.tk||o.armtk?'lvup':'ng');}return;}
       if(ph==='frz'){if(t===46)tone(55,.9,'square',.35,30);if(t>=60&&t<100&&t%8===0)tone(220+(t-60)*14,.12,'square',.14);if(t===100){sfx('g5');noise(.3,.4);}
         if(t>120&&(I.A||I.B||click!=null)){click=null;pop();G.bank.terms.push({amt:1e16,days:30,rate:.005,end:G.day+30});save();
-          dialog(['！！ フリーズ ！！','1京イェソが 銀行の\n30日定期に 振り込まれた！',`${G.day+30}日目に 満期（1日 0.5%の 利息つき）。\n銀行の 定期預金で 確認できる。`,'また 来月の 1日に 挑戦しよう！']);}click=null;return;}
+          dialog(['Congratulation！','1京イェソが 銀行の\n30日定期に 振り込まれた！',`${G.day+30}日目に 満期（1日 0.5%の 利息つき）。\n銀行の 定期預金で 確認できる。`,'また 来月の 1日に 挑戦しよう！']);}click=null;return;}
       if(ph==='hit'&&t>50&&(I.A||I.B||click!=null)){click=null;pop();const o=rw[pth.end];give(o);
         dialog([o.t==='無し'?'…ハズレ！ 何も なかった。':o.coins===1?'1イェソ…！？\n（ないよりは ましだ）':`手に入れた！\n${o.t}`,'また 来月の 1日に 挑戦しよう！']);}click=null;},
     drw(){if(ph==='frz'&&frz&&t<46){ctx.drawImage(frz,0,0,W,H);return;}
       if(ph==='frz'&&t>=46){R(0,0,W,H,'#000');if(t<100){if(t>64)txt('……',128,112,'#5c5c5c','center');return;}
         const u=t-100;for(let k=0;k<28;k++){const a=k/28*Math.PI*2+u*.01;ctx.fillStyle=`hsl(${(k*13+u*5)%360},90%,${k%2?50:62}%)`;ctx.beginPath();ctx.moveTo(128,112);ctx.lineTo(128+Math.cos(a)*300,112+Math.sin(a)*300);ctx.lineTo(128+Math.cos(a+.11)*300,112+Math.sin(a+.11)*300);ctx.fill();}
-        if(u<6)R(0,0,W,H,'#fcfcfc');win(20,30,216,30,'#fcfcfc');big('！！ フリーズ ！！',128,36,`hsl(${(u*8)%360},100%,70%)`,'center',16);
+        if(u<6)R(0,0,W,H,'#fcfcfc');win(20,30,216,30,'#fcfcfc');big('Congratulation！',128,36,`hsl(${(u*8)%360},100%,70%)`,'center',16);
         win(24,84,208,64,'#f8d878');big('1京イェソ',128+((u<20)?((u*5)%5)-2:0),94,'#f8d878','center',24);txt('30日定期に 振り込み！',128,128,'#fcfcfc','center');
         if(u>20&&(frame>>3)%2)txtS('Aで 受け取る',128,206,'#fcfcfc','center');return;}
       R(0,0,W,H,'#0c1c3c');for(let k=0;k<24;k++)R((k*47+frame)%W,(k*29+frame*2)%H,1,1,'#3c5c9c');
