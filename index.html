@@ -7681,15 +7681,24 @@ function amidaShow(){G.amidaM=amidaKey();save();const D=new Date(Date.now()+9*36
   if(rung.every(r=>!r.length))rung[5]=[1];
   const X=i=>48+i*40,Y0=56,Y1=176,RY=r=>Y0+8+r*((Y1-Y0-16)/(NR-1));
   const path=c=>{const P=[[X(c),Y0-4]];for(let r=0;r<NR;r++){const y=RY(r);if(rung[r].includes(c-1)){P.push([X(c),y]);c--;P.push([X(c),y]);}else if(rung[r].includes(c)){P.push([X(c),y]);c++;P.push([X(c),y]);}}P.push([X(c),Y1+4]);return{P,end:c};};
-  let sel=2,ph='pick',t=0,pth=null,prog=0,click=null;const len=P=>{let s=0;for(let k=1;k<P.length;k++)s+=Math.abs(P[k][0]-P[k-1][0])+Math.abs(P[k][1]-P[k-1][1]);return s;};
+  let sel=2,ph='pick',t=0,pth=null,prog=0,click=null,frz=null;const len=P=>{let s=0;for(let k=1;k<P.length;k++)s+=Math.abs(P[k][0]-P[k-1][0])+Math.abs(P[k][1]-P[k-1][1]);return s;};
   const give=o=>{if(o.tk)G.items.tk+=o.tk;if(o.armtk){armS();G.items.armtk+=o.armtk;}if(o.coins)(typeof noCount==='function'?noCount:(f=>f()))(()=>{G.coins+=o.coins;});save();};
   const scr={full:true,ptr:true,upd(){t++;
       if(ph==='pick'){if(I.pl){sel=(sel+4)%5;sfx('cur');}if(I.pr){sel=(sel+1)%5;sfx('cur');}if(click!=null){if(click===sel)I.A=true;else{sel=click;sfx('cur');}click=null;}
         if(I.A){pth=path(sel);pth.L=len(pth.P);ph='run';t=0;prog=0;sfx('ok');}return;}
-      if(ph==='run'){prog+=2.2;if((t%6)===0)sfx('cur');if(prog>=pth.L){prog=pth.L;ph='hit';t=0;const o=rw[pth.end];sfx(o.coins>=1e10?'g5':o.tk||o.armtk?'lvup':'ng');}return;}
+      if(ph==='run'){prog+=2.2;if((t%6)===0)sfx('cur');if(prog>=pth.L){prog=pth.L;t=0;const o=rw[pth.end];if(o.t==='無し'&&Math.random()<.25){ph='frz';frz=null;return;}ph='hit';sfx(o.coins>=1e10?'g5':o.tk||o.armtk?'lvup':'ng');}return;}
+      if(ph==='frz'){if(t===46)tone(55,.9,'square',.35,30);if(t>=60&&t<100&&t%8===0)tone(220+(t-60)*14,.12,'square',.14);if(t===100){sfx('g5');noise(.3,.4);}
+        if(t>120&&(I.A||I.B||click!=null)){click=null;pop();G.bank.terms.push({amt:1e16,days:30,rate:.005,end:G.day+30});save();
+          dialog(['！！ フリーズ ！！','1京イェソが 銀行の\n30日定期に 振り込まれた！',`${G.day+30}日目に 満期（1日 0.5%の 利息つき）。\n銀行の 定期預金で 確認できる。`,'また 来月の 1日に 挑戦しよう！']);}click=null;return;}
       if(ph==='hit'&&t>50&&(I.A||I.B||click!=null)){click=null;pop();const o=rw[pth.end];give(o);
         dialog([o.t==='無し'?'…ハズレ！ 何も なかった。':o.coins===1?'1イェソ…！？\n（ないよりは ましだ）':`手に入れた！\n${o.t}`,'また 来月の 1日に 挑戦しよう！']);}click=null;},
-    drw(){R(0,0,W,H,'#0c1c3c');for(let k=0;k<24;k++)R((k*47+frame)%W,(k*29+frame*2)%H,1,1,'#3c5c9c');
+    drw(){if(ph==='frz'&&frz&&t<46){ctx.drawImage(frz,0,0,W,H);return;}
+      if(ph==='frz'&&t>=46){R(0,0,W,H,'#000');if(t<100){if(t>64)txt('……',128,112,'#5c5c5c','center');return;}
+        const u=t-100;for(let k=0;k<28;k++){const a=k/28*Math.PI*2+u*.01;ctx.fillStyle=`hsl(${(k*13+u*5)%360},90%,${k%2?50:62}%)`;ctx.beginPath();ctx.moveTo(128,112);ctx.lineTo(128+Math.cos(a)*300,112+Math.sin(a)*300);ctx.lineTo(128+Math.cos(a+.11)*300,112+Math.sin(a+.11)*300);ctx.fill();}
+        if(u<6)R(0,0,W,H,'#fcfcfc');win(20,30,216,30,'#fcfcfc');big('！！ フリーズ ！！',128,36,`hsl(${(u*8)%360},100%,70%)`,'center',16);
+        win(24,84,208,64,'#f8d878');big('1京イェソ',128+((u<20)?((u*5)%5)-2:0),94,'#f8d878','center',24);txt('30日定期に 振り込み！',128,128,'#fcfcfc','center');
+        if(u>20&&(frame>>3)%2)txtS('Aで 受け取る',128,206,'#fcfcfc','center');return;}
+      R(0,0,W,H,'#0c1c3c');for(let k=0;k<24;k++)R((k*47+frame)%W,(k*29+frame*2)%H,1,1,'#3c5c9c');
       win(4,4,248,32,'#f8b800');big(`${mo}月1日 あみだくじ`,128,8,'#f8d878','center',13);txt('5本から 1本 えらんで 運だめし！',128,24,'#fcfcfc','center',240);
       for(let i=0;i<5;i++){const hi=ph==='pick'&&sel===i;R(X(i)-9,40,18,12,hi?'#f8b800':'#3c3c3c');txt(String(i+1),X(i),42,hi?'#000':'#fcfcfc','center');if(ph==='pick')region(X(i)-14,38,28,140,()=>{click=i;});
         R(X(i),Y0-4,1,Y1-Y0+8,'#bcbcbc');}
@@ -7699,7 +7708,8 @@ function amidaShow(){G.amidaM=amidaKey();save();const D=new Date(Date.now()+9*36
       for(let i=0;i<5;i++){const o=rw[i],op=ph==='hit'&&(i===pth.end||t>30),me=pth&&ph==='hit'&&i===pth.end;R(X(i)-19,Y1+8,38,26,me?'#f8b800':'#3c3c3c');R(X(i)-18,Y1+9,36,24,me?'#3c2c00':'#141414');
         if(op){o.s.split('\n').forEach((l,k,a)=>txt(l,X(i),Y1+(a.length>1?11+k*10:16),me?o.c:'#7c7c7c','center',34));}else txt('？',X(i),Y1+16,'#7c7c7c','center');}
       if(ph==='hit'&&(frame>>3)%2){const o=rw[pth.end];txtS(o.coins>=1e10?'大当たり！！':o.t==='無し'?'ハズレ…':'当たり！',128,222,o.coins>=1e10?'#f8d878':'#fcfcfc','center');}
-      else if(ph==='pick')txt('◀▶で えらび Aで 決定',128,224,'#7c7c7c','center');}};
+      else if(ph==='pick')txt('◀▶で えらび Aで 決定',128,224,'#7c7c7c','center');
+      if(ph==='frz'&&!frz){const cv0=ctx.canvas;frz=document.createElement('canvas');frz.width=cv0.width;frz.height=cv0.height;frz.getContext('2d').drawImage(cv0,0,0);}}};
   dialog([`${mo}月1日の ログインボーナス！`,'あみだくじを 1本 えらんでね。\nどこに たどり着くかは 運しだい…'],()=>push(scr));}
 function lbCheck(){return !!lbCamp()||!!(G&&G.lbPick&&G.lbPick.length)||amidaDue()||shigeDue()||godDue()||scrDue();}
 function lbShow(){const C=lbCamp();if(!C){if(G.lbPick&&G.lbPick.length){dialog(['記念ボーナスの 受け取りが 残っている！'],lbPickRun);return;}if(amidaDue()){amidaShow();return;}if(shigeDue()){shigeShow();return;}if(godDue()){godShow();return;}if(scrDue())scrShow();return;}const LB=C.days,L=G[C.key];const i=L.n;L.n++;L.last=jstDay();LB[i].give();save();sfx('lvup');let t=0;
