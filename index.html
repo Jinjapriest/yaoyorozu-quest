@@ -10105,7 +10105,7 @@ function slotSite(){const seen=i=>G.seen&&G.seen['v'+i];const H=VIL.map((v,i)=>i
 const doorLogo=(x,y,sz)=>{const w=sz,h=Math.round(sz*1.5);R(x-w/2,y-h/2,w,h,'#c87c3c');R(x-w/2+1,y-h/2+1,w-2,h-2,'#a05c28');R(x-w/2+2,y-h/2+2,w-4,Math.round(h*.35),'#a8e4fc');R(x+w/2-4,y+1,2,2,'#f8d878');};
 const mikanLogo=(x,y,r,c)=>{pc(x,y,r,c||'#f89820');if(r>=4){R(x-Math.round(r*.5),y-Math.round(r*.4),1,1,'#fcd8a0');}R(x,y-r-1,1,2,'#5c3410');R(x+1,y-r-2,Math.max(2,Math.round(r*.7)),Math.max(1,Math.round(r*.35)),'#2c9c3c');};
 function pcDesktop(f){const mac=!!AJ_F[f.k].hk,spec=f.k==='pcj'?(ajS().builds||[])[f.b]:PC_FIX[f.k];
-  const GM=[].concat(dnClear()?[{n:'電脳世界兄弟',ic:'dn',go:dnTitle}]:[]).concat([{n:'オセロ',ic:'oth',go:othelloScr},{n:'5五将棋',ic:'sho',go:shogiScr},{n:'一人麻雀',ic:'mj',go:mahjongScr},{n:'人生ゲーム',ic:'life',go:lifeScr},{n:'マインスイーパー',ic:'mine',go:mineScr},{n:'2048',ic:'g48',go:g2048Scr},{n:'ブロック崩し',ic:'brk',go:brkScr},{n:'ホールデム',ic:'hdm',go:()=>pokerTable('holdem',()=>{},true)},{n:'5カードドロー',ic:'drw',go:()=>pokerTable('draw',()=>{},true)}]);
+  const GM=[].concat(dnClear()?[{n:'電脳世界兄弟',ic:'dn',go:dnTitle}]:[]).concat([{n:'オセロ',ic:'oth',go:othelloScr},{n:'四目並べ',ic:'c4',go:c4Scr},{n:'5五将棋',ic:'sho',go:shogiScr},{n:'一人麻雀',ic:'mj',go:mahjongScr},{n:'人生ゲーム',ic:'life',go:lifeScr},{n:'マインスイーパー',ic:'mine',go:mineScr},{n:'2048',ic:'g48',go:g2048Scr},{n:'ブロック崩し',ic:'brk',go:brkScr},{n:'ホールデム',ic:'hdm',go:()=>pokerTable('holdem',()=>{},true)},{n:'5カードドロー',ic:'drw',go:()=>pokerTable('draw',()=>{},true)}]);
   msgS();const OF=[{n:'ライソ',ic:'line',go:lineApp,bd:msgLnUnread},{n:'メール',ic:'mail',go:mailApp,bd:msgMlUnread},{n:'モジワード',ic:'wd',go:()=>ofcApp('doc')},{n:'ヒョウセル',ic:'xl',go:()=>ofcApp('xls')},{n:'パワポン',ic:'pp',go:()=>ofcApp('ppt')}],LP=OF.concat(GM);
   const AP=[].concat(mac?[{n:'アプリ',ic:'lp',go:()=>lpScr(),bd:msgUnread}]:[]).concat(mac?[]:OF).concat(mac?[]:[{n:'ゲーム',ic:'lp',go:()=>lpScr(GM,'ゲーム')}]).concat(fkDone()?[{n:'アマゾソ',ic:'amz',go:()=>netGo(amzScr)}]:[]).concat([{n:'スロ攻略ナビ',ic:'slot',go:()=>netGo(slotSite)},{n:'スピードテスト',ic:'net',go:speedTest}]).concat([{n:'ベンチマーク',ic:'bench',go:()=>benchScr(spec)}])
     .concat(f.k==='pcj'?[{n:'システム情報',ic:'chip',go:()=>dialog([PCP.slice(0,4).map(([n,k])=>`${n}：${pcPartName(spec,k)}`).join('\n'),PCP.slice(4).map(([n,k])=>`${n}：${pcPartName(spec,k)}`).join('\n'),`消費電力 目安 ${pcNeedW(spec)}W／電源 ${pcCapW(spec)}W`+(spec.gpuN===2?'\n（'+pcX(spec,'gpu').mg+'… あまり 速くならない）':'')])}]:[{n:'システム情報',ic:'chip',go:()=>dialog([`${spec.name}`,mac?'hackOS　N1 チップ搭載\n統合メモリで AIも 得意':'勝手口 OS　ゲーミング仕様'])}])
@@ -10127,6 +10127,7 @@ function pcDesktop(f){const mac=!!AJ_F[f.k].hk,spec=f.k==='pcj'?(ajS().builds||[
     else if(k==='mail'){R(x+1,y+1,18,18,'#3c8cf8');R(x+3,y+5,14,10,'#fcfcfc');for(let i=0;i<7;i++){R(x+3+i,y+5+i,1,1,'#3c8cf8');R(x+16-i,y+5+i,1,1,'#3c8cf8');}}
     else if(k==='life'){R(x+1,y+1,18,18,'#2c8c3c');pc(x+10,y+10,7,'#f8f8f8');for(let i=0;i<4;i++)R(x+9,y+3+i*2,2,1,['#e83828','#2c7cf8','#f8c800','#2cb848'][i]);pc(x+10,y+10,2,'#3c3c3c');R(x+3,y+15,14,3,'#f8d878');}
     else if(k==='mine'){R(x+1,y+1,18,18,'#8c8ca8');R(x+2,y+2,8,8,'#d8d8e0');txt('1',x+6,y+2,'#2c5cf8','center');pc(x+13,y+13,4,'#101010');R(x+12,y+7,1,2,'#101010');}
+    else if(k==='c4'){R(x+1,y+1,18,18,'#1c4cc8');for(let i=0;i<9;i++){const q=[0,0,0,0,2,0,1,2,1][i];pc(x+4+(i%3)*6,y+4+Math.floor(i/3)*6,2,q===1?'#e83828':q===2?'#f8d030':'#0c0c20');}}
     else if(k==='g48'){R(x+1,y+1,18,18,'#edc22e');txt('2048',x+10,y+6,'#fcfcfc','center',17);}
     else if(k==='hdm'||k==='drw'){R(x+1,y+1,18,18,k==='hdm'?'#0c4c9c':'#6c1c6c');R(x+3,y+4,8,11,'#fcfcfc');R(x+9,y+5,8,11,'#fcfcfc');txt('A',x+6,y+4,'#000','center');txt(k==='hdm'?'♥':'♠',x+13,y+8,k==='hdm'?'#d82800':'#000','center');}
     else if(k==='brk'){R(x+1,y+1,18,18,'#101028');for(let i=0;i<3;i++)R(x+3+i*5,y+3,4,3,['#e83828','#f8a800','#2cb848'][i]);R(x+3,y+8,4,3,'#2c7cf8');pc(x+11,y+12,1,'#fcfcfc');R(x+6,y+16,8,2,'#c8c8e0');}
@@ -10627,7 +10628,7 @@ function brkScr(){let st=1,sc=0,life=3,px=128,ball=null,B=[],over=0,t=0;
       B.forEach(b=>{R(b.x,b.y,22,8,b.c);R(b.x,b.y,22,2,'rgba(255,255,255,.4)');if(b.h>1)R(b.x+2,b.y+3,18,2,'#fcfcfc');});
       R(px-18,200,36,5,'#c8c8e0');R(px-18,200,36,1,'#fcfcfc');if(ball)pc(ball.x,ball.y,2,'#fcfcfc');else pc(px,196,2,'#fcfcfc');
       txt(over?`ゲームオーバー　${sc}点　A：とじる`:ball?'←→：動かす（A長押しで ゆっくり）':'A：発射　←→：動かす　B：やめる',128,224,'#9c9cbc','center');}});}
-function pcGameMenu(){choice('どの ゲームで 遊ぶ？',['オセロ','将棋（5五将棋）','一人麻雀','やめる'],r=>{if(r===0)othelloScr();else if(r===1)shogiScr();else if(r===2)mahjongScr();},112);}
+function pcGameMenu(){choice('どの ゲームで 遊ぶ？',['オセロ','四目並べ','将棋（5五将棋）','一人麻雀','やめる'],r=>{if(r===0)othelloScr();else if(r===1)c4Scr();else if(r===2)shogiScr();else if(r===3)mahjongScr();},112);}
 /* ---------- ベンチマーク（演出のみ・スコアは 構成から 計算） ---------- */
 function benchCalc(b){const L=k=>b.P?(b.P[k]||0):pcPart(b,k)[2]*pcMul(b,k),fct=b.f||1,arm=b.arm||pcX(b,'cpu').arm;const cpu=Math.round((L('cpu')*120+L('mem')*60+L('cool')*80+L('ssd')*30+L('mb')*40)*fct),gpu=Math.round((L('gpu')*150+L('cpu')*20)*fct*(arm?.7:1));const ai=Math.round((L('gpu')*80+L('mem')*100+L('cpu')*20)*fct*(b.P?b.P.aim:(pcX(b,'gpu').ai||1)*((b.gpuN||1)===2?1.8:1))*(arm&&!b.P?.5:1));return{cpu,gpu,ai,tot:cpu+gpu,L};}
 function benchScr(b){const BC=benchCalc(b),L=BC.L,fct=b.f||1,cpu=BC.cpu,gpu=BC.gpu,ai=Math.round(BC.ai*(.97+rnd()*.06)),tot=Math.round(BC.tot*(.97+rnd()*.06));
@@ -10675,6 +10676,49 @@ function othelloScr(){const B=Array(64).fill(0);B[27]=B[36]=2;B[28]=B[35]=1;let 
       if(!over&&turn===1){ctx.strokeStyle='#f8d878';ctx.lineWidth=2;ctx.strokeRect(ox+cx*s+1,oy+cy*s+1,s-2,s-2);}
       txt('オセロ',8,8,'#58f898');pc(150,12,5,'#101010');txt(`${cnt(1)}`,160,8,'#fcfcfc');pc(190,12,5,'#fcfcfc');txt(`${cnt(2)}`,200,8,'#fcfcfc');
       win(4,204,248,32);txt(msg,128,212,'#fcfcfc','center');txt(over?'A：とじる':'A：置く　B：やめる',128,224,'#7c7c7c','center');}});}
+/* ---------- 四目並べ（7列×6段・赤＝あなた／黄＝相手） ---------- */
+function c4Scr(){choice('四目並べ：相手の 強さは？',['よわい','ふつう','つよい','やめる'],lv=>{if(lv<0||lv===3)return;choice('あなた（赤）は 先手？ 後手？',['先手','後手'],f=>{if(f>=0)c4Play(lv,f===0);},72);},72);}
+function c4Play(lv,first){const CW=7,CH=6,ORD=[3,2,4,1,5,0,6],S=26,ox=37,oy=46,LVN=['よわい','ふつう','つよい'];
+  const b=new Int8Array(42),ht=[0,0,0,0,0,0,0];let cur=3,turn=first?1:2,msg=first?'あなたの 番（赤）':'相手が 考え中…',wait=first?0:30,over=false,ot=0,anim=null,wl=null,click=null,hint=-1,hreq=false;
+  const M=mgS();if(!M.c4)M.c4=[0,0,0];
+  const cell=(c,h)=>(c<0||c>=CW||h<0||h>=CH)?-1:b[c*CH+h];
+  const line=(c,h,p)=>{for(const[dc,dh]of[[1,0],[0,1],[1,1],[1,-1]]){const L=[[c,h]];for(let k=1;cell(c+dc*k,h+dh*k)===p;k++)L.push([c+dc*k,h+dh*k]);for(let k=1;cell(c-dc*k,h-dh*k)===p;k++)L.push([c-dc*k,h-dh*k]);if(L.length>=4)return L;}return null;};
+  const wins=(c,h,p)=>{for(const[dc,dh]of[[1,0],[0,1],[1,1],[1,-1]]){let n=1;for(let k=1;cell(c+dc*k,h+dh*k)===p;k++)n++;for(let k=1;cell(c-dc*k,h-dh*k)===p;k++)n++;if(n>=4)return true;}return false;};
+  const WN=[];for(let c=0;c<CW;c++)for(let h=0;h<CH;h++)for(const[dc,dh]of[[1,0],[0,1],[1,1],[1,-1]]){const ec=c+dc*3,eh=h+dh*3;if(ec<0||ec>=CW||eh<0||eh>=CH)continue;WN.push([0,1,2,3].map(k=>(c+dc*k)*CH+h+dh*k));}
+  const ev=p=>{let s=0;for(const w of WN){let a=0,o=0;for(const i of w){if(b[i]===p)a++;else if(b[i])o++;}if(a&&o)continue;if(a===3)s+=5;else if(a===2)s+=2;if(o===3)s-=6;else if(o===2)s-=2;}for(let h=0;h<CH;h++){if(b[3*CH+h]===p)s+=3;else if(b[3*CH+h])s-=3;}return s;};
+  let nodes=0,dl=0,ab=false;
+  const neg=(d,a,be,p)=>{if(((++nodes)&2047)===0&&Date.now()>dl)ab=true;if(ab)return 0;for(const c of ORD)if(ht[c]<CH&&wins(c,ht[c],p))return 1000+d;if(d===0)return ev(p);let best=-1e9,any=false;
+    for(const c of ORD){if(ht[c]>=CH)continue;any=true;const h=ht[c];b[c*CH+h]=p;ht[c]++;const v=-neg(d-1,-be,-a,3-p);ht[c]--;b[c*CH+h]=0;if(v>best)best=v;if(best>a)a=best;if(a>=be)break;}return any?best:0;};
+  const think=(p,L)=>{const legal=ORD.filter(c=>ht[c]<CH);for(const c of legal)if(wins(c,ht[c],p))return c;
+    if(L===0&&rnd()<.4)return legal[Math.floor(rnd()*legal.length)];
+    const maxD=L===0?2:L===1?5:20;dl=Date.now()+(L===2?350:2000);ab=false;let bc=legal[0];
+    for(let D=1;D<=maxD;D++){let a=-1e9,cb=-1;for(const c of legal){const h=ht[c];b[c*CH+h]=p;ht[c]++;const v=-neg(D-1,-1e9,1e9,3-p)+(L<2?rnd()*.9:0);ht[c]--;b[c*CH+h]=0;if(ab)break;if(v>a){a=v;cb=c;}}if(ab)break;bc=cb;if(Math.abs(a)>=900)break;}return bc;};
+  const startDrop=(c,p)=>{const h=ht[c];anim={c,h,p,py:oy-S,v:0,ty:oy+(CH-1-h)*S};};
+  const land=()=>{const{c,h,p}=anim;anim=null;b[c*CH+h]=p;ht[c]++;tone(p===1?330:262,.05,'square',.1);
+    const L=line(c,h,p);if(L){over=true;ot=0;wl=L;if(p===1){M.c4[lv]++;save();msg='4つ そろった！ あなたの 勝ち！';sfx('g5');}else{msg='4つ そろえられた… あなたの 負け';sfx('ng');}return;}
+    if(ht.every(x=>x>=CH)){over=true;ot=0;msg='盤面が うまった… 引き分け';sfx('ok');return;}
+    turn=3-turn;if(turn===2){wait=25;msg='相手が 考え中…';}else msg='あなたの 番（赤）';};
+  const tryDrop=c=>{if(ht[c]>=CH){sfx('bump');msg=`${c+1}列目は いっぱい`;return;}cur=c;hint=-1;startDrop(c,1);};
+  push({full:true,ptr:true,upd(){
+      if(over){ot++;if(ot>30&&(I.A||I.B||click!==null))pop();click=null;return;}
+      if(anim){anim.v+=1.3;anim.py+=anim.v;if(anim.py>=anim.ty)land();click=null;return;}
+      if(turn===2){click=null;if(--wait>0)return;startDrop(think(2,lv),2);return;}
+      if(I.B){choice('四目並べを やめますか？',['やめる','つづける'],r=>{if(r===0)pop();},88);return;}
+      if(hreq){hreq=false;hint=think(1,2);msg=`ヒント：${hint+1}列目が よさそう`;sfx('cur');}
+      if(I.pl)cur=(cur+6)%7;if(I.pr)cur=(cur+1)%7;
+      if(click!==null){const c=click;click=null;tryDrop(c);return;}
+      if(I.A)tryDrop(cur);},
+    drw(){R(0,0,W,H,'#101828');txt('四目並べ',6,6,'#68ccfc');txt(`${LVN[lv]}　勝ち ${M.c4[lv]}回`,128,6,'#bcbcbc','center');
+      const my=turn===1&&!over&&!anim;
+      R(206,2,46,15,my?'#2c7c3c':'#3c3c4c');txt('ヒント',229,6,my?'#fcfcfc':'#7c7c7c','center');if(my)region(206,0,50,20,()=>{hreq=true;});
+      if(my&&(frame>>4)%2)pc(ox+cur*S+13,32,9,'#e83828');
+      if(anim)pc(ox+anim.c*S+13,Math.round(Math.min(anim.py,anim.ty))+13,10,anim.p===1?'#e83828':'#f8d030');
+      R(ox-4,oy-4,S*CW+8,S*CH+8,'#1c4cc8');
+      for(let c=0;c<CW;c++)for(let r=0;r<CH;r++){const h=CH-1-r,v=b[c*CH+h],x=ox+c*S+13,y=oy+r*S+13,hl=wl&&wl.some(q=>q[0]===c&&q[1]===h);
+        if(hl&&(frame>>3)%2)pc(x,y,11,'#fcfcfc');pc(x,y,v?(hl?9:10):10,v===1?'#e83828':v===2?'#f8d030':'#0c0c20');if(v){R(x-4,y-6,4,2,'rgba(255,255,255,.35)');}}
+      if(hint>=0&&my&&(frame>>3)%2){ctx.strokeStyle='#58f898';ctx.lineWidth=2;ctx.strokeRect(ox+hint*S+1,oy-3,S-2,S*CH+6);}
+      for(let c=0;c<CW;c++){if(my)region(ox+c*S,24,S,S*CH+38,()=>{click=c;});}
+      win(4,208,248,30);txt(msg,128,214,'#fcfcfc','center',240);txt(over?'A：とじる':'←→：列を えらぶ　A：入れる　B：やめる',128,226,'#7c7c7c','center',240);}});}
 /* ---------- 5五将棋（かんたん版：成りは 自動・王を 取ったら 勝ち） ---------- */
 function shogiScr(){const N=5,PV={K:1000,R:10,B:8,G:6,S:5,P:1,'+R':12,'+B':10,'+S':6,'+P':6},CH={K:'玉',R:'飛',B:'角',G:'金',S:'銀',P:'歩','+R':'龍','+B':'馬','+S':'全','+P':'と'};
   const B=Array(25).fill(null);const set=(x,y,t,o)=>B[y*N+x]={t,o};
