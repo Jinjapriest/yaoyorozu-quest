@@ -10104,10 +10104,57 @@ function slotSite(){const seen=i=>G.seen&&G.seen['v'+i];const H=VIL.map((v,i)=>i
 /* ---------- パソコンの 画面（ウィンドウ風／hack風） ---------- */
 const doorLogo=(x,y,sz)=>{const w=sz,h=Math.round(sz*1.5);R(x-w/2,y-h/2,w,h,'#c87c3c');R(x-w/2+1,y-h/2+1,w-2,h-2,'#a05c28');R(x-w/2+2,y-h/2+2,w-4,Math.round(h*.35),'#a8e4fc');R(x+w/2-4,y+1,2,2,'#f8d878');};
 const mikanLogo=(x,y,r,c)=>{pc(x,y,r,c||'#f89820');if(r>=4){R(x-Math.round(r*.5),y-Math.round(r*.4),1,1,'#fcd8a0');}R(x,y-r-1,1,2,'#5c3410');R(x+1,y-r-2,Math.max(2,Math.round(r*.7)),Math.max(1,Math.round(r*.35)),'#2c9c3c');};
+/* ===================== アジトPC：ターミナル（隠しコマンド） ===================== */
+const termS=()=>{if(!G.term)G.term={hello:0,bz:0};return G.term;};
+function baitsChal(bag,title,done){let mult=1,st=null,click=null;
+  const fresh=()=>{const a=[];['torii','kagami','maga'].forEach(k=>{for(let i=0;i<3;i++)a.push(k);});for(let i=8;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return{cells:a,open:[],cur:4,done:false,t:0,mx:0,hit:null};};
+  const val=()=>scrLines(bag,mult).join('　');
+  const scr={full:true,ptr:true,upd(){st.t++;
+      if(st.done){if(st.t>40&&(I.A||I.B||click!==null)){click=null;pop();
+          if(st.mx>=2){mult*=2;dialog([`図柄が そろった！　倍率 ×${fmt(mult)}！！`,'バイツチャレンジ つづく！'],()=>{st=fresh();push(scr);});}
+          else{scrGive(bag,mult);dialog([`バイツチャレンジ 終了！　最終倍率 ×${fmt(mult)}`,'手に入れた！\n'+scrLines(bag,mult).join('\n')],done);}}click=null;return;}
+      if(I.pl)st.cur=(st.cur+8)%9;if(I.pr)st.cur=(st.cur+1)%9;if(I.pu)st.cur=(st.cur+6)%9;if(I.pd)st.cur=(st.cur+3)%9;
+      const sc=i=>{if(st.open.includes(i)||st.open.length>=3)return;st.open.push(i);sfx('ok');if(st.open.length>=3){const c={};st.open.forEach(q=>c[st.cells[q]]=(c[st.cells[q]]||0)+1);st.mx=Math.max(...Object.values(c));st.hit=st.mx>=2?Object.keys(c).find(q=>c[q]===st.mx):null;st.done=true;st.t=0;sfx(st.mx>=2?'g3':'g0');}};
+      if(I.A)sc(st.cur);if(click!==null){st.cur=click;sc(click);click=null;}},
+    drw(){R(0,0,W,H,'#000c1c');win(4,4,248,30,'#3cbcfc');big('★ バイツチャレンジ ★',128,10,'#3cbcfc','center',12);txt(`${title}　いまの 倍率 ×${fmt(mult)}　2つ そろえば 倍！`,128,23,'#fcfcfc','center',240);
+      const cs=36,gp=4,bw=3*cs+2*gp+10,bx=Math.round((W-bw)/2),by=50;R(bx,by,bw,bw,'#3cbcfc');R(bx+2,by+2,bw-4,bw-4,'#0c2c5c');
+      for(let i=0;i<9;i++){const cx=bx+5+(i%3)*(cs+gp),cy=by+5+Math.floor(i/3)*(cs+gp),op=st.open.includes(i),hit=op&&st.hit&&st.cells[i]===st.hit;
+        R(cx,cy,cs,cs,hit?'#d82800':'#fcfcfc');R(cx+2,cy+2,cs-4,cs-4,op?(hit?'#f8d878':'#fcf0d8'):'#bcbcbc');
+        if(!op){for(let k=4;k<cs-4;k+=5)R(cx+k,cy+3+(k%3),2,1,'#d8d8d8');}else{ctx.save();ctx.translate(cx+2,cy+2);ctx.scale(2,2);scrIcon(st.cells[i],0,0);ctx.restore();}
+        if(!st.done&&i===st.cur&&(frame>>3)%2){R(cx-1,cy-1,cs+2,1,'#f8b800');R(cx-1,cy+cs,cs+2,1,'#f8b800');R(cx-1,cy-1,1,cs+2,'#f8b800');R(cx+cs,cy-1,1,cs+2,'#f8b800');}
+        region(cx,cy,cs,cs,()=>{click=i;});}
+      win(4,184,248,54);txt('いまの 賞品',128,190,'#bcbcbc','center');txt(val(),128,203,'#f8d878','center',240);
+      txt(st.done?(st.mx>=2?`そろった！！ 倍率 ×${fmt(mult*2)}！`:'全部 ちがう… バイツチャレンジ 終了'):`3つ 削ろう！ あと ${3-st.open.length}か所`,128,220,st.done&&st.mx>=2&&(frame>>3)%2?'#f8d878':'#fcfcfc','center',240);}};
+  st=fresh();push(scr);}
+function termBlackout(cb){let t=0;sfx('crit');push({full:true,upd(){t++;if(t===70)tone(60,.8,'square',.3,30);if(t===120)sfx('ok');if(t>170){pop();cb&&cb();}},
+  drw(){R(0,0,W,H,'#000');if(t<4)R(0,0,W,H,'#fcfcfc');if(t>=4&&t<10)R(0,118,W,4,'#fcfcfc');
+    if(t>90){const s=['SYSTEM HALTED','','> 0x1293315 ACCEPTED','> ACCESS: Y-WORLD ROOT','> TRANSFER 500,000,000 YESO ... OK'],n=Math.min(s.length,Math.floor((t-90)/14)+1);s.slice(0,n).forEach((l,k)=>txt(l,20,70+k*14,k===0?'#fc3c3c':'#58f898'));if((t>>4)&1)R(20,70+n*14,6,10,'#58f898');}}});}
+function termScr(){const S=termS();const L=['Y-World OS  [Version 4.0.1]','(c) Y-World Corporation. All rights reserved.','',"'help' で コマンド一覧",''];let t=0,busy=false;
+  const out=(...a)=>{L.push(...a);while(L.length>15)L.shift();};
+  const exec=raw=>{const c=String(raw||'').trim();out('C:\\Y-World> '+c);const lc=c.toLowerCase().replace(/\s+/g,' ');
+    if(!c)return;
+    if(lc==='help'){out('  help    コマンド一覧','  date    今日の 日付','  whoami  ユーザー名','  ver     バージョン','  cls     画面を 消す','  exit    終了');return;}
+    if(lc==='cls'||lc==='clear'){L.length=0;return;}
+    if(lc==='ver'){out('Y-World OS [Version 4.0.1]');return;}
+    if(lc==='whoami'){out('ajito\\'+(G.name||'yuusha'));return;}
+    if(lc==='date'){const D=new Date(Date.now()+9*3600000);out(`${D.getUTCFullYear()}/${D.getUTCMonth()+1}/${D.getUTCDate()}（ゲーム内 ${G.day}日目）`);return;}
+    if(lc==='exit'){pop();return;}
+    if(lc==='hello y-world'||lc==='hello y world'||lc==='hello,y-world'||lc==='hello, y-world'){
+      if(S.hello){out('nice to meet you again!');sfx('cur');return;}
+      S.hello=1;G.bank.sav+=5e8;save();out('nice to meet you!','>> 500,000,000 イェソが 普通預金に 振り込まれました');sfx('lvup');return;}
+    if(c==='1293315'){if(S.bz===jstDay()){out('ACCESS DENIED（今日は もう 使用済み）');sfx('ng');return;}
+      S.bz=jstDay();save();busy=true;termBlackout(()=>{noCount(()=>{G.coins+=5e8;});save();
+        dialog(['……PCが 復旧した。','5億イェソを 手に入れた！','バイツチャレンジ 突入！\n3×3の マスから 3つ 削って\n図柄が 2つ そろうたびに 賞品が 倍に なる！\n全部 ちがう 図柄なら 終了'],()=>baitsChal({coins:5e8},'コード 1293315',()=>{busy=false;out('>> 0x1293315 SESSION CLOSED');}));});return;}
+    out(`'${c}' は、内部コマンドまたは外部コマンド、`,'操作可能な プログラムとして 認識されていません。');sfx('ng');};
+  push({full:true,canBack:true,ptr:true,upd(){t++;if(busy)return;if(I.B){pop();return;}if(I.A)askText('ターミナル',[{label:'C:\\Y-World>',placeholder:'help',max:40}],v=>{if(v)exec(v[0]);});},
+    drw(){R(0,0,W,H,'#0c0c0c');R(0,0,W,12,'#2c2c3c');txt('ターミナル — Y-World',6,2,'#fcfcfc');R(242,3,8,6,'#d82800');
+      L.forEach((l,k)=>txt(l,6,18+k*12,l.startsWith('C:\\')?'#fcfcfc':l.startsWith('>>')||l.startsWith('nice')?'#58f898':'#bcbcbc','left',244));
+      const y=18+L.length*12;txt('C:\\Y-World>',6,y,'#fcfcfc');if((t>>4)&1)R(78,y+1,6,9,'#fcfcfc');
+      txt('A：コマンド入力　B：とじる',128,228,'#5c5c5c','center');region(0,12,W,212,()=>{vA=true;});}});}
 function pcDesktop(f){const mac=!!AJ_F[f.k].hk,spec=f.k==='pcj'?(ajS().builds||[])[f.b]:PC_FIX[f.k];
   const GM=[].concat(dnClear()?[{n:'電脳世界兄弟',ic:'dn',go:dnTitle}]:[]).concat([{n:'オセロ',ic:'oth',go:othelloScr},{n:'四目並べ',ic:'c4',go:c4Scr},{n:'5五将棋',ic:'sho',go:shogiScr},{n:'一人麻雀',ic:'mj',go:mahjongScr},{n:'人生ゲーム',ic:'life',go:lifeScr},{n:'マインスイーパー',ic:'mine',go:mineScr},{n:'2048',ic:'g48',go:g2048Scr},{n:'ブロック崩し',ic:'brk',go:brkScr},{n:'ホールデム',ic:'hdm',go:()=>pokerTable('holdem',()=>{},true)},{n:'5カードドロー',ic:'drw',go:()=>pokerTable('draw',()=>{},true)}]);
   msgS();const OF=[{n:'ライソ',ic:'line',go:lineApp,bd:msgLnUnread},{n:'メール',ic:'mail',go:mailApp,bd:msgMlUnread},{n:'モジワード',ic:'wd',go:()=>ofcApp('doc')},{n:'ヒョウセル',ic:'xl',go:()=>ofcApp('xls')},{n:'パワポン',ic:'pp',go:()=>ofcApp('ppt')}],LP=OF.concat(GM);
-  const AP=[].concat(mac?[{n:'アプリ',ic:'lp',go:()=>lpScr(),bd:msgUnread}]:[]).concat(mac?[]:OF).concat(mac?[]:[{n:'ゲーム',ic:'lp',go:()=>lpScr(GM,'ゲーム')}]).concat(fkDone()?[{n:'アマゾソ',ic:'amz',go:()=>netGo(amzScr)}]:[]).concat([{n:'スロ攻略ナビ',ic:'slot',go:()=>netGo(slotSite)},{n:'スピードテスト',ic:'net',go:speedTest}]).concat([{n:'ベンチマーク',ic:'bench',go:()=>benchScr(spec)}])
+  const AP=[].concat(mac?[{n:'アプリ',ic:'lp',go:()=>lpScr(),bd:msgUnread}]:[]).concat(mac?[]:OF).concat(mac?[]:[{n:'ゲーム',ic:'lp',go:()=>lpScr(GM,'ゲーム')}]).concat(fkDone()?[{n:'アマゾソ',ic:'amz',go:()=>netGo(amzScr)}]:[]).concat([{n:'スロ攻略ナビ',ic:'slot',go:()=>netGo(slotSite)},{n:'スピードテスト',ic:'net',go:speedTest},{n:'ターミナル',ic:'term',go:termScr}]).concat([{n:'ベンチマーク',ic:'bench',go:()=>benchScr(spec)}])
     .concat(f.k==='pcj'?[{n:'システム情報',ic:'chip',go:()=>dialog([PCP.slice(0,4).map(([n,k])=>`${n}：${pcPartName(spec,k)}`).join('\n'),PCP.slice(4).map(([n,k])=>`${n}：${pcPartName(spec,k)}`).join('\n'),`消費電力 目安 ${pcNeedW(spec)}W／電源 ${pcCapW(spec)}W`+(spec.gpuN===2?'\n（'+pcX(spec,'gpu').mg+'… あまり 速くならない）':'')])}]:[{n:'システム情報',ic:'chip',go:()=>dialog([`${spec.name}`,mac?'hackOS　N1 チップ搭載\n統合メモリで AIも 得意':'勝手口 OS　ゲーミング仕様'])}])
     .concat([{n:'ローカルLLM',ic:'llm',go:()=>llmScr(f,spec)},{n:mac?'システム終了':'シャットダウン',ic:'pow',go:null}]);
   let sel=0,t=0,boot=40,off=-1;f.on=9999;
@@ -10120,6 +10167,7 @@ function pcDesktop(f){const mac=!!AJ_F[f.k].hk,spec=f.k==='pcj'?(ajS().builds||[
     else if(k==='bench'){R(x+2,y+2,16,16,'#202838');R(x+4,y+13,2,3,'#58f898');R(x+8,y+10,2,6,'#58f898');R(x+12,y+6,2,10,'#f8d878');R(x+15,y+4,2,12,'#f878f8');}
     else if(k==='dn'){R(x+1,y+1,18,18,'#040c1c');R(x+1,y+14,18,5,'#1c7c3c');R(x+1,y+14,18,1,'#58f898');R(x+6,y+9,5,5,'#f8b800');R(x+12,y+5,5,5,'#a800fc');txt('01',x+10,y+1,'#58f898','center');}
     else if(k==='chip'){R(x+5,y+5,10,10,'#3c3c3c');R(x+7,y+7,6,6,'#a0a0b0');for(let i=0;i<4;i++){R(x+6+i*3,y+2,1,3,'#bcbcbc');R(x+6+i*3,y+15,1,3,'#bcbcbc');}}
+    else if(k==='term'){R(x+1,y+2,18,16,'#0c0c0c');R(x+1,y+2,18,3,'#3c3c4c');txt('>_',x+9,y+7,'#58f898','center');}
     else if(k==='net'){R(x+2,y+2,16,16,'#101828');for(let i=0;i<3;i++){R(x+5+i*4,y+14-i*4,3,3+i*4,'#68ccfc');}}
     else if(k==='llm'){R(x+2,y+3,16,11,'#3c3c8c');R(x+4,y+14,3,3,'#3c3c8c');R(x+5,y+7,2,2,'#fcfcfc');R(x+9,y+7,2,2,'#fcfcfc');R(x+13,y+7,2,2,'#fcfcfc');}
     else if(k==='wd'||k==='xl'||k==='pp'){const c={wd:'#2c5cc8',xl:'#1c8c4c',pp:'#d8542c'}[k];R(x+4,y+2,13,16,'#fcfcfc');R(x+12,y+2,5,5,'#c8c8d0');for(let i=0;i<4;i++)R(x+7,y+8+i*2,8,1,'#9c9cac');R(x+1,y+6,10,10,c);txt({wd:'W',xl:'X',pp:'P'}[k],x+6,y+7,'#fcfcfc','center');}
